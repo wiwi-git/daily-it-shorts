@@ -15,10 +15,13 @@
 | 24 | `java-pool-shorts` | 스레드 풀 (후보 2) | 업로드 완료(2:10, [YouTube](https://www.youtube.com/watch?v=36VyonJ-Ks8)) | 스레드 풀 그림(실행 예제 없음) · `newFixedThreadPool(2)` + `submit` · `Future`·`get()`으로 값 돌려받기(합계 177) · try-with-resources로 닫기(`join` 대신) · 가상 스레드는 메소드 이름 비교만. 썸네일 1장 |
 | 25 | `java-stop-shorts` | 스레드 멈추기와 끝내기 (후보 3 변형) | 업로드 완료(2:16, [YouTube](https://www.youtube.com/watch?v=VGYqlPkCnmg)) | `stop()` 경고 · 멈춤 신호 + `volatile` · `interrupt()` · 빈 `catch` → `Thread.currentThread().interrupt()` · 데몬 스레드. 끝나지 않는 예제는 새 헬퍼 `jhang`으로 검증. 썸네일 1장 |
 | 26 | `java-deadlock-shorts` | 데드락 | 업로드 완료(2:07, [YouTube](https://www.youtube.com/watch?v=S5TONXc9EAE)) | 데드락 정의 · 반대 순서로 잡아 멈추기(`jhang`) · 같은 순서로 잡기 · `ReentrantLock.tryLock` + `finally` `unlock()` |
+| 27 | `java-thread-exception-shorts` | 스레드 안의 예외 | 업로드 완료(1:40, [YouTube](https://www.youtube.com/watch?v=_7ipoOGp234)) | 잡지 않은 예외는 그 스레드만 끝냄(stderr, 종료 코드 0) · main의 try-catch로 못 잡음 · 람다 안 try-catch · `setUncaughtExceptionHandler`(메모) · `Future.get()` → `ExecutionException` → `getCause()`. 공용 헬퍼 `jmulti(err=)`·`eterm` 추가 |
+| 28 | `java-concurrent-map-shorts` | 스레드 안전 더 깊이 | 업로드 완료(1:43, [YouTube](https://www.youtube.com/watch?v=Axyl4P_HrH4)) | `volatile`만으로는 경쟁 조건을 못 막음 · `HashMap` 동시 `merge` · `ConcurrentHashMap` · get 후 put 함정 → `merge` |
+| 29 | `java-thread-basics-shorts` | 스레드 기초 보충(시리즈 마무리) | 업로드 완료(1:48, [YouTube](https://www.youtube.com/watch?v=Mra_MyM1k3g)) | `Runnable`(함수형 인터페이스) · `extends Thread` · 스레드 이름(`Thread-0`) · `getState()` NEW/TERMINATED · `start()` 두 번 → `IllegalThreadStateException`. 우선순위는 뺌 |
 
 25편 데몬 스레드 피드백은 26편에 넣지 않고 25편 설명란(`.scratch/java-stop-shorts/youtube.md`의 "📝 데몬 스레드 보충")으로 바로잡는다(2026-11-28).
 
-25편에서 뺀 것: 데드락(후보 3에서 제외, `jhang`으로 다음에 검증 가능), `volatile`이 경쟁 조건을 못 막는다는 비교, `Thread.interrupted()`, `shutdownNow()`·`cancel(true)` 연결.
+25편에서 뺀 것: 데드락(→ 26편), `volatile`이 경쟁 조건을 못 막는다는 비교(→ 28편), `Thread.interrupted()`, `shutdownNow()`·`cancel(true)` 연결.
 
 25편 업로드 후 피드백(2026-11-27): **데몬 스레드의 정의와 쓰임새가 불명확함.** 장면이 "일반 스레드가 남으면 프로그램이 안 끝난다"는 *현상*과 `setDaemon(true)` 사용법만 보여 줬다. 빠진 것:
 - 정의: 데몬 스레드 = 프로그램(JVM)이 끝날 때 **기다려 주지 않는 배경용 스레드**. JVM은 일반 스레드만 기다린다
@@ -57,8 +60,8 @@
 | **[24편 완료]** `Callable`·`Future` | `Runnable`은 값을 돌려줄 수 없다. `Callable`로 결과를 돌려받고 `Future.get()`으로 기다렸다가 꺼낸다. `ExecutorService`와 짝 | 높음 | `start`·`join`(결과를 "출력"만 했지 돌려받지는 못함) |
 | **[24편 완료]** 가상 스레드 (비교 한 줄만) | 자바 21에서 정식 기능. `Thread.ofVirtual().start(...)`, `Executors.newVirtualThreadPerTaskExecutor()`. 아주 가벼워서 수천~수만 개를 만들어도 된다 | 중간 | `start`(같은 람다를 넘기는 방식이라 연결이 쉬움) |
 | `CompletableFuture` | 비동기 작업을 이어 붙이는(`thenApply` 등) 방식. 콜백·체이닝 개념이 필요해 입문 범위를 넘는다 | 낮음 | 직접 연결되는 장면 없음(스트림 편의 메소드 체이닝과 모양만 비슷) |
-| `extends Thread` 코드 | `Thread`를 상속하고 `run()`을 오버라이딩하는 방식. 영상에는 메모 한 줄("Thread 클래스를 물려받기")만 나옴. 상속(10편)·오버라이딩과 연결되지만, 단일 상속을 써 버리므로 보통 `Runnable`/람다를 권한다 | 중간 | `start` 하단 `.note`, `run-trap`(`run()`을 오버라이딩한다는 점과 함정이 이어짐) |
-| `Runnable` 이름 | 람다가 실제로는 함수형 인터페이스 `Runnable`의 `run()`을 구현한다는 점. 영상은 "람다식으로 할 일을 넘겨요"까지만 말함 | 중간 | `start`, `run-trap`(`run()`이 어디서 왔는지), 19편 람다·함수형 인터페이스 |
+| **[29편 완료]** `extends Thread` 코드 | `Thread`를 상속하고 `run()`을 오버라이딩하는 방식. 영상에는 메모 한 줄("Thread 클래스를 물려받기")만 나옴. 상속(10편)·오버라이딩과 연결되지만, 단일 상속을 써 버리므로 보통 `Runnable`/람다를 권한다 | 중간 | `start` 하단 `.note`, `run-trap`(`run()`을 오버라이딩한다는 점과 함정이 이어짐) |
+| **[29편 완료]** `Runnable` 이름 | 람다가 실제로는 함수형 인터페이스 `Runnable`의 `run()`을 구현한다는 점. 영상은 "람다식으로 할 일을 넘겨요"까지만 말함 | 중간 | `start`, `run-trap`(`run()`이 어디서 왔는지), 19편 람다·함수형 인터페이스 |
 
 ### 동기화를 더 깊이
 
@@ -66,9 +69,9 @@
 |---|---|---|---|
 | **[23편 완료]** `synchronized` 블록 | `synchronized (lock) { count++; }`처럼 메소드 전체가 아니라 필요한 부분만 잠근다. 어떤 객체를 잠금으로 쓰는지(`this`, 클래스, 별도 객체) 개념이 함께 나온다 | 높음 | `sync`(메소드 전체를 잠가 사실상 순차 실행이 된 점 — 아래 2절) |
 | **[23편 완료]** `AtomicInteger` | `count.incrementAndGet()` 한 번이 쪼개지지 않는(원자적) 연산이라 `synchronized` 없이 카운터를 안전하게 올린다. 같은 `count` 예제로 바로 비교 가능 | 높음 | `race`(읽기→더하기→쓰기가 쪼개지는 문제의 직접 해법), `sync`(다른 해법) |
-| **[23편 완료]** 스레드 안전 컬렉션 (`Collections.synchronizedList`만. `ConcurrentHashMap`은 **[23편 제외]**) | `ArrayList`·`HashMap`도 여러 스레드가 함께 바꾸면 깨진다. `ConcurrentHashMap`, `Collections.synchronizedList` 등. 스펙 Out of Scope엔 없지만 18편 List와 바로 이어짐 | 중간 | `race`(변수 대신 리스트로 같은 문제), 18편 래퍼·List |
+| **[23편 완료]** 스레드 안전 컬렉션 (`Collections.synchronizedList`만. `ConcurrentHashMap`은 **[23편 제외]** **[28편 완료]**) | `ArrayList`·`HashMap`도 여러 스레드가 함께 바꾸면 깨진다. `ConcurrentHashMap`, `Collections.synchronizedList` 등. 스펙 Out of Scope엔 없지만 18편 List와 바로 이어짐 | 중간 | `race`(변수 대신 리스트로 같은 문제), 18편 래퍼·List |
 | **[23편 제외]** **[25편 완료]** `volatile` | 한 스레드가 바꾼 값을 다른 스레드가 **보게** 해 주는 가시성 보장. `count++` 같은 경쟁 조건은 막지 못한다는 점이 흔한 오해 | 중간 | `race`(경쟁 조건과 구별), "멈춤 신호" 플래그 예제로 따로 보여야 함 |
-| `Lock`(`ReentrantLock`) | `lock()`/`unlock()`을 직접 부르는 잠금. `finally`에서 꼭 풀어야 한다(20편 finally와 연결). `tryLock`·공정성 등 기능이 더 많다 | 낮음 | `sync`(같은 일을 하는 다른 도구) |
+| **[26편 완료, 일부]** `Lock`(`ReentrantLock`) | `lock()`/`unlock()`을 직접 부르는 잠금. `finally`에서 꼭 풀어야 한다(20편 finally와 연결). `tryLock`·공정성 등 기능이 더 많다. 26편에서 `lock`·`unlock`·인자 없는 `tryLock()`·`finally` 풀기를 다룸(시간 인자 `tryLock`은 메모만). 남은 것: 공정성(fair) 옵션, `lockInterruptibly()` | 낮음 | `sync`(같은 일을 하는 다른 도구) |
 | `wait`/`notify` | 조건이 될 때까지 잠금을 놓고 기다리고 깨우는 저수준 도구. 지금은 `BlockingQueue` 같은 고수준 도구를 먼저 쓰는 편 | 낮음 | `join`(기다리기의 다른 형태) |
 | **[23편 제외]** **[25편 제외]** **[26편 완료]** 데드락 | 두 스레드가 서로 상대가 가진 잠금을 기다리며 영원히 멈추는 문제. 잠금을 두 개 이상 쓸 때 생긴다 | 중간 | `sync`(잠금을 쓰기 시작하면 생기는 새 문제) |
 
@@ -77,11 +80,11 @@
 | 주제 | 설명 | 중요도 | 이어지는 장면 |
 |---|---|---|---|
 | **[25편 완료]** `interrupt()` | 다른 스레드에 "멈춰 달라"고 요청하는 협력적 종료 방법. 자고 있던(`sleep`·`join`) 스레드는 `InterruptedException`을 받는다. 영상은 이 예외를 `throws`·빈 `catch`로 넘기는 데까지만 | 중간 | `join`(빈 `catch {}` — 아래 2절), 20편 체크 예외 |
-| 스레드 상태 | `NEW` → `RUNNABLE` → (`BLOCKED`·`WAITING`·`TIMED_WAITING`) → `TERMINATED`. `getState()`로 확인. `start()`를 두 번 부르면 `IllegalThreadStateException` | 낮음 | `start`(만들기만 하면 `NEW`), `join`(`sleep` 중 `TIMED_WAITING`), `sync`(잠금 대기 중 `BLOCKED`) |
+| **[29편 완료]** 스레드 상태 | `NEW` → `RUNNABLE` → (`BLOCKED`·`WAITING`·`TIMED_WAITING`) → `TERMINATED`. `getState()`로 확인. `start()`를 두 번 부르면 `IllegalThreadStateException` | 낮음 | `start`(만들기만 하면 `NEW`), `join`(`sleep` 중 `TIMED_WAITING`), `sync`(잠금 대기 중 `BLOCKED`) |
 | **[25편 완료]** 데몬 스레드 | `setDaemon(true)`인 스레드는 다른 일반 스레드가 다 끝나면 같이 끝난다. 반대로 일반 스레드가 남아 있으면 `main`이 끝나도 프로그램이 안 끝난다 — `start` 장면에서 `main 끝` 뒤에 `서준 92`가 나온 이유 | 중간 | `start`(main이 먼저 끝나도 프로그램이 계속된 이유) |
-| 우선순위 | `setPriority(1~10)`. 운영체제가 힌트로만 쓰므로 실행 순서를 보장하지 않는다 | 낮음 | `start`(순서 보장 안 됨의 연장 — "우선순위로도 순서를 못 정한다") |
-| 스레드 이름 | `new Thread(runnable, "민수")`, `setName`. `Thread-0`이라는 기본 이름이 붙는 규칙 | 낮음 | `run-trap`(`getName()` 결과 `Thread-0`) |
-| 스레드 안의 예외 | 스레드에서 잡지 않은 예외는 그 스레드만 끝내고 `main`은 계속 돈다. `main`의 `try-catch`로 잡을 수 없다 | 중간 | `join`(람다 안에서 따로 `try-catch`해야 했던 이유와 같은 뿌리), 20편 예외 |
+| **[29편 제외]** 우선순위 | `setPriority(1~10)`. 운영체제가 힌트로만 쓰므로 실행 순서를 보장하지 않는다 | 낮음 | `start`(순서 보장 안 됨의 연장 — "우선순위로도 순서를 못 정한다") |
+| **[29편 완료]** 스레드 이름 | `new Thread(runnable, "민수")`, `setName`. `Thread-0`이라는 기본 이름이 붙는 규칙 | 낮음 | `run-trap`(`getName()` 결과 `Thread-0`) |
+| **[27편 완료]** 스레드 안의 예외 | 스레드에서 잡지 않은 예외는 그 스레드만 끝내고 `main`은 계속 돈다. `main`의 `try-catch`로 잡을 수 없다 | 중간 | `join`(람다 안에서 따로 `try-catch`해야 했던 이유와 같은 뿌리), 20편 예외 |
 
 ## 2. 영상에서 단순화했거나 검토 후 그대로 둔 점
 

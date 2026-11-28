@@ -155,6 +155,7 @@ def exec_(d, timeout=None):
     p = os.path.join(d, FILE) if FILE else None
     if p and os.path.exists(p):
         LAST["file"] = open(p, encoding="utf-8").read()
+    LAST["stderr"] = r.stderr  # what jmulti(err=) checks: a thread's uncaught exception goes here, exit code 0
     return r.stdout, (r.stderr.split("\n")[0] if r.returncode else None)
 
 def run(src, fname="Main.java"):
@@ -217,12 +218,18 @@ def jrt(sid, lines, runtime, before="", mark=(), pre=(), sm=False, top=(), membe
     return code(lines, mark, sm)
 
 def jmulti(sid, lines, shown_out, each=None, all_=None, runs=20, label="실행 결과 예시", mark=(), hidden=(),
-           pre=(), sm=False, top=(), members=(), show_top=False, show_members=False, note=None):
+           pre=(), sm=False, top=(), members=(), show_top=False, show_members=False, note=None, err=None):
     """Code block whose output may differ from run to run (threads): compiled once, run `runs` times.
     `each(out)` must hold for every run's output and `all_(outs)` for the list of all of them; any
     runtime error stops the build too. The console box (term()) draws the fixed example `shown_out`
     under `label`, never a run's output, so a rebuild draws the same page; `shown_out` itself must
-    pass `each`. `note` replaces the examples.txt heading (e.g. when every run must print the same)."""
+    pass `each`. `note` replaces the examples.txt heading (e.g. when every run must print the same).
+    `err(stderr)`: when given, must hold for every run's standard error (the program still has to exit
+    with code 0) — e.g. a thread's uncaught exception printed while main ends normally. By default the
+    standard error of a run that exits with 0 is not looked at. The first run's stderr lines are kept
+    in LAST["err"] for eterm() and in examples.txt."""
+    assert runs >= 1
+    LAST["err"] = None  # only a jmulti(err=) run leaves stderr for eterm()
     src = wrap(list(pre) + list(lines) + list(hidden), top, members)
     d, ce = compile_(src)
     if ce is not None:
@@ -234,14 +241,24 @@ def jmulti(sid, lines, shown_out, each=None, all_=None, runs=20, label="실행 �
             raise ValueError(f"{sid}: stops with {rt!r} after printing {out!r}")
         if each and not each(out):
             raise ValueError(f"{sid}: a run printed {out!r}, which the script's check rejects")
+        if err is not None and not err(LAST["stderr"]):
+            raise ValueError(f"{sid}: a run's standard error was {LAST['stderr'][:300]!r}, which the script's check rejects")
+        if err is not None and not outs:
+            first_err = LAST["stderr"]
         outs.append(out)
     if all_ and not all_(outs):
         raise ValueError(f"{sid}: {runs} runs printed {sorted(set(outs))!r}, which the script's check rejects")
     if each and not each(shown_out):
         raise ValueError(f"{sid}: the example drawn on screen, {shown_out!r}, fails the script's own check")
     LAST["out"], LAST["label"] = shown_out, label
-    EXAMPLES.append((sid, "Main.java", src, shown_out, None, None,
-                     note or f"출력 예시 ({runs}회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음):"))
+    shown_rec = shown_out
+    if err is not None:
+        LAST["err"] = first_err
+        errl = [l for l in first_err.rstrip("\n").split("\n") if l]
+        shown_rec = (shown_out or "(출력 없음)\n") + "".join(f"[stderr] {l}\n" for l in errl[:2]) + ("[stderr] …\n" if len(errl) > 2 else "")
+    EXAMPLES.append((sid, "Main.java", src, shown_rec, None, None,
+                     (note.rstrip(":") if note else f"출력 예시 ({runs}회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음)")
+                     + (" · 종료 코드 0 확인" if err is not None else "") + ":"))
     return code(shown(lines, top, members, show_top, show_members), mark, sm)
 
 def jhang(sid, lines, secs=3, each=None, mark=(), hidden=(), pre=(), sm=False, top=(), members=(),
@@ -311,6 +328,17 @@ def term(cmds=(), label=None, out=None, cls="term in"):
     else:
         body += '<div class="z">(출력 없음)</div>'
     return f'<div class="{cls}"><i>{label}</i>{body}</div>'
+
+def eterm(lines, label="오류 출력 (stderr)", cls="term err in"):
+    """Red box for what the last jmulti(err=) run printed to standard error: `lines` are the screen's
+    line breaks of its first line: joined at each break with nothing or one space, they must give exactly
+    that first line."""
+    if LAST.get("err") is None:
+        raise ValueError("eterm: the last jmulti() did not check stderr (err=)")
+    first = LAST["err"].split("\n")[0]
+    if not re.fullmatch(" ?".join(re.escape(l) for l in lines), first):
+        raise ValueError(f"eterm: {lines!r} is not the first stderr line {first!r}")
+    return f'<div class="{cls}"><i>{label}</i>' + "".join(f"<div>{html.escape(l)}</div>" for l in lines) + "</div>"
 
 def fterm(label=None, cls="term file in"):
     """File box: what the last run really left in scores.txt, each line in its person's colour."""

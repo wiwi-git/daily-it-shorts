@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.hook { gap: 30px; }
+.code.sm { line-height: 1.4; }
+.duo { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: stretch; }
+.duo .term { font-size: 38px; line-height: 1.35; padding: 18px 28px 22px; }
+.note small, .warn small { display: block; font-size: 34px; font-family: var(--font); }
+.note code, .warn code, .tlabel code { font-size: 34px; }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.term.ok { border-color: rgba(126,224,138,.5); }
+.term.err { border-color: rgba(255,93,93,.55); }
+.term.err div { color: var(--red); font-size: 32px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="100.49" data-width="1080" data-height="1920">
+  <div class="brand"><b>자바 <em>스레드 예외</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="15.476" data-track-index="1"><div class="hook"><div class="pill in">JAVA 입문 · 스물일곱 번째</div><h1 class="big in">스레드 안의<br/><em>예외</em></h1><div class="tlabel in">20편 점수 검사 · 점수를 돌려주도록</div><div class="code in sm"><div class="ln"><span class="kw">static</span> <span class="kw">int</span> checkScore(<span class="kw">int</span> s) {</div><div class="ln">  <span class="kw">if</span> (s &lt; <span class="nu">0</span> || s &gt; <span class="nu">100</span>)</div><div class="ln mk">    <span class="kw">throw</span> <span class="kw">new</span></div><div class="ln mk">      IllegalArgumentException(</div><div class="ln mk">        <span class="st">"점수 오류: "</span> + s);</div><div class="ln">  <span class="kw">return</span> s;</div><div class="ln">}</div></div><div class="warn in"><b>스레드에서</b> 난 예외는<br/>main의 <code>try-catch</code>로 못 잡아요</div></div></section>
+<section id="sc-crash" class="clip scene" data-start="15.476" data-duration="20.607" data-track-index="1"><div class="pill in">STEP 1 · 그 스레드만 끝나요</div><h2 class="title in">민수 85 · 서준 120</h2><p class="desc in">잡지 않은 예외는 <b>그 스레드만</b> 끝낸다</p><div class="code in sm"><div class="ln">Thread t1 = <span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln">  System.out.println(</div><div class="ln">    <span class="st">"민수 "</span> + checkScore(<span class="nu">85</span>)));</div><div class="ln">Thread t2 = <span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln">  System.out.println(</div><div class="ln mk">    <span class="st">"서준 "</span> + checkScore(<span class="nu">120</span>)));</div><div class="ln">t1.start(); t2.start();</div><div class="ln">t1.join(); t2.join();</div><div class="ln">System.out.println(<span class="st">"main 끝"</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과 예시</i><div>민수 85</div><div>main 끝</div></div><div class="note">이 프로그램은<br/><b>종료 코드 0</b><small>성공으로 끝남</small></div></div><div class="term err in"><i>오류 출력 (stderr)</i><div>Exception in thread &quot;Thread-1&quot;</div><div>java.lang.IllegalArgumentException</div><div>: 점수 오류: 120</div></div></section>
+<section id="sc-trap" class="clip scene" data-start="36.083" data-duration="13.623" data-track-index="1"><div class="pill in">STEP 2 · main에서는 못 잡아요</div><h2 class="title in">try로 감싸도</h2><p class="desc in"><b>main이 잡음</b>은 안 나와요</p><div class="tlabel in">t1 · t2는 STEP 1과 같음</div><div class="code in sm"><div class="ln"><span class="kw">try</span> {</div><div class="ln">  t1.start(); t2.start();</div><div class="ln">  t1.join(); t2.join();</div><div class="ln mk">} <span class="kw">catch</span> (</div><div class="ln mk">    IllegalArgumentException e) {</div><div class="ln mk">  System.out.println(<span class="st">"main이 잡음"</span>);</div><div class="ln">}</div><div class="ln">System.out.println(<span class="st">"main 끝"</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과 예시</i><div>민수 85</div><div>main 끝</div></div><div class="warn">try-catch는<br/><b>자기 스레드</b>의<br/>예외만</div></div><div class="term err in"><i>오류 출력 (stderr)</i><div>Exception in thread &quot;Thread-1&quot;</div><div>java.lang.IllegalArgumentException</div><div>: 점수 오류: 120</div></div></section>
+<section id="sc-inside" class="clip scene" data-start="49.706" data-duration="16.503" data-track-index="1"><div class="pill in">STEP 3 · 스레드 안에서 잡기</div><h2 class="title in">람다식 안에 try</h2><p class="desc in">예외는 <b>그 스레드 안</b>에서 잡기</p><div class="tlabel in">t1과 나머지는 STEP 1과 같음</div><div class="code in sm"><div class="ln">Thread t2 = <span class="kw">new</span> Thread(() <span class="ar">-&gt;</span> {</div><div class="ln mk">  <span class="kw">try</span> {</div><div class="ln">    System.out.println(</div><div class="ln">      <span class="st">"서준 "</span> + checkScore(<span class="nu">120</span>));</div><div class="ln mk">  } <span class="kw">catch</span> (</div><div class="ln mk">    IllegalArgumentException e) {</div><div class="ln mk">    System.out.println(</div><div class="ln mk">      <span class="st">"서준 "</span> + e.getMessage());</div><div class="ln">  }</div><div class="ln">});</div></div><div class="duo in"><div class="term ok"><i>실행 결과 예시</i><div>민수 85</div><div>서준 점수 오류: 120</div><div>main 끝</div></div><div class="note">오류 메시지 <b>없음</b><small>stderr 비어 있음</small></div></div><div class="note in"><code>setUncaughtExceptionHandler</code><br/><small>이 스레드에서 잡지 못한 예외 받기</small></div></section>
+<section id="sc-future" class="clip scene" data-start="66.209" data-duration="15.543" data-track-index="1"><div class="pill in">STEP 4 · 풀에서는 Future로</div><h2 class="title in">Future · get()</h2><p class="desc in"><b>ExecutionException</b>으로 감싸서</p><div class="code in sm"><div class="ln"><span class="kw">try</span> (ExecutorService pool =</div><div class="ln">  Executors.newFixedThreadPool(<span class="nu">2</span>)</div><div class="ln">) {</div><div class="ln">  Future&lt;Integer&gt; f =</div><div class="ln">    pool.submit(</div><div class="ln">      () <span class="ar">-&gt;</span> checkScore(<span class="nu">120</span>));</div><div class="ln">  <span class="kw">try</span> {</div><div class="ln mk">    System.out.println(f.get());</div><div class="ln">  } <span class="kw">catch</span> (</div><div class="ln mk">      ExecutionException e) {</div><div class="ln mk">    Throwable c = e.getCause();</div><div class="ln">    System.out.println(</div><div class="ln">      <span class="st">"원인: "</span> + c.getMessage());</div><div class="ln">  }</div><div class="ln">}</div></div><div class="duo in"><div class="term ok"><i>실행 결과 예시</i><div>원인: 점수 오류: 120</div></div><div class="note"><b>getCause()</b><small>= 원래 예외</small></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="81.752" data-duration="18.738" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">스레드 안의 예외</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>잡지 않은 예외는
+그 스레드만 끝낸다</b></div><div class="row" id="ex2"><span class="no">2</span><b>main의 try-catch로는
+못 잡는다</b></div><div class="row" id="ex3"><span class="no">3</span><b>예외는 그 스레드 안에서 잡기</b></div><div class="row" id="ex4"><span class="no">4</span><b>풀에 submit하면
+get()이 ExecutionException으로</b></div><div class="row" id="ex5"><span class="no">5</span><b>원래 예외는 getCause()</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="1.561" data-track-index="2"><span>자바 입문 스물일곱 번째,</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="1.811" data-duration="1.601" data-track-index="2"><span>스레드 안의 예외!</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="3.412" data-duration="1.782" data-track-index="2"><span>이십 편의 체크스코어는 점수가 범위를</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.194" data-duration="3.078" data-track-index="2"><span>벗어나면 일리걸 아규먼트 익셉션을 던졌죠.</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.272" data-duration="1.287" data-track-index="2"><span>오늘은 점수를 돌려주도록</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.560" data-duration="2.285" data-track-index="2"><span>바꿔서 스레드에서 불러 볼게요.</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="11.845" data-duration="1.250" data-track-index="2"><span>그런데 이 예외는 메인의</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="13.095" data-duration="2.131" data-track-index="2"><span>트라이 캐치로 잡을 수 없어요.</span></div>
+<div id="cap-crash-0" class="clip cap" data-start="15.601" data-duration="2.593" data-track-index="2"><span>스레드 두 개에서 체크스코어를 불러요.</span></div>
+<div id="cap-crash-1" class="clip cap" data-start="18.194" data-duration="2.836" data-track-index="2"><span>민수는 팔십오, 서준은 백이십이에요.</span></div>
+<div id="cap-crash-2" class="clip cap" data-start="21.030" data-duration="2.528" data-track-index="2"><span>실행하면 민수 팔십오와 메인 끝이 출력되고,</span></div>
+<div id="cap-crash-3" class="clip cap" data-start="23.558" data-duration="2.733" data-track-index="2"><span>서준 스레드에서는 오류 메시지가 나와요.</span></div>
+<div id="cap-crash-4" class="clip cap" data-start="26.291" data-duration="2.248" data-track-index="2"><span>잡지 않은 예외는 그 스레드만 끝내고,</span></div>
+<div id="cap-crash-5" class="clip cap" data-start="28.539" data-duration="1.688" data-track-index="2"><span>메인은 계속 돌아요.</span></div>
+<div id="cap-crash-6" class="clip cap" data-start="30.228" data-duration="1.287" data-track-index="2"><span>그리고 이 프로그램은 성공을</span></div>
+<div id="cap-crash-7" class="clip cap" data-start="31.515" data-duration="2.248" data-track-index="2"><span>뜻하는 종료 코드 영으로 끝나요.</span></div>
+<div id="cap-crash-8" class="clip cap" data-start="33.763" data-duration="2.070" data-track-index="2"><span>오류를 놓치기 쉬운 이유예요.</span></div>
+<div id="cap-trap-0" class="clip cap" data-start="36.208" data-duration="2.920" data-track-index="2"><span>그럼 메인에서 트라이 캐치로 감싸면 될까요?</span></div>
+<div id="cap-trap-1" class="clip cap" data-start="39.128" data-duration="1.735" data-track-index="2"><span>스타트와 조인을 트라이에 넣어도,</span></div>
+<div id="cap-trap-2" class="clip cap" data-start="40.863" data-duration="1.343" data-track-index="2"><span>메인이 잡음은 출력되지 않고</span></div>
+<div id="cap-trap-3" class="clip cap" data-start="42.206" data-duration="1.996" data-track-index="2"><span>같은 오류 메시지가 나와요.</span></div>
+<div id="cap-trap-4" class="clip cap" data-start="44.202" data-duration="0.933" data-track-index="2"><span>트라이 캐치는 자기</span></div>
+<div id="cap-trap-5" class="clip cap" data-start="45.135" data-duration="1.679" data-track-index="2"><span>스레드에서 난 예외만 잡는데,</span></div>
+<div id="cap-trap-6" class="clip cap" data-start="46.814" data-duration="2.642" data-track-index="2"><span>이 예외는 서준 스레드에서 났기 때문이에요.</span></div>
+<div id="cap-inside-0" class="clip cap" data-start="49.831" data-duration="2.733" data-track-index="2"><span>그래서 예외는 그 스레드 안에서 잡아요.</span></div>
+<div id="cap-inside-1" class="clip cap" data-start="52.564" data-duration="2.118" data-track-index="2"><span>서준의 람다식 안에 트라이 캐치를 넣고,</span></div>
+<div id="cap-inside-2" class="clip cap" data-start="54.682" data-duration="2.407" data-track-index="2"><span>겟 메시지로 오류 내용을 출력해요.</span></div>
+<div id="cap-inside-3" class="clip cap" data-start="57.088" data-duration="1.409" data-track-index="2"><span>이제 오류 메시지 대신 서준</span></div>
+<div id="cap-inside-4" class="clip cap" data-start="58.497" data-duration="1.511" data-track-index="2"><span>점수 오류 백이십이 나오고,</span></div>
+<div id="cap-inside-5" class="clip cap" data-start="60.008" data-duration="1.847" data-track-index="2"><span>메인 끝까지 출력돼요.</span></div>
+<div id="cap-inside-6" class="clip cap" data-start="61.855" data-duration="1.698" data-track-index="2"><span>그 스레드에서 잡지 못한 예외를 받는</span></div>
+<div id="cap-inside-7" class="clip cap" data-start="63.553" data-duration="2.406" data-track-index="2"><span>셋 언코트 익셉션 핸들러도 있어요.</span></div>
+<div id="cap-future-0" class="clip cap" data-start="66.334" data-duration="1.449" data-track-index="2"><span>이십사 편의 스레드 풀이라면</span></div>
+<div id="cap-future-1" class="clip cap" data-start="67.783" data-duration="2.068" data-track-index="2"><span>퓨처가 예외를 전해 줘요.</span></div>
+<div id="cap-future-2" class="clip cap" data-start="69.851" data-duration="1.772" data-track-index="2"><span>서브밋한 작업에서 예외가 나면,</span></div>
+<div id="cap-future-3" class="clip cap" data-start="71.623" data-duration="1.231" data-track-index="2"><span>겟을 부를 때 익스큐션</span></div>
+<div id="cap-future-4" class="clip cap" data-start="72.855" data-duration="2.146" data-track-index="2"><span>익셉션으로 감싸서 던져요.</span></div>
+<div id="cap-future-5" class="clip cap" data-start="75.000" data-duration="1.250" data-track-index="2"><span>메인에서 이걸 잡고,</span></div>
+<div id="cap-future-6" class="clip cap" data-start="76.250" data-duration="2.201" data-track-index="2"><span>겟 코즈로 원래 예외를 꺼내요.</span></div>
+<div id="cap-future-7" class="clip cap" data-start="78.452" data-duration="3.050" data-track-index="2"><span>그래서 원인, 점수 오류 백이십이 출력돼요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="81.877" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="83.370" data-duration="1.007" data-track-index="2"><span>스레드에서 잡지 않은</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="84.377" data-duration="2.192" data-track-index="2"><span>예외는 그 스레드만 끝내요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="86.569" data-duration="2.528" data-track-index="2"><span>메인의 트라이 캐치로는 잡을 수 없어요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="89.097" data-duration="2.407" data-track-index="2"><span>예외는 그 스레드 안에서 잡아요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="91.504" data-duration="1.399" data-track-index="2"><span>풀에 서브밋한 작업은 겟이</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="92.903" data-duration="2.267" data-track-index="2"><span>익스큐션 익셉션으로 알려 줘요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="95.170" data-duration="2.183" data-track-index="2"><span>원래 예외는 겟 코즈로 꺼내요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="97.353" data-duration="2.140" data-track-index="2"><span>구독과 좋아요 부탁드려요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="100.49" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 14.976);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-crash", 15.601, 20.232);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 15.476);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 15.476);
+enter("#sc-trap", 36.208, 13.248);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 36.083);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 36.083);
+enter("#sc-inside", 49.831, 16.128);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 49.706);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 49.706);
+enter("#sc-future", 66.334, 15.168);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 66.209);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 66.209);
+enter("#sc-outro", 81.877, 17.616);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 81.752);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 83.37);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 86.569);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 86.569);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 89.097);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 89.097);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 91.504);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 91.504);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 95.953);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 95.953);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 97.353 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 100.49, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

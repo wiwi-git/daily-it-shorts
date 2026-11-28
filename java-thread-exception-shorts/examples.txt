@@ -1,0 +1,139 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 각 예제를 파일 이름대로 저장한 뒤: javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 그 스레드만 끝나요] Main.java → 출력 예시 (20회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음) · 종료 코드 0 확인:
+//   민수 85
+//   main 끝
+//   [stderr] Exception in thread "Thread-1" java.lang.IllegalArgumentException: 점수 오류: 120
+//   [stderr] 	at Main.checkScore(Main.java:6)
+//   [stderr] …
+import java.util.concurrent.*;
+
+public class Main {
+  static int checkScore(int s) {
+    if (s < 0 || s > 100)
+      throw new
+        IllegalArgumentException(
+          "점수 오류: " + s);
+    return s;
+  }
+
+  public static void main(String[] args) throws InterruptedException {
+    Thread t1 = new Thread(() ->
+      System.out.println(
+        "민수 " + checkScore(85)));
+    Thread t2 = new Thread(() ->
+      System.out.println(
+        "서준 " + checkScore(120)));
+    t1.start(); t2.start();
+    t1.join(); t2.join();
+    System.out.println("main 끝");
+  }
+}
+
+
+// [2. main에서는 못 잡아요] Main.java → 출력 예시 (20회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음) · 종료 코드 0 확인:
+//   민수 85
+//   main 끝
+//   [stderr] Exception in thread "Thread-1" java.lang.IllegalArgumentException: 점수 오류: 120
+//   [stderr] 	at Main.checkScore(Main.java:6)
+//   [stderr] …
+import java.util.concurrent.*;
+
+public class Main {
+  static int checkScore(int s) {
+    if (s < 0 || s > 100)
+      throw new
+        IllegalArgumentException(
+          "점수 오류: " + s);
+    return s;
+  }
+
+  public static void main(String[] args) throws InterruptedException {
+    Thread t1 = new Thread(() ->
+      System.out.println(
+        "민수 " + checkScore(85)));
+    Thread t2 = new Thread(() ->
+      System.out.println(
+        "서준 " + checkScore(120)));
+    try {
+      t1.start(); t2.start();
+      t1.join(); t2.join();
+    } catch (
+        IllegalArgumentException e) {
+      System.out.println("main이 잡음");
+    }
+    System.out.println("main 끝");
+  }
+}
+
+
+// [3. 스레드 안에서 잡기] Main.java → 출력 예시 (20회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음) · 종료 코드 0 확인:
+//   민수 85
+//   서준 점수 오류: 120
+//   main 끝
+import java.util.concurrent.*;
+
+public class Main {
+  static int checkScore(int s) {
+    if (s < 0 || s > 100)
+      throw new
+        IllegalArgumentException(
+          "점수 오류: " + s);
+    return s;
+  }
+
+  public static void main(String[] args) throws InterruptedException {
+    Thread t1 = new Thread(() ->
+      System.out.println(
+        "민수 " + checkScore(85)));
+    Thread t2 = new Thread(() -> {
+      try {
+        System.out.println(
+          "서준 " + checkScore(120));
+      } catch (
+        IllegalArgumentException e) {
+        System.out.println(
+          "서준 " + e.getMessage());
+      }
+    });
+    t1.start(); t2.start();
+    t1.join(); t2.join();
+    System.out.println("main 끝");
+  }
+}
+
+
+// [4. 풀에서는 Future로] Main.java → 출력 예시 (20회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음) · 종료 코드 0 확인:
+//   원인: 점수 오류: 120
+import java.util.concurrent.*;
+
+public class Main {
+  static int checkScore(int s) {
+    if (s < 0 || s > 100)
+      throw new
+        IllegalArgumentException(
+          "점수 오류: " + s);
+    return s;
+  }
+
+  public static void main(String[] args) throws InterruptedException {
+    try (ExecutorService pool =
+      Executors.newFixedThreadPool(2)
+    ) {
+      Future<Integer> f =
+        pool.submit(
+          () -> checkScore(120));
+      try {
+        System.out.println(f.get());
+      } catch (
+          ExecutionException e) {
+        Throwable c = e.getCause();
+        System.out.println(
+          "원인: " + c.getMessage());
+      }
+    }
+  }
+}
+

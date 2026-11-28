@@ -1,0 +1,63 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 각 예제를 파일 이름대로 저장한 뒤: javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 람다의 정체 Runnable] Main.java → 출력:
+//   민수 85
+public class Main {
+  public static void main(String[] args) throws InterruptedException {
+    Runnable task = () ->
+      System.out.println("민수 85");
+    Thread t = new Thread(task);
+    t.start();
+    t.join();
+  }
+}
+
+
+// [2. Thread 물려받기] Main.java → 출력:
+//   서준 92
+class Worker extends Thread {
+  @Override
+  public void run() {
+    System.out.println("서준 92");
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws InterruptedException {
+    Worker w = new Worker();
+    w.start();
+    w.join();
+  }
+}
+
+
+// [3. 스레드 이름] Main.java → 출력:
+//   Thread-0
+//   민수
+public class Main {
+  public static void main(String[] args) throws InterruptedException {
+    Runnable task = () -> {};
+    Thread t1 = new Thread(task);
+    Thread t2 =
+      new Thread(task, "민수");
+    System.out.println(t1.getName());
+    System.out.println(t2.getName());
+  }
+}
+
+
+// [4. 상태와 start 두 번] Main.java → 실행 오류: Exception in thread "main" java.lang.IllegalThreadStateException
+public class Main {
+  public static void main(String[] args) throws InterruptedException {
+    Runnable task = () -> {};
+    Thread t = new Thread(task);
+    System.out.println(t.getState());
+    t.start();
+    t.join();
+    System.out.println(t.getState());
+    t.start();
+  }
+}
+

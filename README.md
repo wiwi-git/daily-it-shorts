@@ -49,6 +49,9 @@
 | 2026-11-25 | 자바 입문: 스레드 풀 (ExecutorService · newFixedThreadPool · submit · Callable · Future · get · try-with-resources · 가상 스레드) | 2:10 | [java-pool-shorts](java-pool-shorts) | [YouTube](https://www.youtube.com/watch?v=36VyonJ-Ks8) |
 | 2026-11-27 | 자바 입문: 스레드 멈추기와 끝내기 (stop 금지 · 멈춤 신호 · volatile · interrupt · InterruptedException · 인터럽트 상태 · 데몬 스레드) | 2:16 | [java-stop-shorts](java-stop-shorts) | [YouTube](https://www.youtube.com/watch?v=VGYqlPkCnmg) |
 | 2026-11-28 | 자바 입문: 데드락 (데드락 · 교착 상태 · 잠금 객체 두 개 · 잠금 순서 · ReentrantLock · tryLock · finally unlock) | 2:07 | [java-deadlock-shorts](java-deadlock-shorts) | [YouTube](https://www.youtube.com/watch?v=S5TONXc9EAE) |
+| 2026-11-28 | 자바 입문: 스레드 안의 예외 (Exception in thread · 종료 코드 0 · main의 try-catch · 람다 안 try-catch · setUncaughtExceptionHandler · Future · ExecutionException · getCause) | 1:40 | [java-thread-exception-shorts](java-thread-exception-shorts) | [YouTube](https://www.youtube.com/watch?v=_7ipoOGp234) |
+| 2026-11-28 | 자바 입문: 스레드 안전 더 깊이 (volatile은 경쟁 조건을 못 막음 · HashMap · ConcurrentHashMap · merge · get 후 put 함정) | 1:43 | [java-concurrent-map-shorts](java-concurrent-map-shorts) | [YouTube](https://www.youtube.com/watch?v=Axyl4P_HrH4) |
+| 2026-11-28 | 자바 입문: 스레드 기초 보충 (Runnable · 함수형 인터페이스 · extends Thread · 스레드 이름 · Thread-0 · getState · NEW · TERMINATED · IllegalThreadStateException) | 1:48 | [java-thread-basics-shorts](java-thread-basics-shorts) | [YouTube](https://www.youtube.com/watch?v=Mra_MyM1k3g) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

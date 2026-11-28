@@ -48,6 +48,7 @@
 | 2026-11-24 | Next.js: 클로저 (자바스크립트 vs 자바 · 변수 붙잡기 · 람다식의 캡처 · 사실상 final · var/let 반복문 · React 스냅샷 · 업데이터 함수 · 서버 액션) | 2:51 | [nextjs-closure-shorts](nextjs-closure-shorts) | [YouTube](https://www.youtube.com/watch?v=J1rQ812Snas) |
 | 2026-11-25 | 자바 입문: 스레드 풀 (ExecutorService · newFixedThreadPool · submit · Callable · Future · get · try-with-resources · 가상 스레드) | 2:10 | [java-pool-shorts](java-pool-shorts) | [YouTube](https://www.youtube.com/watch?v=36VyonJ-Ks8) |
 | 2026-11-27 | 자바 입문: 스레드 멈추기와 끝내기 (stop 금지 · 멈춤 신호 · volatile · interrupt · InterruptedException · 인터럽트 상태 · 데몬 스레드) | 2:16 | [java-stop-shorts](java-stop-shorts) | [YouTube](https://www.youtube.com/watch?v=VGYqlPkCnmg) |
+| 2026-11-28 | 자바 입문: 데드락 (데드락 · 교착 상태 · 잠금 객체 두 개 · 잠금 순서 · ReentrantLock · tryLock · finally unlock) | 2:07 | [java-deadlock-shorts](java-deadlock-shorts) | [YouTube](https://www.youtube.com/watch?v=S5TONXc9EAE) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

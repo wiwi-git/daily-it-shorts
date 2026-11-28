@@ -1,0 +1,117 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 각 예제를 파일 이름대로 저장한 뒤: javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 데드락 만들기] Main.java → 3초 안에 끝나지 않음 (의도 · 빌드가 강제로 종료) · 그 사이 출력 처음 몇 줄:
+//   민수: 첫 번째 잡음
+//   서준: 첫 번째 잡음
+public class Main {
+  static void rest() {
+    try { Thread.sleep(100); }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+  }
+  static void work(String who,
+    Object first, Object second) {
+    synchronized (first) {
+      System.out.println(
+          who + ": 첫 번째 잡음");
+      rest(); // 0.1초 쉬기
+      synchronized (second) {
+        System.out.println(
+            who + ": 둘 다 잡음");
+      }
+    }
+  }
+
+  public static void main(String[] args) {
+    Object A = new Object();
+    Object B = new Object();
+    new Thread(() ->
+        work("민수", A, B)).start();
+    new Thread(() ->
+        work("서준", B, A)).start();
+  }
+}
+
+
+// [3. 같은 순서로] Main.java → 출력 예시 (20회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음):
+//   민수: 첫 번째 잡음
+//   민수: 둘 다 잡음
+//   서준: 첫 번째 잡음
+//   서준: 둘 다 잡음
+public class Main {
+  static void rest() {
+    try { Thread.sleep(100); }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+  }
+  static void work(String who,
+    Object first, Object second) {
+    synchronized (first) {
+      System.out.println(
+          who + ": 첫 번째 잡음");
+      rest(); // 0.1초 쉬기
+      synchronized (second) {
+        System.out.println(
+            who + ": 둘 다 잡음");
+      }
+    }
+  }
+
+  public static void main(String[] args) {
+    Object A = new Object();
+    Object B = new Object();
+    new Thread(() ->
+        work("민수", A, B)).start();
+    new Thread(() ->
+        work("서준", A, B)).start();
+  }
+}
+
+
+// [4. tryLock] Main.java → 출력 예시 (20회 실행해 확인 · 실행할 때마다 순서·값이 다를 수 있음):
+//   민수: 포기
+//   서준: 포기
+import java.util.concurrent.locks.*;
+
+public class Main {
+  static void rest() {
+    try { Thread.sleep(100); }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+  }
+  static void work(String who,
+    Lock first, Lock second) {
+    first.lock();
+    try {
+      rest();
+      if (second.tryLock()) {
+        try {
+          System.out.println(
+              who + ": 둘 다 잡음");
+        } finally {
+          second.unlock();
+        }
+      } else {
+        System.out.println(
+            who + ": 포기");
+      }
+    } finally {
+      first.unlock();
+    }
+  }
+
+  public static void main(String[] args) {
+    Lock A = new ReentrantLock();
+    Lock B = new ReentrantLock();
+    new Thread(() ->
+        work("민수", A, B)).start();
+    new Thread(() ->
+        work("서준", B, A)).start();
+  }
+}
+

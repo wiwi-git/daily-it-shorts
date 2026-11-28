@@ -14,6 +14,9 @@
 | 23 | `java-sync-shorts` | 동기화 더 깊이 (후보 1) | 업로드 완료(2:05, [YouTube](https://www.youtube.com/watch?v=xaI4QK6Pfes)) | 22편 `synchronized` 범위 짚기(그림으로만, 시간 측정 없음) · 동기화 블록 + 잠금 객체 · `AtomicInteger.incrementAndGet()` · `ArrayList` 동시 `add` → `Collections.synchronizedList`. 썸네일 1장 |
 | 24 | `java-pool-shorts` | 스레드 풀 (후보 2) | 업로드 완료(2:10, [YouTube](https://www.youtube.com/watch?v=36VyonJ-Ks8)) | 스레드 풀 그림(실행 예제 없음) · `newFixedThreadPool(2)` + `submit` · `Future`·`get()`으로 값 돌려받기(합계 177) · try-with-resources로 닫기(`join` 대신) · 가상 스레드는 메소드 이름 비교만. 썸네일 1장 |
 | 25 | `java-stop-shorts` | 스레드 멈추기와 끝내기 (후보 3 변형) | 업로드 완료(2:16, [YouTube](https://www.youtube.com/watch?v=VGYqlPkCnmg)) | `stop()` 경고 · 멈춤 신호 + `volatile` · `interrupt()` · 빈 `catch` → `Thread.currentThread().interrupt()` · 데몬 스레드. 끝나지 않는 예제는 새 헬퍼 `jhang`으로 검증. 썸네일 1장 |
+| 26 | `java-deadlock-shorts` | 데드락 | 업로드 완료(2:07, [YouTube](https://www.youtube.com/watch?v=S5TONXc9EAE)) | 데드락 정의 · 반대 순서로 잡아 멈추기(`jhang`) · 같은 순서로 잡기 · `ReentrantLock.tryLock` + `finally` `unlock()` |
+
+25편 데몬 스레드 피드백은 26편에 넣지 않고 25편 설명란(`.scratch/java-stop-shorts/youtube.md`의 "📝 데몬 스레드 보충")으로 바로잡는다(2026-11-28).
 
 25편에서 뺀 것: 데드락(후보 3에서 제외, `jhang`으로 다음에 검증 가능), `volatile`이 경쟁 조건을 못 막는다는 비교, `Thread.interrupted()`, `shutdownNow()`·`cancel(true)` 연결.
 
@@ -67,7 +70,7 @@
 | **[23편 제외]** **[25편 완료]** `volatile` | 한 스레드가 바꾼 값을 다른 스레드가 **보게** 해 주는 가시성 보장. `count++` 같은 경쟁 조건은 막지 못한다는 점이 흔한 오해 | 중간 | `race`(경쟁 조건과 구별), "멈춤 신호" 플래그 예제로 따로 보여야 함 |
 | `Lock`(`ReentrantLock`) | `lock()`/`unlock()`을 직접 부르는 잠금. `finally`에서 꼭 풀어야 한다(20편 finally와 연결). `tryLock`·공정성 등 기능이 더 많다 | 낮음 | `sync`(같은 일을 하는 다른 도구) |
 | `wait`/`notify` | 조건이 될 때까지 잠금을 놓고 기다리고 깨우는 저수준 도구. 지금은 `BlockingQueue` 같은 고수준 도구를 먼저 쓰는 편 | 낮음 | `join`(기다리기의 다른 형태) |
-| **[23편 제외]** **[25편 제외]** 데드락 | 두 스레드가 서로 상대가 가진 잠금을 기다리며 영원히 멈추는 문제. 잠금을 두 개 이상 쓸 때 생긴다 | 중간 | `sync`(잠금을 쓰기 시작하면 생기는 새 문제) |
+| **[23편 제외]** **[25편 제외]** **[26편 완료]** 데드락 | 두 스레드가 서로 상대가 가진 잠금을 기다리며 영원히 멈추는 문제. 잠금을 두 개 이상 쓸 때 생긴다 | 중간 | `sync`(잠금을 쓰기 시작하면 생기는 새 문제) |
 
 ### 스레드의 생명주기와 제어
 

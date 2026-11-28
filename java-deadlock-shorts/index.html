@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.hook { gap: 44px; }
+.hook .vs .card b { font-family: var(--font); font-size: 46px; font-weight: 800; }
+.hook .vs .card span { font-family: var(--font); font-size: 40px; line-height: 1.3; color: var(--ink); }
+.hook .vs .card.on span, .hook .vs .card.on b { color: var(--orange); }
+.desc .k1 { color: var(--orange); } .desc .k2 { color: var(--green); }
+.code.sm { line-height: 1.4; }
+.duo { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: stretch; }
+.duo .term { font-size: 38px; line-height: 1.35; padding: 18px 28px 22px; }
+.note small, .warn small { font-size: 34px; font-family: var(--font); }
+.note code, .warn code, .tlabel code { font-size: 34px; }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.term.ok { border-color: rgba(126,224,138,.5); }
+.fig { width: 100%; height: auto; }
+.fig .nm { font-family: var(--font); font-size: 56px; font-weight: 800; text-anchor: middle; }
+.fig .sb { font-family: var(--font); font-size: 30px; font-weight: 600; text-anchor: middle; fill: var(--mute); }
+.fig .lb { font-family: var(--font); font-size: 40px; font-weight: 800; text-anchor: middle; }
+.fig .lb.st { text-anchor: start; } .fig .lb.en { text-anchor: end; }
+.fig .mid { font-family: var(--font); font-size: 120px; font-weight: 800; text-anchor: middle; fill: var(--red);
+  dominant-baseline: middle; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="127.26" data-width="1080" data-height="1920">
+  <div class="brand"><b>자바 <em>데드락</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="15.524" data-track-index="1"><div class="hook"><div class="pill in">JAVA 입문 · 스물여섯 번째</div><h1 class="big in"><em>데드락</em></h1><div class="vs in"><div class="card"><b>잠금 객체 1개</b><span>23편 · 경쟁 조건<br/>막기</span></div><div class="card on"><b>잠금 객체 2개</b><span>영원히<br/>멈출 수도</span></div></div><div class="warn in">오류도 없이 <b>그대로 멈춰요</b></div></div></section>
+<section id="sc-make" class="clip scene" data-start="15.524" data-duration="14.103" data-track-index="1"><div class="pill in">STEP 1 · 데드락 만들기</div><h2 class="title in">work 메소드</h2><p class="desc in">잠금 객체 <b>두 개</b>를 차례로 잡기</p><div class="code in sm"><div class="ln"><span class="kw">static</span> <span class="kw">void</span> work(<span class="kw">String</span> who,</div><div class="ln">  Object first, Object second) {</div><div class="ln mk">  synchronized (first) {</div><div class="ln">    System.out.println(</div><div class="ln">        who + <span class="st">": 첫 번째 잡음"</span>);</div><div class="ln">    rest(); <span class="cm">// 0.1초 쉬기</span></div><div class="ln mk">    synchronized (second) {</div><div class="ln">      System.out.println(</div><div class="ln">          who + <span class="st">": 둘 다 잡음"</span>);</div><div class="ln">    }</div><div class="ln">  }</div><div class="ln">}</div></div><div class="note in"><code>rest()</code> = <code>Thread.sleep(100)</code> · 0.1초 쉬기<br/><small>데드락이 잘 보이도록 넣은 것</small></div></section>
+<section id="sc-run" class="clip scene" data-start="29.627" data-duration="12.159" data-track-index="1"><div class="pill in">STEP 1 · 데드락 만들기</div><h2 class="title in">반대 순서로</h2><p class="desc in"><span class="k1">민수 A → B</span> · <span class="k2">서준 B → A</span></p><div class="tlabel in">이어서 main</div><div class="code in sm"><div class="ln">Object A = <span class="kw">new</span> Object();</div><div class="ln">Object B = <span class="kw">new</span> Object();</div><div class="ln"><span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln mk">    work(<span class="st">"민수"</span>, A, B)).start();</div><div class="ln"><span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln mk">    work(<span class="st">"서준"</span>, B, A)).start();</div></div><div class="duo in"><div class="term"><i>출력 · 여기서 멈춤</i><div>민수: 첫 번째 잡음</div><div>서준: 첫 번째 잡음</div></div><div class="warn">끝나지 않아요<br/><small>오류도 없음</small></div></div></section>
+<section id="sc-why" class="clip scene" data-start="41.786" data-duration="17.415" data-track-index="1"><div class="pill in">STEP 2 · 왜 멈출까</div><h2 class="title in">서로 기다림</h2><p class="desc in">상대가 잡은 잠금 객체를 <b>서로</b> 기다린다</p><svg class="fig in" viewBox="0 0 940 600" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--orange)"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--green)"/></marker></defs><rect x="20" y="20" width="280" height="130" rx="26" style="fill: var(--panel); stroke: var(--orange); stroke-width: 5"/><text x="160" y="82" class="nm" style="fill: var(--orange)">민수</text><text x="160" y="128" class="sb">스레드</text><rect x="640" y="20" width="280" height="130" rx="26" style="fill: var(--panel); stroke: var(--blue); stroke-width: 5"/><text x="780" y="82" class="nm" style="fill: var(--blue)">A</text><text x="780" y="128" class="sb">잠금 객체</text><rect x="640" y="450" width="280" height="130" rx="26" style="fill: var(--panel); stroke: var(--green); stroke-width: 5"/><text x="780" y="512" class="nm" style="fill: var(--green)">서준</text><text x="780" y="558" class="sb">스레드</text><rect x="20" y="450" width="280" height="130" rx="26" style="fill: var(--panel); stroke: var(--blue); stroke-width: 5"/><text x="160" y="512" class="nm" style="fill: var(--blue)">B</text><text x="160" y="558" class="sb">잠금 객체</text><line x1="300" y1="85" x2="640" y2="85" style="stroke: var(--orange); stroke-width: 7"/><text x="470" y="65" class="lb" style="fill: var(--orange)">잡음</text><line x1="640" y1="515" x2="300" y2="515" style="stroke: var(--green); stroke-width: 7"/><text x="470" y="495" class="lb" style="fill: var(--green)">잡음</text><line x1="160" y1="150" x2="160" y2="440" marker-end="url(#ao)" style="stroke: var(--orange); stroke-width: 7; stroke-dasharray: 18 14"/><text x="185" y="312" class="lb st" style="fill: var(--orange)">기다림</text><line x1="780" y1="450" x2="780" y2="160" marker-end="url(#ag)" style="stroke: var(--green); stroke-width: 7; stroke-dasharray: 18 14"/><text x="755" y="312" class="lb en" style="fill: var(--green)">기다림</text><text x="470" y="312" class="mid">↻</text></svg><div class="note in"><b>데드락</b> (교착 상태)<br/><small>서로 상대가 잡은 잠금 객체를 기다리며 둘 다 멈춤</small></div><div class="warn in">자바가 알아서 <b>풀어 주지 않아요</b></div></section>
+<section id="sc-order" class="clip scene" data-start="59.201" data-duration="16.959" data-track-index="1"><div class="pill in">STEP 3 · 같은 순서로</div><h2 class="title in">A → B 로 통일</h2><p class="desc in">마지막 줄만 <b>A, B</b>로 바꾸기</p><div class="tlabel in">work는 STEP 1과 같음 · main</div><div class="code in sm"><div class="ln">Object A = <span class="kw">new</span> Object();</div><div class="ln">Object B = <span class="kw">new</span> Object();</div><div class="ln"><span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln">    work(<span class="st">"민수"</span>, A, B)).start();</div><div class="ln"><span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln mk">    work(<span class="st">"서준"</span>, A, B)).start();</div></div><div class="duo in"><div class="term ok"><i>실행 결과 예시</i><div>민수: 첫 번째 잡음</div><div>민수: 둘 다 잡음</div><div>서준: 첫 번째 잡음</div><div>서준: 둘 다 잡음</div></div><div class="note">먼저 A를 잡은 쪽이<br/><b>B까지</b> 잡고 끝내요</div></div></section>
+<section id="sc-trylock" class="clip scene" data-start="76.160" data-duration="19.743" data-track-index="1"><div class="pill in">STEP 4 · tryLock</div><h2 class="title in">기다리다 포기</h2><p class="desc in"><b>tryLock()</b> = 못 잡으면 바로 false</p><div class="code in sm"><div class="ln"><span class="kw">static</span> <span class="kw">void</span> work(<span class="kw">String</span> who,</div><div class="ln">  Lock first, Lock second) {</div><div class="ln mk">  first.lock();</div><div class="ln">  <span class="kw">try</span> {</div><div class="ln">    rest();</div><div class="ln mk">    <span class="kw">if</span> (second.tryLock()) {</div><div class="ln">      <span class="kw">try</span> {</div><div class="ln">        System.out.println(</div><div class="ln">            who + <span class="st">": 둘 다 잡음"</span>);</div><div class="ln mk">      } <span class="kw">finally</span> {</div><div class="ln mk">        second.unlock();</div><div class="ln">      }</div><div class="ln">    } <span class="kw">else</span> {</div><div class="ln">      System.out.println(</div><div class="ln">          who + <span class="st">": 포기"</span>);</div><div class="ln">    }</div><div class="ln mk">  } <span class="kw">finally</span> {</div><div class="ln mk">    first.unlock();</div><div class="ln">  }</div><div class="ln">}</div></div></section>
+<section id="sc-tryrun" class="clip scene" data-start="95.903" data-duration="12.471" data-track-index="1"><div class="pill in">STEP 4 · tryLock</div><h2 class="title in">반대 순서 그대로</h2><p class="desc in">그래도 <b>프로그램이 끝나요</b></p><div class="tlabel in"><code>import java.util.concurrent.locks.*;</code></div><div class="code in sm"><div class="ln">Lock A = <span class="kw">new</span> ReentrantLock();</div><div class="ln">Lock B = <span class="kw">new</span> ReentrantLock();</div><div class="ln"><span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln">    work(<span class="st">"민수"</span>, A, B)).start();</div><div class="ln"><span class="kw">new</span> Thread(() <span class="ar">-&gt;</span></div><div class="ln mk">    work(<span class="st">"서준"</span>, B, A)).start();</div></div><div class="duo in"><div class="term ok"><i>실행 결과 예시</i><div>민수: 포기</div><div>서준: 포기</div></div><div class="note"><code>tryLock(1, TimeUnit.SECONDS)</code><br/><small>1초까지 기다려 보기
+(InterruptedException 처리 필요)
+실제로는 잠시 뒤 다시 시도</small></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="108.374" data-duration="18.886" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">데드락</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>반대 순서로 잡으면
+데드락이 생길 수 있다</b></div><div class="row" id="ex2"><span class="no">2</span><b>데드락 = 서로 상대의
+잠금 객체를 기다림</b></div><div class="row" id="ex3"><span class="no">3</span><b>모든 스레드가
+같은 순서로 잡기</b></div><div class="row" id="ex4"><span class="no">4</span><b>tryLock()은
+못 잡으면 바로 포기</b></div><div class="row" id="ex5"><span class="no">5</span><b>unlock()은 finally에서</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.509" data-track-index="2"><span>자바 입문 스물여섯 번째, 데드락!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.759" data-duration="1.287" data-track-index="2"><span>이십삼 편에서는 잠금</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.047" data-duration="2.174" data-track-index="2"><span>객체로 경쟁 조건을 막았죠.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.220" data-duration="1.894" data-track-index="2"><span>그런데 잠금 객체가 두 개가 되면,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.114" data-duration="1.138" data-track-index="2"><span>프로그램이 오류도 없이</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.252" data-duration="1.875" data-track-index="2"><span>영원히 멈출 수 있어요.</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="11.127" data-duration="2.127" data-track-index="2"><span>직접 만들어 보고, 왜 멈추는지,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="13.254" data-duration="2.020" data-track-index="2"><span>어떻게 막는지 알아볼게요.</span></div>
+<div id="cap-make-0" class="clip cap" data-start="15.649" data-duration="2.192" data-track-index="2"><span>먼저 데드락을 만들어 볼게요.</span></div>
+<div id="cap-make-1" class="clip cap" data-start="17.841" data-duration="3.451" data-track-index="2"><span>워크 메소드는 첫 번째 잠금 객체를 잡고, 잠깐 쉰 다음,</span></div>
+<div id="cap-make-2" class="clip cap" data-start="21.293" data-duration="2.183" data-track-index="2"><span>두 번째 잠금 객체를 잡아요.</span></div>
+<div id="cap-make-3" class="clip cap" data-start="23.476" data-duration="2.715" data-track-index="2"><span>싱크로나이즈드 블록을 두 겹으로 쓴 거예요.</span></div>
+<div id="cap-make-4" class="clip cap" data-start="26.190" data-duration="1.250" data-track-index="2"><span>잠깐 쉬는 건 데드락이</span></div>
+<div id="cap-make-5" class="clip cap" data-start="27.440" data-duration="1.937" data-track-index="2"><span>잘 보이도록 넣은 거예요.</span></div>
+<div id="cap-run-0" class="clip cap" data-start="29.752" data-duration="2.606" data-track-index="2"><span>메인에서는 잠금 객체 에이와 비를 만들고,</span></div>
+<div id="cap-run-1" class="clip cap" data-start="32.358" data-duration="1.278" data-track-index="2"><span>민수는 에이 다음 비,</span></div>
+<div id="cap-run-2" class="clip cap" data-start="33.636" data-duration="2.469" data-track-index="2"><span>서준은 비 다음 에이 순서로 넘겨요.</span></div>
+<div id="cap-run-3" class="clip cap" data-start="36.105" data-duration="1.427" data-track-index="2"><span>실행하면 거의 매번 둘 다</span></div>
+<div id="cap-run-4" class="clip cap" data-start="37.532" data-duration="1.875" data-track-index="2"><span>첫 번째 잡음까지만 출력하고,</span></div>
+<div id="cap-run-5" class="clip cap" data-start="39.407" data-duration="2.129" data-track-index="2"><span>오류도 없이 그대로 멈춰요.</span></div>
+<div id="cap-why-0" class="clip cap" data-start="41.911" data-duration="1.679" data-track-index="2"><span>왜 멈췄을까요?</span></div>
+<div id="cap-why-1" class="clip cap" data-start="43.590" data-duration="2.649" data-track-index="2"><span>민수는 에이를 잡은 채 비를 기다려요.</span></div>
+<div id="cap-why-2" class="clip cap" data-start="46.239" data-duration="1.707" data-track-index="2"><span>그런데 비는 서준이 잡고 있고,</span></div>
+<div id="cap-why-3" class="clip cap" data-start="47.946" data-duration="1.810" data-track-index="2"><span>서준은 에이를 기다려요.</span></div>
+<div id="cap-why-4" class="clip cap" data-start="49.756" data-duration="2.313" data-track-index="2"><span>서로 상대가 잡은 잠금 객체를 기다리니까,</span></div>
+<div id="cap-why-5" class="clip cap" data-start="52.070" data-duration="1.810" data-track-index="2"><span>둘 다 영원히 멈춰요.</span></div>
+<div id="cap-why-6" class="clip cap" data-start="53.879" data-duration="2.873" data-track-index="2"><span>이걸 데드락, 우리말로 교착 상태라고 해요.</span></div>
+<div id="cap-why-7" class="clip cap" data-start="56.752" data-duration="2.199" data-track-index="2"><span>자바가 알아서 풀어 주지도 않아요.</span></div>
+<div id="cap-order-0" class="clip cap" data-start="59.326" data-duration="1.571" data-track-index="2"><span>가장 간단한 해결법은 잡는</span></div>
+<div id="cap-order-1" class="clip cap" data-start="60.897" data-duration="1.704" data-track-index="2"><span>순서를 맞추는 거예요.</span></div>
+<div id="cap-order-2" class="clip cap" data-start="62.600" data-duration="1.334" data-track-index="2"><span>마지막 줄만 바꿔서,</span></div>
+<div id="cap-order-3" class="clip cap" data-start="63.934" data-duration="2.491" data-track-index="2"><span>서준도 에이 다음 비 순서로 넘겨요.</span></div>
+<div id="cap-order-4" class="clip cap" data-start="66.425" data-duration="1.138" data-track-index="2"><span>이제 먼저 에이를 잡은</span></div>
+<div id="cap-order-5" class="clip cap" data-start="67.563" data-duration="1.549" data-track-index="2"><span>쪽이 비까지 잡고 끝내고,</span></div>
+<div id="cap-order-6" class="clip cap" data-start="69.111" data-duration="2.080" data-track-index="2"><span>다른 쪽은 에이부터 기다려요.</span></div>
+<div id="cap-order-7" class="clip cap" data-start="71.192" data-duration="1.847" data-track-index="2"><span>이 두 잠금 객체 사이에서는 서로</span></div>
+<div id="cap-order-8" class="clip cap" data-start="73.039" data-duration="2.871" data-track-index="2"><span>기다리는 일이 생기지 않아서, 항상 끝나요.</span></div>
+<div id="cap-trylock-0" class="clip cap" data-start="76.285" data-duration="1.599" data-track-index="2"><span>순서를 맞추기 어렵다면,</span></div>
+<div id="cap-trylock-1" class="clip cap" data-start="77.883" data-duration="2.273" data-track-index="2"><span>기다리다 포기하는 방법도 있어요.</span></div>
+<div id="cap-trylock-2" class="clip cap" data-start="80.156" data-duration="1.922" data-track-index="2"><span>리엔트런트 락도 잠금 객체인데,</span></div>
+<div id="cap-trylock-3" class="clip cap" data-start="82.078" data-duration="1.110" data-track-index="2"><span>락 메소드로 잡고,</span></div>
+<div id="cap-trylock-4" class="clip cap" data-start="83.188" data-duration="2.080" data-track-index="2"><span>언락 메소드로 직접 풀어요.</span></div>
+<div id="cap-trylock-5" class="clip cap" data-start="85.268" data-duration="2.229" data-track-index="2"><span>두 번째는 트라이 락으로 잡아요.</span></div>
+<div id="cap-trylock-6" class="clip cap" data-start="87.498" data-duration="1.558" data-track-index="2"><span>트라이 락은 바로 잡을 수 없으면</span></div>
+<div id="cap-trylock-7" class="clip cap" data-start="89.056" data-duration="2.379" data-track-index="2"><span>기다리지 않고 폴스를 돌려줘요.</span></div>
+<div id="cap-trylock-8" class="clip cap" data-start="91.434" data-duration="1.390" data-track-index="2"><span>그러면 포기를 출력하고,</span></div>
+<div id="cap-trylock-9" class="clip cap" data-start="92.824" data-duration="2.829" data-track-index="2"><span>파이널리에서 첫 번째 잠금 객체를 풀어요.</span></div>
+<div id="cap-tryrun-0" class="clip cap" data-start="96.028" data-duration="2.354" data-track-index="2"><span>메인은 처음처럼 반대 순서 그대로인데,</span></div>
+<div id="cap-tryrun-1" class="clip cap" data-start="98.382" data-duration="1.844" data-track-index="2"><span>이번엔 프로그램이 끝나요.</span></div>
+<div id="cap-tryrun-2" class="clip cap" data-start="100.226" data-duration="1.362" data-track-index="2"><span>둘 다 포기할 수도 있고,</span></div>
+<div id="cap-tryrun-3" class="clip cap" data-start="101.588" data-duration="2.127" data-track-index="2"><span>한쪽은 성공할 수도 있어요.</span></div>
+<div id="cap-tryrun-4" class="clip cap" data-start="103.715" data-duration="2.024" data-track-index="2"><span>실제로는 잠시 뒤 다시 시도하고,</span></div>
+<div id="cap-tryrun-5" class="clip cap" data-start="105.739" data-duration="2.385" data-track-index="2"><span>기다릴 시간을 정하는 버전도 있어요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="108.499" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="109.992" data-duration="1.632" data-track-index="2"><span>잠금 객체를 반대 순서로 잡으면</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="111.624" data-duration="1.940" data-track-index="2"><span>데드락이 생길 수 있어요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="113.564" data-duration="1.437" data-track-index="2"><span>데드락은 서로 상대의 잠금</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="115.001" data-duration="2.136" data-track-index="2"><span>객체를 기다리며 멈추는 거예요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="117.137" data-duration="2.407" data-track-index="2"><span>모든 스레드가 같은 순서로 잡아요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="119.544" data-duration="2.481" data-track-index="2"><span>트라이 락은 못 잡으면 바로 포기해요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="122.025" data-duration="2.108" data-track-index="2"><span>언락은 파이널리에서 불러요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="124.133" data-duration="2.126" data-track-index="2"><span>구독과 좋아요 부탁드려요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="127.26" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 15.024);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-make", 15.649, 13.728);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 15.524);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 15.524);
+enter("#sc-run", 29.752, 11.784);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 29.627);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 29.627);
+enter("#sc-why", 41.911, 17.04);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 41.786);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 41.786);
+enter("#sc-order", 59.326, 16.584);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 59.201);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 59.201);
+enter("#sc-trylock", 76.285, 19.368);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 76.16);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 76.16);
+enter("#sc-tryrun", 96.028, 12.096);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 95.903);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 95.903);
+enter("#sc-outro", 108.499, 17.76);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 108.374);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 109.992);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 113.564);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 113.564);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 117.137);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 117.137);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 119.544);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 119.544);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 122.025);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 122.025);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 124.133 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 127.26, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+"""Shared build steps for the Node.js (JavaScript) shorts — the CS series and later JS videos.
+
+Everything on screen (scene frame, code blocks and the 33-char rule, console boxes, captions, build) is
+javashorts' own: this module only adds running JavaScript with node and checking what it prints, so the
+design never exists twice. Java examples in a JS video (a comparison card) still use javashorts' jcode/jce.
+
+A video's build.py:
+    import nodeshorts as N
+    N.load()                  # vo.json → timing + assets/narration.mp3 (run gen_vo.py first)
+    from nodeshorts import *  # javashorts' helpers + jsrun, jsfiles, jsshow, NODE
+    scenes = {...}; PROG = {...}
+    N.build(scenes, PROG, BRAND, CSS, outro=(EXEC, EXEC_SAID, EXEC_END))
+
+Every JavaScript snippet on screen is run before anything is drawn and must print exactly `expect`
+(a thrown error, a non-zero exit or a run longer than TIMEOUT stops the build). node waits for timers
+and promises, so async examples are checked on their whole output. term() then draws the real output,
+and every example is saved to examples.txt with its file names.
+"""
+import os, re, subprocess, tempfile, html
+import javashorts as J
+from javashorts import *  # noqa: F401,F403  (re-exported for build.py)
+
+# `static` (class fields/methods) is coloured in JS blocks of videos built with this module only;
+# javashorts' own JS videos (Next.js 클로저) keep their colours.
+if "static" not in J.JSKW:
+    J.JSKW.append("static")
+
+NODE = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
+TIMEOUT = 10  # seconds; no example here is meant to hang
+
+def load(speed=1.2):
+    """javashorts.load(), then refresh the timing names this module re-exported before it ran."""
+    J.load(speed)
+    globals().update({k: getattr(J, k) for k in ("SPEED", "LEAD", "GAP", "TAIL", "XF", "vo", "S", "TOTAL")})
+
+def _run(sid, files, entry):
+    """Write `files` ({name: source}) into a fresh temp folder, run `node entry` there, check exit."""
+    d = tempfile.mkdtemp(dir=J.TMP)
+    for name, src in files.items():
+        os.makedirs(os.path.dirname(os.path.join(d, name)), exist_ok=True)
+        open(os.path.join(d, name), "w").write(src)
+    try:
+        r = subprocess.run(["node", entry], cwd=d, capture_output=True, text=True, timeout=TIMEOUT)
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+        raise ValueError(f"{sid}: node did not finish within {TIMEOUT}s (printed {out!r})")
+    if r.returncode:
+        err = next((l for l in r.stderr.split("\n") if re.match(r"\w*Error", l)), r.stderr.strip())
+        raise ValueError(f"{sid}: node stops with {err!r} after printing {r.stdout!r}")
+    return r.stdout
+
+def _check(sid, out, expect):
+    if out != expect:
+        raise ValueError(f"{sid}: prints {out!r}, but the script expects {expect!r}")
+    J.LAST["out"], J.LAST["label"] = out, None
+
+def _join(lines):
+    return "\n".join(lines) + "\n"
+
+def jsrun(sid, lines, expect, mark=(), pre=(), hidden=(), sm=False):
+    """One-file example: `pre` + `lines` + `hidden` saved as main.js (a plain script, like a browser
+    <script>) and run with node; it must print exactly `expect`. Only `lines` are drawn."""
+    block = code(lines, mark, sm, js=True)  # 33-char rule first: a long line stops before node runs
+    src = _join(list(pre) + list(lines) + list(hidden))
+    _check(sid, _run(sid, {"main.js": src}, "main.js"), expect)
+    J.EXAMPLES.append((sid, "main.js", src, J.LAST["out"], None, None))
+    return block
+
+def jsfiles(sid, files, expect, entry="main.js", show=None, mark=None, sm=True):
+    """Several files run as ES modules (a package.json with "type": "module" is added): `files` is
+    {name: lines} in the order they are drawn, `entry` the file node runs. It must print exactly `expect`.
+    `show`: the names to draw (default: all), each as a file-name label + code block; `mark`:
+    {name: line indexes} to tint."""
+    mark = mark or {}
+    blocks = {n: code(files[n], mark.get(n, ()), sm, js=True).replace('class="code in', 'class="code', 1)
+              for n in (show or files)}
+    srcs = {n: _join(ls) for n, ls in files.items()}
+    _check(sid, _run(sid, {"package.json": '{ "type": "module" }\n', **srcs}, entry), expect)
+    rec = "".join(f"// ----- {n} -----\n{s}" for n, s in srcs.items())
+    J.EXAMPLES.append((sid, " · ".join(srcs) + f" (node {entry}, ES 모듈)", rec, J.LAST["out"], None, None))
+    return "".join(f'<div class="jsfile in"><div class="fn">{html.escape(n)}</div>{b}</div>'
+                   for n, b in blocks.items())
+
+def jsshow(sid, lines, mark=(), sm=False, fname="main.js"):
+    """JavaScript drawn without running (33 chars, JS colours); kept in examples.txt as not run."""
+    J.EXAMPLES.append((sid, fname, _join(lines), "", "실행하지 않음 (보여 주기 전용)", None))
+    return code(lines, mark, sm, js=True)
+
+# file-name label above each file of a jsfiles() block
+NODE_CSS = """
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+"""
+
+def build(scenes, PROG, BRAND, css="", outro=None, examples_header=None):
+    """javashorts.build() with the file-label CSS and an examples.txt header for node."""
+    hdr = examples_header or [
+        f"자바스크립트(main.js): node main.js  (확인한 Node.js: {NODE})",
+        '여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js',
+        "자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main"]
+    J.build(scenes, PROG, BRAND, NODE_CSS + css, outro, hdr)

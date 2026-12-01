@@ -54,7 +54,7 @@ IT·기술 정보성 유튜브 쇼츠를 매일 하나씩 만드는 저장소. �
 - 맨 아래: 주황 진행 막대(영상 전체 길이)
 - 하단 약 300px은 쇼츠 UI에 가려지므로 본문을 두지 않는다
 
-**구성 요소** (`build.py` 헬퍼): 자바 영상은 [docs/java-helpers.md](docs/java-helpers.md)(공용 모듈 `tools/javashorts.py`),
+**구성 요소** (`build.py` 헬퍼): 자바 영상은 [docs/java-helpers.md](docs/java-helpers.md)(공용 모듈 `tools/javashorts.py`), 자바스크립트(Node.js) 영상은 [docs/node-helpers.md](docs/node-helpers.md)(`tools/nodeshorts.py`),
 SQL 영상은 [docs/sql-helpers.md](docs/sql-helpers.md). 공통 화면 요소:
 
 - `.warn`(빨간 경고) · `.note`(파란 메모) · `.chips`(키워드 칩) · `.vs`(두 개념 비교 카드) · `.list/.row`(번호 목록)

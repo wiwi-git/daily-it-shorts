@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.chips.cat span { font-size: 40px; }
+.chips.cat span.on { color: var(--orange); box-shadow: inset 0 0 0 3px var(--orange); }
+.list.def .row b { font-family: var(--font); font-size: 46px; line-height: 1.3; }
+.list.def .row b em { font-style: normal; color: var(--orange); }
+.list.def .no { color: var(--orange); }
+.src { font-size: 34px; color: var(--mute); margin: 0; }
+.code.sm { line-height: 1.35; }
+.duo { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: stretch; }
+.duo .term { font-size: 40px; line-height: 1.35; padding: 18px 28px 22px; }
+.note small, .warn small { display: block; font-size: 34px; font-family: var(--font); white-space: pre-wrap; }
+.note code, .warn code { font-size: 36px; }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.lang { background: var(--panel); border-radius: 26px; padding: 18px 22px 22px; border-left: 10px solid; display: flex; flex-direction: column; gap: 14px; }
+.lang.js { border-color: var(--blue); } .lang.java { border-color: var(--green); }
+.lh { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lh b { font-size: 36px; font-weight: 800; margin-right: 6px; }
+.lang.js .lh b { color: var(--blue); } .lang.java .lh b { color: var(--green); }
+.lh span { font-family: var(--mono); font-size: 34px; font-weight: 800; padding: 6px 18px; border-radius: 12px; background: #0a0f1a; color: var(--ink); }
+.lh span.ng { color: var(--red); box-shadow: inset 0 0 0 3px var(--red); background: rgba(255,93,93,.1); font-family: var(--font); }
+.lang .code { box-shadow: none; }
+.lang .why { font-family: var(--mono); font-size: 28px; color: var(--red); white-space: normal; }
+#sc-trap { gap: 22px; }
+.files { display: flex; flex-direction: column; gap: 14px; }
+.files .code.sm { font-size: 32px; padding: 14px 24px; }
+.list.pc .row b { font-family: var(--font); display: flex; flex-direction: column; gap: 6px; }
+.list.pc .row b small { font-size: 34px; color: var(--mute); font-weight: 700; white-space: pre-wrap; }
+.list.pc.bad .no { color: var(--red); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="158.23" data-width="1080" data-height="1920">
+  <div class="brand"><b>싱글톤 <em>패턴</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="18.404" data-track-index="1"><div class="hook"><div class="pill in">CS · 디자인 패턴</div><h1 class="big in">싱글톤<br/><em>패턴</em></h1><div class="chips cat in"><span class="on">생성 패턴</span><span>구조</span><span>행위</span></div><div class="list def in"><div class="row"><span class="no">1</span><b>클래스의 객체(인스턴스)가<br/><em>오직 하나</em>임을 보장</b></div><div class="row"><span class="no">2</span><b>그 객체에 접근하는<br/><em>전역 접근점</em>을 제공</b></div></div><p class="src in">GoF, 『Design Patterns』(1994) · 23개 패턴 중 하나</p></div></section>
+<section id="sc-basic" class="clip scene" data-start="18.404" data-duration="18.159" data-track-index="1"><div class="pill in">STEP 1 · 기본 구현</div><h2 class="title in">getInstance()</h2><p class="desc in"><b>static</b> 필드에 객체 하나를 보관</p><div class="code in sm"><div class="ln"><span class="kw">class</span> Database {</div><div class="ln mk">  <span class="kw">static</span> #instance;</div><div class="ln">  constructor() {</div><div class="ln">    console.log(<span class="st">"연결!"</span>);</div><div class="ln">  }</div><div class="ln">  <span class="kw">static</span> getInstance() {</div><div class="ln mk">    <span class="kw">if</span> (!Database.#instance) {</div><div class="ln">      Database.#instance =</div><div class="ln">        <span class="kw">new</span> Database();</div><div class="ln">    }</div><div class="ln">    <span class="kw">return</span> Database.#instance;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln mk"><span class="kw">const</span> a = Database.getInstance();</div><div class="ln mk"><span class="kw">const</span> b = Database.getInstance();</div><div class="ln">console.log(a === b);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div>연결!</div><div>true</div></div><div class="note"><code>#instance</code><br/>클래스 밖에서 못 씀<small>자바의 private 같은 역할</small></div></div></section>
+<section id="sc-trap" class="clip scene" data-start="36.563" data-duration="25.983" data-track-index="1"><div class="pill in">STEP 2 · new 함정</div><h2 class="title in">new로 하나 더?</h2><p class="desc in">자바스크립트엔 <b>private 생성자</b>가 없다</p><div class="lang js in"><div class="lh"><b>JavaScript</b><span class="ok">연결! 연결! false</span></div><div class="code sm"><div class="ln"><span class="kw">const</span> a = Database.getInstance();</div><div class="ln mk"><span class="kw">const</span> c = <span class="kw">new</span> Database();</div><div class="ln">console.log(a === c);</div></div></div><div class="lang java in"><div class="lh"><b>Java</b><span class="ng">컴파일 오류</span></div><div class="code sm"><div class="ln"><span class="kw">class</span> Database {</div><div class="ln">  private Database() {}</div><div class="ln">}</div><div class="ln mk">Database c = <span class="kw">new</span> Database();</div></div><div class="why">Database() has private access in Database</div></div><div class="note in">자바: 처음 부를 때 만드는 방식이면<br/>동시 호출로 객체 2개 위험 → <code>synchronized</code> 등<small>자바스크립트: 기본적으로 한 스레드
+getInstance 안에 await가 없으면 해당 없음</small></div></section>
+<section id="sc-guard" class="clip scene" data-start="62.546" data-duration="14.031" data-track-index="1"><div class="pill in">STEP 2 · 생성자로 막기</div><h2 class="title in">constructor에서 return</h2><p class="desc in">객체를 <b>return</b>하면 new의 결과가 된다</p><div class="code in sm"><div class="ln"><span class="kw">class</span> Database {</div><div class="ln">  <span class="kw">static</span> #instance;</div><div class="ln">  constructor() {</div><div class="ln mk">    <span class="kw">if</span> (Database.#instance) {</div><div class="ln mk">      <span class="kw">return</span> Database.#instance;</div><div class="ln mk">    }</div><div class="ln">    console.log(<span class="st">"연결!"</span>);</div><div class="ln">    Database.#instance = <span class="kw">this</span>;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> a = <span class="kw">new</span> Database();</div><div class="ln"><span class="kw">const</span> b = <span class="kw">new</span> Database();</div><div class="ln">console.log(a === b);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div>연결!</div><div>true</div></div><div class="note">new 두 번에도<br/><b>연결은 한 번</b></div></div></section>
+<section id="sc-module" class="clip scene" data-start="76.577" data-duration="16.383" data-track-index="1"><div class="pill in">STEP 3 · 모듈 방식</div><h2 class="title in">export 하나</h2><p class="desc in">같은 경로의 모듈은 <b>처음 import될 때 한 번</b>만 실행</p><div class="files"><div class="jsfile in"><div class="fn">db.js</div><div class="code sm"><div class="ln"><span class="kw">class</span> Database {</div><div class="ln">  constructor() {</div><div class="ln">    console.log(<span class="st">"연결!"</span>);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln mk"><span class="kw">export</span> <span class="kw">const</span> db = <span class="kw">new</span> Database();</div></div></div><div class="jsfile in"><div class="fn">a.js</div><div class="code sm"><div class="ln mk"><span class="kw">import</span> { db } <span class="kw">from</span> <span class="st">"./db.js"</span>;</div><div class="ln"><span class="kw">export</span> <span class="kw">const</span> fromA = db;</div></div></div><div class="jsfile in"><div class="fn">main.js</div><div class="code sm"><div class="ln"><span class="kw">import</span> { fromA } <span class="kw">from</span> <span class="st">"./a.js"</span>;</div><div class="ln"><span class="kw">import</span> { fromB } <span class="kw">from</span> <span class="st">"./b.js"</span>;</div><div class="ln">console.log(fromA === fromB);</div></div></div></div><div class="duo in"><div class="term"><i>실행 결과</i><div>연결!</div><div>true</div></div><div class="note"><b>b.js</b>도 같은 모양<small>import { db } → fromB</small></div></div></section>
+<section id="sc-pros" class="clip scene" data-start="92.960" data-duration="12.759" data-track-index="1"><div class="pill in">STEP 4 · 장점</div><h2 class="title in">왜 쓸까?</h2><p class="desc in"><b>하나</b>를 어디서나 함께</p><div class="list pc in"><div class="row"><span class="no">1</span><b>어디서나 같은 객체 하나<small>설정 · 로거 · DB 연결</small></b></div><div class="row"><span class="no">2</span><b>비싼 자원을 한 번만 생성<small>연결을 매번 새로 만들지 않음</small></b></div></div></section>
+<section id="sc-cons" class="clip scene" data-start="105.719" data-duration="15.975" data-track-index="1"><div class="pill in">STEP 5 · 단점</div><h2 class="title in">조심할 점</h2><p class="desc in">사실상 <b>전역</b>이라서</p><div class="list pc bad in"><div class="row"><span class="no">1</span><b>전역 상태<small>어디서 값이 바뀌었는지 추적이 어려움</small></b></div><div class="row"><span class="no">2</span><b>테스트가 어려움<small>테스트끼리 상태가 섞임
+가짜 객체로 바꾸기 어려움</small></b></div><div class="row"><span class="no">3</span><b>서버 요청끼리 공유<small>모든 요청이 같은 객체를 씀</small></b></div></div></section>
+<section id="sc-leak" class="clip scene" data-start="121.694" data-duration="15.543" data-track-index="1"><div class="pill in">STEP 5 · 데이터가 섞인다</div><h2 class="title in">kim의 결과가 lee?</h2><p class="desc in">기다리는 동안 <b>다른 요청</b>이 덮어씀</p><div class="tlabel in">요청 두 개를 흉내 냄 · sleep = 잠깐 기다리기</div><div class="code in sm"><div class="ln"><span class="kw">const</span> db =</div><div class="ln">  Database.getInstance();</div><div class="ln"><span class="kw">async</span> <span class="kw">function</span> handle(who) {</div><div class="ln mk">  db.user = who;</div><div class="ln">  <span class="kw">await</span> sleep(<span class="nu">100</span>);</div><div class="ln mk">  console.log(who, <span class="st">"→"</span>, db.user);</div><div class="ln">}</div><div class="ln">handle(<span class="st">"kim"</span>);</div><div class="ln">handle(<span class="st">"lee"</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div>연결!</div><div>kim → lee</div><div>lee → lee</div></div><div class="warn">사용자마다 다른 데이터는<br/><b>싱글톤에 넣지 않기</b></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="137.237" data-duration="20.993" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">싱글톤 패턴</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>싱글톤 = 객체 하나 보장
++ 전역 접근점</b></div><div class="row" id="ex2"><span class="no">2</span><b>JS엔 private 생성자가 없음
+→ 생성자에서 return</b></div><div class="row" id="ex3"><span class="no">3</span><b>가장 쉬운 방법: 모듈 export</b></div><div class="row" id="ex4"><span class="no">4</span><b>장점: 함께 쓰기 · 자원 한 번</b></div><div class="row" id="ex5"><span class="no">5</span><b>단점: 전역 상태 · 테스트
+· 서버 요청 공유</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.341" data-track-index="2"><span>씨에스, 싱글톤 패턴!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.591" data-duration="2.388" data-track-index="2"><span>싱글톤은 1994년 갱 오브 포의 디자인</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.979" data-duration="2.257" data-track-index="2"><span>패턴 책에 실린 스물세 개 패턴 중 하나로,</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="7.237" data-duration="1.035" data-track-index="2"><span>객체를 만드는 방법을</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.272" data-duration="1.866" data-track-index="2"><span>다루는 생성 패턴이에요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="10.138" data-duration="2.127" data-track-index="2"><span>정의는 두 부분으로 돼 있어요.</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="12.265" data-duration="2.202" data-track-index="2"><span>클래스의 객체가 오직 하나임을 보장하고,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="14.466" data-duration="1.409" data-track-index="2"><span>그 객체에 어디서나 접근할 수</span></div>
+<div id="cap-hook-8" class="clip cap" data-start="15.875" data-duration="2.279" data-track-index="2"><span>있는 전역 접근점을 제공하는 것.</span></div>
+<div id="cap-basic-0" class="clip cap" data-start="18.529" data-duration="2.472" data-track-index="2"><span>먼저 자바스크립트로 만들어 볼게요.</span></div>
+<div id="cap-basic-1" class="clip cap" data-start="21.001" data-duration="1.371" data-track-index="2"><span>데이터베이스 클래스의 스태틱</span></div>
+<div id="cap-basic-2" class="clip cap" data-start="22.372" data-duration="2.118" data-track-index="2"><span>필드에 객체를 하나 보관해요.</span></div>
+<div id="cap-basic-3" class="clip cap" data-start="24.490" data-duration="1.343" data-track-index="2"><span>샵이 붙은 필드는 클래스</span></div>
+<div id="cap-basic-4" class="clip cap" data-start="25.833" data-duration="1.782" data-track-index="2"><span>밖에서 쓸 수 없어요.</span></div>
+<div id="cap-basic-5" class="clip cap" data-start="27.615" data-duration="1.203" data-track-index="2"><span>겟 인스턴스는 객체가</span></div>
+<div id="cap-basic-6" class="clip cap" data-start="28.818" data-duration="1.399" data-track-index="2"><span>없을 때만 뉴로 만들고,</span></div>
+<div id="cap-basic-7" class="clip cap" data-start="30.217" data-duration="1.996" data-track-index="2"><span>있으면 그대로 돌려줘요.</span></div>
+<div id="cap-basic-8" class="clip cap" data-start="32.214" data-duration="1.651" data-track-index="2"><span>그래서 연결은 한 번만 찍히고,</span></div>
+<div id="cap-basic-9" class="clip cap" data-start="33.865" data-duration="2.448" data-track-index="2"><span>에이와 비는 같은 객체라서 트루예요.</span></div>
+<div id="cap-trap-0" class="clip cap" data-start="36.688" data-duration="1.828" data-track-index="2"><span>그런데 함정이 있어요.</span></div>
+<div id="cap-trap-1" class="clip cap" data-start="38.516" data-duration="2.304" data-track-index="2"><span>뉴로 직접 만들면 연결이 한 번 더 찍히고,</span></div>
+<div id="cap-trap-2" class="clip cap" data-start="40.820" data-duration="1.810" data-track-index="2"><span>비교 결과는 폴스예요.</span></div>
+<div id="cap-trap-3" class="clip cap" data-start="42.630" data-duration="1.931" data-track-index="2"><span>객체가 두 개가 된 거죠.</span></div>
+<div id="cap-trap-4" class="clip cap" data-start="44.561" data-duration="1.940" data-track-index="2"><span>자바는 생성자를 프라이빗으로 막아서,</span></div>
+<div id="cap-trap-5" class="clip cap" data-start="46.501" data-duration="1.222" data-track-index="2"><span>클래스 밖에서 뉴를 쓰면</span></div>
+<div id="cap-trap-6" class="clip cap" data-start="47.723" data-duration="1.735" data-track-index="2"><span>컴파일 오류가 나요.</span></div>
+<div id="cap-trap-7" class="clip cap" data-start="49.459" data-duration="2.360" data-track-index="2"><span>대신 자바는 처음 부를 때 만드는 방식이면,</span></div>
+<div id="cap-trap-8" class="clip cap" data-start="51.819" data-duration="2.099" data-track-index="2"><span>여러 스레드가 동시에 불러 객체가 두 개 생길</span></div>
+<div id="cap-trap-9" class="clip cap" data-start="53.917" data-duration="1.241" data-track-index="2"><span>수 있어서 싱크로나이즈드</span></div>
+<div id="cap-trap-10" class="clip cap" data-start="55.158" data-duration="1.744" data-track-index="2"><span>같은 처리가 필요해요.</span></div>
+<div id="cap-trap-11" class="clip cap" data-start="56.903" data-duration="2.090" data-track-index="2"><span>자바스크립트는 기본적으로 한 스레드라,</span></div>
+<div id="cap-trap-12" class="clip cap" data-start="58.992" data-duration="1.203" data-track-index="2"><span>겟 인스턴스 안에 기다림이</span></div>
+<div id="cap-trap-13" class="clip cap" data-start="60.195" data-duration="2.101" data-track-index="2"><span>없으면 이 걱정이 없어요.</span></div>
+<div id="cap-guard-0" class="clip cap" data-start="62.671" data-duration="1.850" data-track-index="2"><span>뉴로도 같은 객체가 나오게 하려면,</span></div>
+<div id="cap-guard-1" class="clip cap" data-start="64.521" data-duration="0.951" data-track-index="2"><span>이미 객체가 있을 때</span></div>
+<div id="cap-guard-2" class="clip cap" data-start="65.473" data-duration="2.422" data-track-index="2"><span>생성자에서 그 객체를 리턴해요.</span></div>
+<div id="cap-guard-3" class="clip cap" data-start="67.895" data-duration="1.595" data-track-index="2"><span>생성자가 객체를 리턴하면,</span></div>
+<div id="cap-guard-4" class="clip cap" data-start="69.490" data-duration="1.129" data-track-index="2"><span>뉴의 결과는 새 객체가</span></div>
+<div id="cap-guard-5" class="clip cap" data-start="70.619" data-duration="2.052" data-track-index="2"><span>아니라 그 객체가 되거든요.</span></div>
+<div id="cap-guard-6" class="clip cap" data-start="72.671" data-duration="2.099" data-track-index="2"><span>그래서 뉴를 두 번 불러도 연결은 한 번,</span></div>
+<div id="cap-guard-7" class="clip cap" data-start="74.770" data-duration="1.557" data-track-index="2"><span>결과는 트루예요.</span></div>
+<div id="cap-module-0" class="clip cap" data-start="76.702" data-duration="2.211" data-track-index="2"><span>가장 쉬운 방법은 모듈이에요.</span></div>
+<div id="cap-module-1" class="clip cap" data-start="78.913" data-duration="1.409" data-track-index="2"><span>디비 점 제이에스에서 객체를</span></div>
+<div id="cap-module-2" class="clip cap" data-start="80.321" data-duration="1.455" data-track-index="2"><span>하나 만들어 익스포트하고,</span></div>
+<div id="cap-module-3" class="clip cap" data-start="81.777" data-duration="2.463" data-track-index="2"><span>에이와 비 파일이 각각 임포트해요.</span></div>
+<div id="cap-module-4" class="clip cap" data-start="84.239" data-duration="1.371" data-track-index="2"><span>같은 경로의 모듈은 처음</span></div>
+<div id="cap-module-5" class="clip cap" data-start="85.611" data-duration="1.744" data-track-index="2"><span>임포트될 때 한 번만 실행되고,</span></div>
+<div id="cap-module-6" class="clip cap" data-start="87.355" data-duration="1.819" data-track-index="2"><span>그 결과가 재사용돼요.</span></div>
+<div id="cap-module-7" class="clip cap" data-start="89.174" data-duration="1.642" data-track-index="2"><span>그래서 연결은 한 번만 찍히고,</span></div>
+<div id="cap-module-8" class="clip cap" data-start="90.816" data-duration="1.894" data-track-index="2"><span>같은 객체라서 트루예요.</span></div>
+<div id="cap-pros-0" class="clip cap" data-start="93.085" data-duration="1.856" data-track-index="2"><span>이제 장점을 볼게요.</span></div>
+<div id="cap-pros-1" class="clip cap" data-start="94.941" data-duration="1.679" data-track-index="2"><span>첫째, 설정이나 로거,</span></div>
+<div id="cap-pros-2" class="clip cap" data-start="96.620" data-duration="1.119" data-track-index="2"><span>디비 연결처럼 프로그램</span></div>
+<div id="cap-pros-3" class="clip cap" data-start="97.740" data-duration="1.427" data-track-index="2"><span>전체가 함께 쓰는 객체를,</span></div>
+<div id="cap-pros-4" class="clip cap" data-start="99.167" data-duration="2.323" data-track-index="2"><span>어디서나 같은 하나로 쓸 수 있어요.</span></div>
+<div id="cap-pros-5" class="clip cap" data-start="101.490" data-duration="2.099" data-track-index="2"><span>둘째, 연결처럼 만드는 비용이 큰</span></div>
+<div id="cap-pros-6" class="clip cap" data-start="103.589" data-duration="1.880" data-track-index="2"><span>자원을 한 번만 만들어요.</span></div>
+<div id="cap-cons-0" class="clip cap" data-start="105.844" data-duration="1.800" data-track-index="2"><span>단점도 분명해요.</span></div>
+<div id="cap-cons-1" class="clip cap" data-start="107.644" data-duration="2.575" data-track-index="2"><span>첫째, 사실상 전역 변수라서 어디서 값이</span></div>
+<div id="cap-cons-2" class="clip cap" data-start="110.219" data-duration="2.173" data-track-index="2"><span>바뀌었는지 추적하기 어려워요.</span></div>
+<div id="cap-cons-3" class="clip cap" data-start="112.392" data-duration="1.632" data-track-index="2"><span>둘째, 테스트끼리 같은 객체를</span></div>
+<div id="cap-cons-4" class="clip cap" data-start="114.025" data-duration="1.474" data-track-index="2"><span>함께 써서 상태가 섞이고,</span></div>
+<div id="cap-cons-5" class="clip cap" data-start="115.499" data-duration="2.211" data-track-index="2"><span>가짜 객체로 바꾸기도 어려워요.</span></div>
+<div id="cap-cons-6" class="clip cap" data-start="117.710" data-duration="1.828" data-track-index="2"><span>셋째, 서버에서는 모든 요청이</span></div>
+<div id="cap-cons-7" class="clip cap" data-start="119.538" data-duration="1.906" data-track-index="2"><span>같은 객체를 함께 써요.</span></div>
+<div id="cap-leak-0" class="clip cap" data-start="121.819" data-duration="2.192" data-track-index="2"><span>셋째를 직접 실행해 볼게요.</span></div>
+<div id="cap-leak-1" class="clip cap" data-start="124.011" data-duration="1.614" data-track-index="2"><span>김과 리, 두 요청이 같은 디비</span></div>
+<div id="cap-leak-2" class="clip cap" data-start="125.625" data-duration="1.502" data-track-index="2"><span>객체의 유저에 이름을 넣고,</span></div>
+<div id="cap-leak-3" class="clip cap" data-start="127.127" data-duration="1.968" data-track-index="2"><span>잠깐 기다렸다가 읽어요.</span></div>
+<div id="cap-leak-4" class="clip cap" data-start="129.095" data-duration="1.250" data-track-index="2"><span>김의 요청이 기다리는 동안</span></div>
+<div id="cap-leak-5" class="clip cap" data-start="130.345" data-duration="1.343" data-track-index="2"><span>리가 유저를 덮어써서,</span></div>
+<div id="cap-leak-6" class="clip cap" data-start="131.688" data-duration="1.800" data-track-index="2"><span>김의 결과도 리가 돼요.</span></div>
+<div id="cap-leak-7" class="clip cap" data-start="133.489" data-duration="1.595" data-track-index="2"><span>그래서 사용자마다 다른 데이터는</span></div>
+<div id="cap-leak-8" class="clip cap" data-start="135.084" data-duration="1.903" data-track-index="2"><span>싱글톤에 넣으면 안 돼요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="137.362" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="138.855" data-duration="2.118" data-track-index="2"><span>싱글톤은 객체 하나를 보장하고 전역</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="140.972" data-duration="2.239" data-track-index="2"><span>접근점을 주는 생성 패턴이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="143.211" data-duration="2.127" data-track-index="2"><span>자바스크립트엔 프라이빗 생성자가 없으니,</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="145.338" data-duration="1.791" data-track-index="2"><span>생성자에서 리턴해요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="147.129" data-duration="2.612" data-track-index="2"><span>가장 쉬운 방법은 모듈 익스포트예요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="149.741" data-duration="1.856" data-track-index="2"><span>장점은 함께 쓰기와 자원 절약,</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="151.597" data-duration="1.847" data-track-index="2"><span>단점은 전역 상태, 테스트,</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="153.444" data-duration="1.670" data-track-index="2"><span>서버 요청 공유예요.</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="155.114" data-duration="2.120" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="158.23" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 17.904);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-basic", 18.529, 17.784);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 18.404);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 18.404);
+enter("#sc-trap", 36.688, 25.608);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 36.563);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 36.563);
+enter("#sc-guard", 62.671, 13.656);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 62.546);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 62.546);
+enter("#sc-module", 76.702, 16.008);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 76.577);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 76.577);
+enter("#sc-pros", 93.085, 12.384);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 92.96);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 92.96);
+enter("#sc-cons", 105.844, 15.6);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 105.719);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 105.719);
+enter("#sc-leak", 121.819, 15.168);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 121.694);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 121.694);
+enter("#sc-outro", 137.362, 19.872);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 137.237);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 138.855);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 143.211);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 143.211);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 147.129);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 147.129);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 149.741);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 149.741);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 151.597);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 151.597);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 155.114 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 158.23, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

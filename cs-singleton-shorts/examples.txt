@@ -1,0 +1,130 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 기본 구현] main.js → 출력:
+//   연결!
+//   true
+class Database {
+  static #instance;
+  constructor() {
+    console.log("연결!");
+  }
+  static getInstance() {
+    if (!Database.#instance) {
+      Database.#instance =
+        new Database();
+    }
+    return Database.#instance;
+  }
+}
+const a = Database.getInstance();
+const b = Database.getInstance();
+console.log(a === b);
+
+
+// [2. new 함정] main.js → 출력:
+//   연결!
+//   연결!
+//   false
+class Database {
+  static #instance;
+  constructor() {
+    console.log("연결!");
+  }
+  static getInstance() {
+    if (!Database.#instance) {
+      Database.#instance =
+        new Database();
+    }
+    return Database.#instance;
+  }
+}
+const a = Database.getInstance();
+const c = new Database();
+console.log(a === c);
+
+
+// [2. new 함정] Main.java → 컴파일 오류: Database() has private access in Database
+class Database {
+  private Database() {}
+}
+
+public class Main {
+  public static void main(String[] args) {
+    Database c = new Database();
+  }
+}
+
+
+// [2. 생성자로 막기] main.js → 출력:
+//   연결!
+//   true
+class Database {
+  static #instance;
+  constructor() {
+    if (Database.#instance) {
+      return Database.#instance;
+    }
+    console.log("연결!");
+    Database.#instance = this;
+  }
+}
+const a = new Database();
+const b = new Database();
+console.log(a === b);
+
+
+// [3. 모듈 방식] db.js · a.js · b.js · main.js (node main.js, ES 모듈) → 출력:
+//   연결!
+//   true
+// ----- db.js -----
+class Database {
+  constructor() {
+    console.log("연결!");
+  }
+}
+export const db = new Database();
+// ----- a.js -----
+import { db } from "./db.js";
+export const fromA = db;
+// ----- b.js -----
+import { db } from "./db.js";
+export const fromB = db;
+// ----- main.js -----
+import { fromA } from "./a.js";
+import { fromB } from "./b.js";
+console.log(fromA === fromB);
+
+
+// [5. 데이터가 섞인다] main.js → 출력:
+//   연결!
+//   kim → lee
+//   lee → lee
+class Database {
+  static #instance;
+  constructor() {
+    console.log("연결!");
+  }
+  static getInstance() {
+    if (!Database.#instance) {
+      Database.#instance =
+        new Database();
+    }
+    return Database.#instance;
+  }
+}
+const sleep = (ms) =>
+  new Promise((r) => setTimeout(r, ms));
+const db =
+  Database.getInstance();
+async function handle(who) {
+  db.user = who;
+  await sleep(100);
+  console.log(who, "→", db.user);
+}
+handle("kim");
+handle("lee");
+

@@ -53,6 +53,7 @@
 | 2026-11-28 | 자바 입문: 스레드 안전 더 깊이 (volatile은 경쟁 조건을 못 막음 · HashMap · ConcurrentHashMap · merge · get 후 put 함정) | 1:43 | [java-concurrent-map-shorts](java-concurrent-map-shorts) | [YouTube](https://www.youtube.com/watch?v=Axyl4P_HrH4) |
 | 2026-11-28 | 자바 입문: 스레드 기초 보충 (Runnable · 함수형 인터페이스 · extends Thread · 스레드 이름 · Thread-0 · getState · NEW · TERMINATED · IllegalThreadStateException) | 1:48 | [java-thread-basics-shorts](java-thread-basics-shorts) | [YouTube](https://www.youtube.com/watch?v=Mra_MyM1k3g) |
 | 2026-11-30 | CS: 싱글톤 패턴 (GoF 정의 · 생성 패턴 · static #instance · getInstance · new 함정 · 생성자 return · 모듈 export · 장단점 · 서버 요청 공유) | 2:38 | [cs-singleton-shorts](cs-singleton-shorts) | [YouTube](https://www.youtube.com/watch?v=YrODW07ecHs) |
+| 2026-12-01 | CS: 팩토리 패턴 (팩토리 패턴 = 세 가지의 통칭 · 심플 팩토리 · createNoti · 객체 맵 · 팩토리 메서드 · 하위 클래스 · 개방-폐쇄 원칙 · 추상 팩토리 · 짝이 맞는 묶음 · 셋 비교) | 2:33 | [cs-factory-shorts](cs-factory-shorts) | [YouTube](https://www.youtube.com/watch?v=_37ifV3zVE4) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

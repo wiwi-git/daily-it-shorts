@@ -1,0 +1,261 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   메일: 주문 완료
+//   메일: 배송 시작
+//   메일: 환불 완료
+class Email {
+  send(msg) {
+    console.log('메일: ' + msg);
+  }
+}
+class Sms {
+  send(msg) {
+    console.log('문자: ' + msg);
+  }
+}
+class Push {
+  send(msg) {
+    console.log('푸시: ' + msg);
+  }
+}
+class Html {
+  wrap(m) { return '<b>' + m + '</b>'; }
+}
+class Text {
+  wrap(m) { return m; }
+}
+// checkout.js
+new Email().send('주문 완료');
+// shipping.js
+new Email().send('배송 시작');
+// refund.js
+new Email().send('환불 완료');
+
+
+// [2. 심플 팩토리] main.js → 출력:
+//   문자: 주문 완료
+class Email {
+  send(msg) {
+    console.log('메일: ' + msg);
+  }
+}
+class Sms {
+  send(msg) {
+    console.log('문자: ' + msg);
+  }
+}
+class Push {
+  send(msg) {
+    console.log('푸시: ' + msg);
+  }
+}
+class Html {
+  wrap(m) { return '<b>' + m + '</b>'; }
+}
+class Text {
+  wrap(m) { return m; }
+}
+function createNoti(type) {
+  if (type === 'email')
+    return new Email();
+  if (type === 'sms')
+    return new Sms();
+}
+createNoti('sms').send('주문 완료');
+
+
+// [2. 심플 팩토리] main.js → 출력:
+//   문자: 주문 완료
+class Email {
+  send(msg) {
+    console.log('메일: ' + msg);
+  }
+}
+class Sms {
+  send(msg) {
+    console.log('문자: ' + msg);
+  }
+}
+class Push {
+  send(msg) {
+    console.log('푸시: ' + msg);
+  }
+}
+class Html {
+  wrap(m) { return '<b>' + m + '</b>'; }
+}
+class Text {
+  wrap(m) { return m; }
+}
+const notis = {
+  email: Email, sms: Sms,
+};
+new notis['sms']().send('주문 완료');
+
+
+// [3. 팩토리 메서드] main.js → 출력:
+//   메일: 키보드 주문 완료
+//   문자: 마우스 주문 완료
+class Email {
+  send(msg) {
+    console.log('메일: ' + msg);
+  }
+}
+class Sms {
+  send(msg) {
+    console.log('문자: ' + msg);
+  }
+}
+class Push {
+  send(msg) {
+    console.log('푸시: ' + msg);
+  }
+}
+class Html {
+  wrap(m) { return '<b>' + m + '</b>'; }
+}
+class Text {
+  wrap(m) { return m; }
+}
+class Shop {
+  createNoti() { throw Error(); }
+  order(item) {
+    this.createNoti()
+      .send(item + ' 주문 완료');
+  }
+}
+class EmailShop extends Shop {
+  createNoti() {
+    return new Email();
+  }
+}
+class SmsShop extends Shop {
+  createNoti() {
+    return new Sms();
+  }
+}
+// SmsShop도 같은 모양 (Sms)
+new EmailShop().order('키보드');
+new SmsShop().order('마우스');
+
+
+// [3. 푸시 추가] main.js → 출력:
+//   푸시: 모니터 주문 완료
+class Email {
+  send(msg) {
+    console.log('메일: ' + msg);
+  }
+}
+class Sms {
+  send(msg) {
+    console.log('문자: ' + msg);
+  }
+}
+class Push {
+  send(msg) {
+    console.log('푸시: ' + msg);
+  }
+}
+class Html {
+  wrap(m) { return '<b>' + m + '</b>'; }
+}
+class Text {
+  wrap(m) { return m; }
+}
+class Shop {
+  createNoti() { throw Error(); }
+  order(item) {
+    this.createNoti()
+      .send(item + ' 주문 완료');
+  }
+}
+class EmailShop extends Shop {
+  createNoti() {
+    return new Email();
+  }
+}
+class SmsShop extends Shop {
+  createNoti() {
+    return new Sms();
+  }
+}
+class PushShop extends Shop {
+  createNoti() {
+    return new Push();
+  }
+}
+new PushShop().order('모니터');
+
+
+// [4. 묶음이 섞인다] main.js → 출력:
+//   문자: <b>주문 완료</b>
+class Email {
+  send(msg) {
+    console.log('메일: ' + msg);
+  }
+}
+class Sms {
+  send(msg) {
+    console.log('문자: ' + msg);
+  }
+}
+class Push {
+  send(msg) {
+    console.log('푸시: ' + msg);
+  }
+}
+class Html {
+  wrap(m) { return '<b>' + m + '</b>'; }
+}
+class Text {
+  wrap(m) { return m; }
+}
+const n = new Sms();
+const f = new Html();
+n.send(f.wrap('주문 완료'));
+
+
+// [4. 추상 팩토리] main.js → 출력:
+//   메일: <b>주문 완료</b>
+//   문자: 주문 완료
+class Email {
+  send(msg) {
+    console.log('메일: ' + msg);
+  }
+}
+class Sms {
+  send(msg) {
+    console.log('문자: ' + msg);
+  }
+}
+class Push {
+  send(msg) {
+    console.log('푸시: ' + msg);
+  }
+}
+class Html {
+  wrap(m) { return '<b>' + m + '</b>'; }
+}
+class Text {
+  wrap(m) { return m; }
+}
+class EmailKit {
+  noti() { return new Email(); }
+  format() { return new Html(); }
+}
+class SmsKit {
+  noti() { return new Sms(); }
+  format() { return new Text(); }
+}
+function notify(kit, msg) {
+  const f = kit.format();
+  kit.noti().send(f.wrap(msg));
+}
+notify(new EmailKit(), '주문 완료');
+notify(new SmsKit(), '주문 완료');
+

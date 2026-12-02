@@ -1,0 +1,185 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   키보드: 50000원
+//   키보드: 45000원
+//   키보드: 47000원
+class Order {
+  constructor(price) {
+    this.price = price;
+  }
+  pay(type) {
+    let p = this.price;
+    if (type === 'member')
+      p = p * 0.9;
+    else if (type === 'coupon')
+      p = p - 3000;
+    console.log(`키보드: ${p}원`);
+  }
+}
+const o = new Order(50000);
+o.pay('none');
+o.pay('member');
+o.pay('coupon');
+
+
+// [2. 전략] main.js → 출력:
+//   키보드: 45000원
+//   키보드: 47000원
+class MemberDiscount {
+  apply(price) {
+    return price * 0.9;
+  }
+}
+class CouponDiscount {
+  apply(price) {
+    return price - 3000;
+  }
+}
+class Order {
+  constructor(price, discount) {
+    this.price = price;
+    this.discount = discount;
+  }
+  setDiscount(discount) {
+    this.discount = discount;
+  }
+  pay() {
+    const p = this.discount
+      .apply(this.price);
+    console.log(`키보드: ${p}원`);
+  }
+}
+new Order(50000,
+  new MemberDiscount()).pay();
+new Order(50000,
+  new CouponDiscount()).pay();
+
+
+// [3. 할인 추가] main.js → 출력:
+//   키보드: 35000원
+class MemberDiscount {
+  apply(price) {
+    return price * 0.9;
+  }
+}
+class CouponDiscount {
+  apply(price) {
+    return price - 3000;
+  }
+}
+class Order {
+  constructor(price, discount) {
+    this.price = price;
+    this.discount = discount;
+  }
+  setDiscount(discount) {
+    this.discount = discount;
+  }
+  pay() {
+    const p = this.discount
+      .apply(this.price);
+    console.log(`키보드: ${p}원`);
+  }
+}
+class SaleDiscount {
+  apply(price) {
+    return price * 0.7;
+  }
+}
+new Order(50000,
+  new SaleDiscount()).pay();
+
+
+// [3. 실행 중 교체] main.js → 출력:
+//   키보드: 45000원
+//   키보드: 47000원
+class MemberDiscount {
+  apply(price) {
+    return price * 0.9;
+  }
+}
+class CouponDiscount {
+  apply(price) {
+    return price - 3000;
+  }
+}
+class Order {
+  constructor(price, discount) {
+    this.price = price;
+    this.discount = discount;
+  }
+  setDiscount(discount) {
+    this.discount = discount;
+  }
+  pay() {
+    const p = this.discount
+      .apply(this.price);
+    console.log(`키보드: ${p}원`);
+  }
+}
+const order = new Order(50000,
+  new MemberDiscount());
+order.pay();
+order.setDiscount(
+  new CouponDiscount());
+order.pay();
+
+
+// [4. 함수도 전략] main.js → 출력:
+//   키보드: 40000원
+function pay(price, discount) {
+  const p = discount(price);
+  console.log(`키보드: ${p}원`);
+}
+pay(50000, x => x - 10000);
+
+
+// [4. 함수도 전략] main.js → 출력:
+//   [ 1, 2, 3 ]
+const nums = [3, 1, 2];
+nums.sort((a, b) => a - b);
+console.log(nums);
+
+
+// [5. 함께 쓰기] main.js → 출력:
+//   키보드: 45000원
+class MemberDiscount {
+  apply(price) {
+    return price * 0.9;
+  }
+}
+class CouponDiscount {
+  apply(price) {
+    return price - 3000;
+  }
+}
+class Order {
+  constructor(price, discount) {
+    this.price = price;
+    this.discount = discount;
+  }
+  setDiscount(discount) {
+    this.discount = discount;
+  }
+  pay() {
+    const p = this.discount
+      .apply(this.price);
+    console.log(`키보드: ${p}원`);
+  }
+}
+function createDiscount(type) {
+  if (type === 'member')
+    return new MemberDiscount();
+  if (type === 'coupon')
+    return new CouponDiscount();
+  // 세일도 if 한 줄 추가
+}
+const d =
+  createDiscount('member');
+new Order(50000, d).pay();
+

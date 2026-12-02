@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .desc b { color: var(--orange); }
+.hook .desc small { display: block; font-size: 34px; color: var(--mute); margin-top: 10px; font-family: var(--mono); }
+.list.three .row { align-items: center; }
+.list.three .row b { font-family: var(--font); font-size: 44px; flex: 1; }
+.list.three .gof { font-size: 38px; font-weight: 800; text-align: right; }
+.list.three .gof small { display: block; font-size: 28px; color: var(--mute); font-weight: 700; }
+.list.three .row.g .gof { color: var(--mute); }
+.list.three .row.s { box-shadow: inset 0 0 0 4px var(--orange); }
+.list.three .row.s .gof, .list.three .row.s b { color: var(--orange); }
+.list.three .no { color: var(--orange); }
+.src { font-size: 34px; color: var(--mute); margin: 0; }
+.code.sm { line-height: 1.35; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.duo .term, .term { font-size: 38px; line-height: 1.35; padding: 18px 28px 22px; }
+.term .k1 { color: var(--orange); } .term .k2 { color: var(--green); } .term .k3 { color: var(--violet); }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.kc { background: var(--panel); border-radius: 26px; padding: 18px 22px 22px; border-left: 10px solid var(--blue);
+  display: flex; flex-direction: column; gap: 12px; }
+.lh { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+.lh b { font-size: 36px; font-weight: 800; color: var(--blue); }
+.lh span { font-family: var(--mono); font-size: 32px; font-weight: 800; padding: 6px 18px; border-radius: 12px; background: #0a0f1a; color: var(--ink); }
+.lh em { font-style: normal; } .lh em.k1 { color: var(--orange); } .lh em.k2 { color: var(--green); } .lh em.k3 { color: var(--violet); }
+.kc .code { box-shadow: none; }
+#sc-problem, #sc-strategy, #sc-add, #sc-swap, #sc-func, #sc-together { gap: 22px; }
+.cmp { font-size: 36px; background: var(--panel); border-radius: 22px; padding: 18px 28px; line-height: 1.5; }
+.cmp span { display: inline-block; width: 230px; color: var(--mute); font-weight: 800; }
+.vt { display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px; font-size: 38px; }
+.vt > div { background: var(--panel); border-radius: 18px; padding: 22px 22px; font-weight: 700; line-height: 1.3; }
+.vt .h { background: transparent; font-weight: 800; font-size: 40px; padding-bottom: 6px; }
+.vt .h.f { color: var(--blue); } .vt .h.s { color: var(--orange); }
+.vt .k { color: var(--mute); font-size: 34px; font-weight: 800; display: flex; align-items: center; }
+.vt .f b { color: var(--blue); } .vt .s b { color: var(--orange); }
+.vt small { display: block; font-size: 30px; color: var(--mute); }
+.sum { display: flex; flex-direction: column; gap: 16px; }
+.sum div { font-size: 50px; font-weight: 800; background: var(--panel); border-radius: 22px; padding: 22px 32px; }
+.sum .f { border-left: 10px solid var(--blue); } .sum .s { border-left: 10px solid var(--orange); }
+.sum .f b { color: var(--blue); } .sum .s b { color: var(--orange); }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.roles div { background: var(--panel); border-radius: 22px; padding: 22px 28px; font-size: 40px; font-weight: 800; }
+.roles i { display: block; font-style: normal; font-size: 32px; }
+.roles small { display: block; font-family: var(--mono); font-size: 28px; color: var(--mute); margin-top: 8px; }
+.roles .f { border-top: 8px solid var(--blue); } .roles .f i { color: var(--blue); }
+.roles .s { border-top: 8px solid var(--orange); } .roles .s i { color: var(--orange); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="164.16" data-width="1080" data-height="1920">
+  <div class="brand"><b>전략 <em>패턴</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="19.484" data-track-index="1"><div class="hook"><div class="pill in">CS · 디자인 패턴</div><h1 class="big in">전략<br/><em>패턴</em></h1><p class="desc in">같은 일을 하는 여러 <b>알고리즘</b>을<br/>각각 감싸 두고 <b>바꿔 쓸 수</b> 있게 한다<small>Strategy</small></p><div class="list three in"><div class="row g"><span class="no">1</span><b>싱글톤</b><span class="gof">생성 패턴<small>객체를 만드는 방법</small></span></div><div class="row g"><span class="no">2</span><b>팩토리 메서드 · 추상 팩토리</b><span class="gof">생성 패턴<small>객체를 만드는 방법</small></span></div><div class="row s"><span class="no">3</span><b>전략</b><span class="gof">행위 패턴<small>객체들이 일을 나누는 방법</small></span></div></div><p class="src in">GoF, 『Design Patterns』(1994) · 23개 패턴</p></div></section>
+<section id="sc-problem" class="clip scene" data-start="19.484" data-duration="17.799" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">할인마다 if</h2><p class="desc in">할인 종류가 <b>pay()</b> 안의 분기로 쌓인다</p><div class="code in sm"><div class="ln"><span class="kw">class</span> Order {</div><div class="ln">  <span class="cm">// 생성자: price 저장</span></div><div class="ln">  pay(type) {</div><div class="ln">    <span class="kw">let</span> p = <span class="kw">this</span>.price;</div><div class="ln mk">    <span class="kw">if</span> (type === <span class="st">'member'</span>)</div><div class="ln">      p = p * <span class="nu">0.9</span>;</div><div class="ln mk">    <span class="kw">else</span> <span class="kw">if</span> (type === <span class="st">'coupon'</span>)</div><div class="ln">      p = p - <span class="nu">3000</span>;</div><div class="ln">    console.log(`키보드: ${p}원`);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> o = <span class="kw">new</span> Order(<span class="nu">50000</span>);</div><div class="ln">o.pay(<span class="st">'none'</span>);</div><div class="ln">o.pay(<span class="st">'member'</span>);</div><div class="ln">o.pay(<span class="st">'coupon'</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="">키보드: 50000원</div><div class="k1">키보드: 45000원</div><div class="k2">키보드: 47000원</div></div><div class="warn">할인이 늘면<br/><b>Order 수정</b><br/>pay()가 길어짐</div></div></section>
+<section id="sc-strategy" class="clip scene" data-start="37.283" data-duration="22.671" data-track-index="1"><div class="pill in">STEP 2 · 전략</div><h2 class="title in">할인을 클래스로</h2><p class="desc in">바꿔 끼울 방법 하나하나가 <b>전략</b>,<br/>전략을 쓰는 쪽은 <b>컨텍스트</b></p><div class="kc in"><div class="lh"><b>Order는 apply()만 부른다 → 할인을 모른다</b><span><em class="k1">키보드: 45000원</em> · <em class="k2">키보드: 47000원</em></span></div><div class="code sm"><div class="ln"><span class="kw">class</span> MemberDiscount {</div><div class="ln mk">  apply(price) {</div><div class="ln">    <span class="kw">return</span> price * <span class="nu">0.9</span>;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="cm">// CouponDiscount도 apply(price)</span></div><div class="ln"><span class="kw">class</span> Order {</div><div class="ln">  <span class="cm">// 생성자·setDiscount 생략</span></div><div class="ln">  pay() {</div><div class="ln mk">    <span class="kw">const</span> p = <span class="kw">this</span>.discount</div><div class="ln mk">      .apply(<span class="kw">this</span>.price);</div><div class="ln">    console.log(`키보드: ${p}원`);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">new</span> Order(<span class="nu">50000</span>,</div><div class="ln">  <span class="kw">new</span> MemberDiscount()).pay();</div><div class="ln"><span class="kw">new</span> Order(<span class="nu">50000</span>,</div><div class="ln">  <span class="kw">new</span> CouponDiscount()).pay();</div></div></div></section>
+<section id="sc-add" class="clip scene" data-start="59.954" data-duration="14.559" data-track-index="1"><div class="pill in">STEP 3 · 할인 추가</div><h2 class="title in">세일 30%</h2><p class="desc in"><b>Order</b>는 한 줄도 고치지 않는다</p><div class="code in sm"><div class="ln mk"><span class="kw">class</span> SaleDiscount {</div><div class="ln mk">  apply(price) {</div><div class="ln">    <span class="kw">return</span> price * <span class="nu">0.7</span>;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">new</span> Order(<span class="nu">50000</span>,</div><div class="ln">  <span class="kw">new</span> SaleDiscount()).pay();</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="k3">키보드: 35000원</div></div><div class="note">Order 수정<br/><b>0줄</b></div></div><div class="cmp in"><span>if 분기</span>→ pay()를 고쳐야 했다<br/><span>전략 패턴</span>→ 클래스만 추가</div><div class="note in"><i>개방-폐쇄 원칙</i>기능을 더할 때 기존 코드는<br/>고치지 않게 설계한다</div></section>
+<section id="sc-swap" class="clip scene" data-start="74.513" data-duration="12.111" data-track-index="1"><div class="pill in">STEP 3 · 실행 중 교체</div><h2 class="title in">전략만 갈아 끼우기</h2><p class="desc in">같은 <b>order</b> 객체, 전략만 바꾼다</p><div class="tlabel in">Order에 있는 메서드 (앞에서 생략)</div><div class="code in sm"><div class="ln"><span class="kw">class</span> Order {</div><div class="ln">  <span class="cm">// …</span></div><div class="ln mk">  setDiscount(discount) {</div><div class="ln">    <span class="kw">this</span>.discount = discount;</div><div class="ln">  }</div><div class="ln">}</div></div><div class="code in sm"><div class="ln"><span class="kw">const</span> order = <span class="kw">new</span> Order(<span class="nu">50000</span>,</div><div class="ln">  <span class="kw">new</span> MemberDiscount());</div><div class="ln">order.pay();</div><div class="ln mk">order.setDiscount(</div><div class="ln mk">  <span class="kw">new</span> CouponDiscount());</div><div class="ln">order.pay();</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="k1">키보드: 45000원</div><div class="k2">키보드: 47000원</div></div><div class="note">객체는 그대로<br/><b>방법만 교체</b></div></div></section>
+<section id="sc-func" class="clip scene" data-start="86.624" data-duration="12.999" data-track-index="1"><div class="pill in">STEP 4 · 함수도 전략</div><h2 class="title in">클래스 없이</h2><p class="desc in">자바스크립트에서는 <b>함수</b>를 넘겨도 된다</p><div class="kc in"><div class="lh"><b>전략 = 함수 하나</b><span><em class="">키보드: 40000원</em></span></div><div class="code sm"><div class="ln"><span class="kw">function</span> pay(price, discount) {</div><div class="ln mk">  <span class="kw">const</span> p = discount(price);</div><div class="ln">  console.log(`키보드: ${p}원`);</div><div class="ln">}</div><div class="ln mk">pay(<span class="nu">50000</span>, x <span class="ar">=&gt;</span> x - <span class="nu">10000</span>);</div></div></div><div class="kc in"><div class="lh"><b>익숙한 예: sort의 비교 함수</b><span><em class="">[ 1, 2, 3 ]</em></span></div><div class="code sm"><div class="ln"><span class="kw">const</span> nums = [<span class="nu">3</span>, <span class="nu">1</span>, <span class="nu">2</span>];</div><div class="ln mk">nums.sort((a, b) <span class="ar">=&gt;</span> a - b);</div><div class="ln">console.log(nums);</div></div></div><div class="note in">비교하는 <b>방법</b>을 함수로 넘긴다<br/>→ 바꿔 끼운다는 점에서 같은 모양</div></section>
+<section id="sc-compare" class="clip scene" data-start="99.623" data-duration="22.287" data-track-index="1"><div class="pill in">STEP 5 · 팩토리와 비교</div><h2 class="title in">둘 다 고르는데?</h2><p class="desc in">무엇을 <b>고르나</b>가 다르다</p><div class="vt in"><div class="h"></div><div class="h f">팩토리 패턴</div><div class="h s">전략 패턴</div><div class="k">분류</div><div class="f">생성 패턴</div><div class="s">행위 패턴</div><div class="k">고르는 것</div><div class="f"><b>만들</b> 클래스</div><div class="s"><b>할</b> 방법</div><div class="k">결과</div><div class="f">새 객체</div><div class="s">일을 한 결과<small>(예: 할인된 금액)</small></div><div class="k">고르는 때</div><div class="f">보통 만들 때 한 번</div><div class="s">실행 중에도 교체 가능</div></div><div class="sum in"><div class="f">팩토리 = <b>무엇을</b> 만들지</div><div class="s">전략 = <b>어떻게</b> 할지</div></div></section>
+<section id="sc-together" class="clip scene" data-start="121.910" data-duration="19.743" data-track-index="1"><div class="pill in">STEP 5 · 함께 쓰기</div><h2 class="title in">팩토리 + 전략</h2><p class="desc in"><b>심플 팩토리</b>가 전략 객체를 만들어 준다</p><div class="code in sm"><div class="ln mk"><span class="kw">function</span> createDiscount(type) {</div><div class="ln">  <span class="kw">if</span> (type === <span class="st">'member'</span>)</div><div class="ln">    <span class="kw">return</span> <span class="kw">new</span> MemberDiscount();</div><div class="ln">  <span class="kw">if</span> (type === <span class="st">'coupon'</span>)</div><div class="ln">    <span class="kw">return</span> <span class="kw">new</span> CouponDiscount();</div><div class="ln">  <span class="cm">// 세일도 if 한 줄 추가</span></div><div class="ln">}</div><div class="ln"><span class="kw">const</span> d =</div><div class="ln">  createDiscount(<span class="st">'member'</span>);</div><div class="ln"><span class="kw">new</span> Order(<span class="nu">50000</span>, d).pay();</div></div><div class="term in"><i>실행 결과</i><div class="k1">키보드: 45000원</div></div><div class="roles in"><div class="f"><i>팩토리</i>고르고 만든다<small>if 분기는 여기 한 곳</small></div><div class="s"><i>전략</i>받아서 계산한다<small>Order는 그대로</small></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="141.653" data-duration="22.507" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">전략 패턴</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>전략 패턴 = 방법을 따로 감싸
+바꿔 끼우는 행위 패턴</b></div><div class="row" id="ex2"><span class="no">2</span><b>컨텍스트는 apply()만 부르고
+어떤 할인인지 모른다</b></div><div class="row" id="ex3"><span class="no">3</span><b>추가해도 Order는 그대로,
+실행 중에도 교체</b></div><div class="row" id="ex4"><span class="no">4</span><b>JS에선 함수 하나도 전략</b></div><div class="row" id="ex5"><span class="no">5</span><b>팩토리는 무엇을 만들지,
+전략은 어떻게 할지</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.332" data-track-index="2"><span>씨에스, 전략 패턴!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.582" data-duration="2.285" data-track-index="2"><span>영어로는 스트래티지 패턴이에요.</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.868" data-duration="1.474" data-track-index="2"><span>같은 일을 하는 여러 알고리즘을</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.341" data-duration="1.334" data-track-index="2"><span>각각 따로 감싸 두고,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.675" data-duration="2.481" data-track-index="2"><span>서로 바꿔 쓸 수 있게 하는 패턴이죠.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="10.157" data-duration="1.455" data-track-index="2"><span>1994년 갱 오브 포의</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="11.612" data-duration="1.539" data-track-index="2"><span>디자인 패턴 책에 실렸는데,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="13.151" data-duration="1.334" data-track-index="2"><span>싱글톤이나 팩토리 메서드</span></div>
+<div id="cap-hook-8" class="clip cap" data-start="14.485" data-duration="1.381" data-track-index="2"><span>같은 생성 패턴이 아니라,</span></div>
+<div id="cap-hook-9" class="clip cap" data-start="15.866" data-duration="1.577" data-track-index="2"><span>객체들이 일을 어떻게 나눌지</span></div>
+<div id="cap-hook-10" class="clip cap" data-start="17.442" data-duration="1.792" data-track-index="2"><span>다루는 행위 패턴이에요.</span></div>
+<div id="cap-problem-0" class="clip cap" data-start="19.609" data-duration="2.593" data-track-index="2"><span>예시는 키보드 주문의 할인 계산이에요.</span></div>
+<div id="cap-problem-1" class="clip cap" data-start="22.202" data-duration="1.875" data-track-index="2"><span>오더의 페이는 할인 종류를 받아서,</span></div>
+<div id="cap-problem-2" class="clip cap" data-start="24.077" data-duration="1.716" data-track-index="2"><span>이프 문으로 회원이면 10퍼센트,</span></div>
+<div id="cap-problem-3" class="clip cap" data-start="25.794" data-duration="2.006" data-track-index="2"><span>쿠폰이면 3천 원을 빼요.</span></div>
+<div id="cap-problem-4" class="clip cap" data-start="27.799" data-duration="1.978" data-track-index="2"><span>정가 5만 원이 회원은 4만 5천 원,</span></div>
+<div id="cap-problem-5" class="clip cap" data-start="29.777" data-duration="2.192" data-track-index="2"><span>쿠폰은 4만 7천 원이 되죠.</span></div>
+<div id="cap-problem-6" class="clip cap" data-start="31.969" data-duration="3.162" data-track-index="2"><span>잘 돌아가지만, 할인이 하나 늘 때마다 오더를 고쳐야 하고,</span></div>
+<div id="cap-problem-7" class="clip cap" data-start="35.131" data-duration="1.902" data-track-index="2"><span>페이는 점점 길어져요.</span></div>
+<div id="cap-strategy-0" class="clip cap" data-start="37.408" data-duration="1.580" data-track-index="2"><span>해결책은 할인 방법을 각각</span></div>
+<div id="cap-strategy-1" class="clip cap" data-start="38.988" data-duration="1.788" data-track-index="2"><span>클래스로 떼어 내는 거예요.</span></div>
+<div id="cap-strategy-2" class="clip cap" data-start="40.776" data-duration="2.407" data-track-index="2"><span>멤버 디스카운트와 쿠폰 디스카운트는 둘 다 같은</span></div>
+<div id="cap-strategy-3" class="clip cap" data-start="43.182" data-duration="2.584" data-track-index="2"><span>이름의 어플라이 메서드로 금액을 계산해요.</span></div>
+<div id="cap-strategy-4" class="clip cap" data-start="45.766" data-duration="1.035" data-track-index="2"><span>이렇게 바꿔 끼울 방법</span></div>
+<div id="cap-strategy-5" class="clip cap" data-start="46.802" data-duration="1.754" data-track-index="2"><span>하나하나가 전략이에요.</span></div>
+<div id="cap-strategy-6" class="clip cap" data-start="48.555" data-duration="1.334" data-track-index="2"><span>그리고 전략을 쓰는 쪽,</span></div>
+<div id="cap-strategy-7" class="clip cap" data-start="49.889" data-duration="1.959" data-track-index="2"><span>오더를 컨텍스트라고 해요.</span></div>
+<div id="cap-strategy-8" class="clip cap" data-start="51.848" data-duration="2.276" data-track-index="2"><span>오더는 받은 전략의 어플라이만 부를 뿐,</span></div>
+<div id="cap-strategy-9" class="clip cap" data-start="54.124" data-duration="1.782" data-track-index="2"><span>어떤 할인인지 몰라요.</span></div>
+<div id="cap-strategy-10" class="clip cap" data-start="55.906" data-duration="1.987" data-track-index="2"><span>오더 코드는 그대로인데 4만 5천 원과</span></div>
+<div id="cap-strategy-11" class="clip cap" data-start="57.893" data-duration="1.811" data-track-index="2"><span>4만 7천 원이 나오죠.</span></div>
+<div id="cap-add-0" class="clip cap" data-start="60.079" data-duration="0.983" data-track-index="2"><span>여기에 세일 할인</span></div>
+<div id="cap-add-1" class="clip cap" data-start="61.062" data-duration="2.068" data-track-index="2"><span>30퍼센트를 추가해 볼게요.</span></div>
+<div id="cap-add-2" class="clip cap" data-start="63.129" data-duration="1.185" data-track-index="2"><span>세일 디스카운트 클래스</span></div>
+<div id="cap-add-3" class="clip cap" data-start="64.314" data-duration="1.922" data-track-index="2"><span>하나만 새로 만들면 돼요.</span></div>
+<div id="cap-add-4" class="clip cap" data-start="66.236" data-duration="1.343" data-track-index="2"><span>오더는 한 줄도 안 고쳤는데</span></div>
+<div id="cap-add-5" class="clip cap" data-start="67.579" data-duration="1.819" data-track-index="2"><span>3만 5천 원이 나와요.</span></div>
+<div id="cap-add-6" class="clip cap" data-start="69.398" data-duration="1.539" data-track-index="2"><span>기능을 더할 때 기존 코드는</span></div>
+<div id="cap-add-7" class="clip cap" data-start="70.937" data-duration="1.474" data-track-index="2"><span>고치지 않게 설계하라는 것,</span></div>
+<div id="cap-add-8" class="clip cap" data-start="72.411" data-duration="1.852" data-track-index="2"><span>개방 폐쇄 원칙이죠.</span></div>
+<div id="cap-swap-0" class="clip cap" data-start="74.638" data-duration="2.873" data-track-index="2"><span>전략은 실행 중에도 바꿔 끼울 수 있어요.</span></div>
+<div id="cap-swap-1" class="clip cap" data-start="77.511" data-duration="1.558" data-track-index="2"><span>같은 오더 객체에 셋 디스카운트로</span></div>
+<div id="cap-swap-2" class="clip cap" data-start="79.069" data-duration="1.175" data-track-index="2"><span>쿠폰 전략을 넣으면,</span></div>
+<div id="cap-swap-3" class="clip cap" data-start="80.244" data-duration="1.185" data-track-index="2"><span>4만 5천 원이던 금액이</span></div>
+<div id="cap-swap-4" class="clip cap" data-start="81.429" data-duration="2.015" data-track-index="2"><span>4만 7천 원으로 바뀌어요.</span></div>
+<div id="cap-swap-5" class="clip cap" data-start="83.444" data-duration="0.989" data-track-index="2"><span>객체는 그대로 두고</span></div>
+<div id="cap-swap-6" class="clip cap" data-start="84.433" data-duration="1.941" data-track-index="2"><span>방법만 갈아 끼운 거예요.</span></div>
+<div id="cap-func-0" class="clip cap" data-start="86.749" data-duration="1.328" data-track-index="2"><span>자바스크립트에서는 함수</span></div>
+<div id="cap-func-1" class="clip cap" data-start="88.077" data-duration="2.068" data-track-index="2"><span>하나도 전략이 될 수 있어요.</span></div>
+<div id="cap-func-2" class="clip cap" data-start="90.145" data-duration="1.549" data-track-index="2"><span>페이 함수에 만 원을 빼는 화살표</span></div>
+<div id="cap-func-3" class="clip cap" data-start="91.693" data-duration="2.397" data-track-index="2"><span>함수를 넘기면 4만 원이 나오죠.</span></div>
+<div id="cap-func-4" class="clip cap" data-start="94.090" data-duration="2.090" data-track-index="2"><span>배열의 소트에 비교 함수를 넘기는 것도,</span></div>
+<div id="cap-func-5" class="clip cap" data-start="96.180" data-duration="1.427" data-track-index="2"><span>비교하는 방법을 바꿔 끼운다는</span></div>
+<div id="cap-func-6" class="clip cap" data-start="97.607" data-duration="1.766" data-track-index="2"><span>점에서 같은 모양이에요.</span></div>
+<div id="cap-compare-0" class="clip cap" data-start="99.748" data-duration="2.547" data-track-index="2"><span>그럼 팩토리 패턴과는 뭐가 다를까요?</span></div>
+<div id="cap-compare-1" class="clip cap" data-start="102.295" data-duration="1.539" data-track-index="2"><span>팩토리는 생성 패턴이라 어떤</span></div>
+<div id="cap-compare-2" class="clip cap" data-start="103.834" data-duration="1.763" data-track-index="2"><span>클래스의 객체를 만들지 고르고,</span></div>
+<div id="cap-compare-3" class="clip cap" data-start="105.597" data-duration="1.819" data-track-index="2"><span>결과는 새 객체예요.</span></div>
+<div id="cap-compare-4" class="clip cap" data-start="107.416" data-duration="1.502" data-track-index="2"><span>전략은 행위 패턴이라 일을</span></div>
+<div id="cap-compare-5" class="clip cap" data-start="108.918" data-duration="1.530" data-track-index="2"><span>어떤 방법으로 할지 고르고,</span></div>
+<div id="cap-compare-6" class="clip cap" data-start="110.448" data-duration="2.631" data-track-index="2"><span>결과는 할인된 금액 같은 일의 결과예요.</span></div>
+<div id="cap-compare-7" class="clip cap" data-start="113.078" data-duration="2.034" data-track-index="2"><span>팩토리는 보통 만들 때 한 번 고르지만,</span></div>
+<div id="cap-compare-8" class="clip cap" data-start="115.112" data-duration="2.397" data-track-index="2"><span>전략은 실행 중에도 바꿀 수 있죠.</span></div>
+<div id="cap-compare-9" class="clip cap" data-start="117.509" data-duration="1.894" data-track-index="2"><span>한마디로 팩토리는 무엇을 만들지,</span></div>
+<div id="cap-compare-10" class="clip cap" data-start="119.403" data-duration="2.257" data-track-index="2"><span>전략은 어떻게 할지를 바꿔요.</span></div>
+<div id="cap-together-0" class="clip cap" data-start="122.035" data-duration="2.155" data-track-index="2"><span>둘은 함께 쓸 수도 있어요.</span></div>
+<div id="cap-together-1" class="clip cap" data-start="124.190" data-duration="1.828" data-track-index="2"><span>심플 팩토리인 크리에이트 디스카운트가</span></div>
+<div id="cap-together-2" class="clip cap" data-start="126.018" data-duration="2.313" data-track-index="2"><span>타입을 보고 전략 객체를 골라 만들고,</span></div>
+<div id="cap-together-3" class="clip cap" data-start="128.332" data-duration="2.360" data-track-index="2"><span>오더는 받은 전략으로 계산만 해요.</span></div>
+<div id="cap-together-4" class="clip cap" data-start="130.692" data-duration="1.894" data-track-index="2"><span>분기는 고르는 곳 한 곳에만 남고,</span></div>
+<div id="cap-together-5" class="clip cap" data-start="132.585" data-duration="1.567" data-track-index="2"><span>오더는 그대로예요.</span></div>
+<div id="cap-together-6" class="clip cap" data-start="134.153" data-duration="1.586" data-track-index="2"><span>세일 할인을 고르려면 여기에</span></div>
+<div id="cap-together-7" class="clip cap" data-start="135.738" data-duration="1.968" data-track-index="2"><span>이프 한 줄만 더하면 돼요.</span></div>
+<div id="cap-together-8" class="clip cap" data-start="137.707" data-duration="1.437" data-track-index="2"><span>고르고 만드는 건 팩토리,</span></div>
+<div id="cap-together-9" class="clip cap" data-start="139.143" data-duration="2.260" data-track-index="2"><span>받아서 계산하는 건 전략이에요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="141.778" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="143.271" data-duration="1.586" data-track-index="2"><span>전략 패턴은 방법을 따로 감싸</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="144.856" data-duration="2.080" data-track-index="2"><span>바꿔 끼우는 행위 패턴이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="146.937" data-duration="1.530" data-track-index="2"><span>컨텍스트는 어플라이만 부르고</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="148.466" data-duration="1.856" data-track-index="2"><span>어떤 할인인지 몰라요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="150.323" data-duration="1.838" data-track-index="2"><span>할인을 추가해도 오더는 그대로고,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="152.160" data-duration="2.043" data-track-index="2"><span>실행 중에도 바꿀 수 있어요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="154.203" data-duration="2.864" data-track-index="2"><span>자바스크립트에서는 함수 하나도 전략이에요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="157.067" data-duration="1.716" data-track-index="2"><span>그리고 팩토리는 무엇을 만들지,</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="158.784" data-duration="2.257" data-track-index="2"><span>전략은 어떻게 할지를 바꿔요.</span></div>
+<div id="cap-outro-10" class="clip cap" data-start="161.041" data-duration="2.121" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="164.16" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 18.984);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-problem", 19.609, 17.424);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 19.484);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 19.484);
+enter("#sc-strategy", 37.408, 22.296);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 37.283);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 37.283);
+enter("#sc-add", 60.079, 14.184);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 59.954);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 59.954);
+enter("#sc-swap", 74.638, 11.736);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 74.513);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 74.513);
+enter("#sc-func", 86.749, 12.624);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 86.624);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 86.624);
+enter("#sc-compare", 99.748, 21.912);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 99.623);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 99.623);
+enter("#sc-together", 122.035, 19.368);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 121.91);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 121.91);
+enter("#sc-outro", 141.778, 21.384);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 141.653);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 143.271);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 146.937);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 146.937);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 150.659);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 150.659);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 154.203);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 154.203);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 157.347);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 157.347);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 161.041 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 164.16, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

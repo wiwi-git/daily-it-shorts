@@ -1,0 +1,195 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   앱 알림: 옵저버 패턴
+//   메일: 옵저버 패턴
+//   통계: 옵저버 패턴
+function sendApp(t) {
+  console.log(`앱 알림: ${t}`);
+}
+function sendMail(t) {
+  console.log(`메일: ${t}`);
+}
+function addStats(t) {
+  console.log(`통계: ${t}`);
+}
+class Channel {
+  upload(title) {
+    sendApp(title);
+    sendMail(title);
+    addStats(title);
+  }
+}
+new Channel()
+  .upload('옵저버 패턴');
+
+
+// [2. 구현] main.js → 출력:
+//   앱 알림: 옵저버 패턴
+//   메일: 옵저버 패턴
+//   통계: 옵저버 패턴
+class Channel {
+  #list = [];
+  subscribe(o) {
+    this.#list.push(o);
+  }
+  unsubscribe(o) {
+    this.#list = this.#list
+      .filter(x => x !== o);
+  }
+  upload(title) {
+    for (const o of this.#list)
+      o.update(title);
+  }
+}
+const app = { update: t =>
+  console.log(`앱 알림: ${t}`) };
+const mail = { update: t =>
+  console.log(`메일: ${t}`) };
+const stats = { update: t =>
+  console.log(`통계: ${t}`) };
+const ch = new Channel();
+ch.subscribe(app);
+ch.subscribe(mail);
+ch.subscribe(stats);
+ch.upload('옵저버 패턴');
+
+
+// [2. 구현] Main.java → 출력:
+//   앱 알림: 옵저버 패턴
+//   메일: 옵저버 패턴
+//   통계: 옵저버 패턴
+import java.util.*;
+
+interface Observer {
+  void update(String title);
+}
+
+class Channel {
+  List<Observer> list =
+    new ArrayList<>();
+  void subscribe(Observer o) {
+    list.add(o);
+  }
+  void unsubscribe(Observer o) {
+    list.remove(o);
+  }
+  void upload(String title) {
+    for (Observer o : list)
+      o.update(title);
+  }
+}
+
+public class Main {
+  public static void main(String[] args) {
+    Channel ch = new Channel();
+    ch.subscribe(t -> System.out
+      .println("앱 알림: " + t));
+    ch.subscribe(t -> System.out
+      .println("메일: " + t));
+    ch.subscribe(t -> System.out
+      .println("통계: " + t));
+    ch.upload("옵저버 패턴");
+  }
+}
+
+
+// [3. 추가·해제] main.js → 출력:
+//   앱 알림: 옵저버 패턴
+//   통계: 옵저버 패턴
+//   디스코드: 옵저버 패턴
+class Channel {
+  #list = [];
+  subscribe(o) {
+    this.#list.push(o);
+  }
+  unsubscribe(o) {
+    this.#list = this.#list
+      .filter(x => x !== o);
+  }
+  upload(title) {
+    for (const o of this.#list)
+      o.update(title);
+  }
+}
+const app = { update: t =>
+  console.log(`앱 알림: ${t}`) };
+const mail = { update: t =>
+  console.log(`메일: ${t}`) };
+const stats = { update: t =>
+  console.log(`통계: ${t}`) };
+const ch = new Channel();
+ch.subscribe(app);
+ch.subscribe(mail);
+ch.subscribe(stats);
+const discord = { update: t =>
+  console.log(`디스코드: ${t}`) };
+ch.subscribe(discord);
+ch.unsubscribe(mail);
+ch.upload('옵저버 패턴');
+
+
+// [4. 이벤트 에미터] main.js → 출력:
+//   앱 알림: 옵저버 패턴
+//   메일: 옵저버 패턴
+//   끝
+const { EventEmitter } =
+  require('node:events');
+const ch = new EventEmitter();
+ch.on('upload', t =>
+  console.log(`앱 알림: ${t}`));
+ch.on('upload', t =>
+  console.log(`메일: ${t}`));
+ch.emit('upload', '옵저버 패턴');
+console.log('끝');
+
+
+// [4. 리스너 누수] main.js → 출력:
+//   11
+//   MaxListenersExceededWarning
+const { EventEmitter } =
+  require('node:events');
+process.on('warning', w =>
+  console.log(w.name));
+const ch = new EventEmitter();
+const onUpload = () => {};
+function openPage() {
+  ch.on('upload', onUpload);
+}
+for (let i = 0; i < 11; i++)
+  openPage();
+console.log(
+  ch.listenerCount('upload'));
+
+
+// [4. 리스너 누수] main.js → 출력:
+//   0
+const { EventEmitter } =
+  require('node:events');
+process.on('warning', w =>
+  console.log(w.name));
+const ch = new EventEmitter();
+const onUpload = () => {};
+function openPage() {
+  ch.on('upload', onUpload);
+}
+function closePage() {
+  ch.off('upload', onUpload);
+}
+for (let i = 0; i < 11; i++) {
+  openPage(); closePage();
+}
+console.log(
+  ch.listenerCount('upload'));
+
+
+// [5. 자바 옵저버블] Observable.java → 실행하지 않음 (JDK의 선언을 보여 주기 전용)
+@Deprecated(since="9")
+public class Observable {
+  // …
+}
+

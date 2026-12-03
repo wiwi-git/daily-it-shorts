@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .desc b { color: var(--orange); }
+.hook .desc small { display: block; font-size: 34px; color: var(--mute); margin-top: 10px; }
+.list.three .row { align-items: center; }
+.list.three .row b { font-family: var(--font); font-size: 42px; flex: 1; }
+.list.three .gof { font-size: 38px; font-weight: 800; text-align: right; color: var(--mute); }
+.list.three .row.s { box-shadow: inset 0 0 0 4px var(--orange); }
+.list.three .row.s .gof, .list.three .row.s b { color: var(--orange); }
+.list.three .no { color: var(--orange); }
+.src { font-size: 32px; color: var(--mute); margin: 0; line-height: 1.4; }
+.code.sm { line-height: 1.3; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.duo .term, .term { font-size: 38px; line-height: 1.35; padding: 18px 28px 22px; }
+.term .k1, .lh em.k1 { color: var(--orange); } .term .k2, .lh em.k2 { color: var(--green); }
+.term .k3, .lh em.k3 { color: var(--violet); } .term .kd, .lh em.kd { color: var(--blue); }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.lang, .kc { background: var(--panel); border-radius: 26px; padding: 16px 22px 20px; border-left: 10px solid;
+  display: flex; flex-direction: column; gap: 10px; }
+.lang.js { border-color: var(--blue); } .lang.java { border-color: var(--green); }
+.kc.bad { border-color: var(--red); } .kc.ok { border-color: var(--green); }
+.lh { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+.lh b { font-size: 36px; font-weight: 800; }
+.lang.js .lh b { color: var(--blue); } .lang.java .lh b { color: var(--green); }
+.kc.bad .lh b { color: var(--red); } .kc.ok .lh b { color: var(--green); }
+.lh span { font-family: var(--mono); font-size: 30px; font-weight: 800; padding: 6px 16px; border-radius: 12px; background: #0a0f1a; color: var(--ink); }
+.lh em { font-style: normal; } .lh em.r { color: var(--red); } .lh em.g { color: var(--green); }
+.lang .code, .kc .code { box-shadow: none; }
+.lang .why { font-size: 30px; color: var(--mute); font-weight: 700; }
+#sc-impl { gap: 16px; }
+.lh b small { font-size: 28px; color: var(--mute); margin-left: 10px; }
+#sc-problem, #sc-add, #sc-emitter, #sc-leak, #sc-java, #sc-compare { gap: 22px; }
+#sc-impl .code.sm, #sc-leak .code.sm { font-size: 31px; padding: 10px 22px; }
+.list.why3 .row b { font-family: var(--font); white-space: pre-wrap; }
+.list.why3 .no { color: var(--red); }
+.chips.alt span { font-family: var(--mono); }
+.vt { display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px; font-size: 38px; }
+.vt > div { background: var(--panel); border-radius: 18px; padding: 22px 22px; font-weight: 700; line-height: 1.3; }
+.vt .h { background: transparent; font-weight: 800; font-size: 42px; padding-bottom: 6px; }
+.vt .h.f { color: var(--blue); } .vt .h.s { color: var(--orange); }
+.vt .k { color: var(--mute); font-size: 32px; font-weight: 800; display: flex; align-items: center; }
+.vt .f b { color: var(--blue); } .vt .s b { color: var(--orange); }
+.vt small { display: block; font-size: 30px; color: var(--mute); }
+.sum { display: flex; flex-direction: column; gap: 16px; }
+.sum div { font-size: 46px; font-weight: 800; background: var(--panel); border-radius: 22px; padding: 20px 32px; }
+.sum .f { border-left: 10px solid var(--blue); } .sum .s { border-left: 10px solid var(--orange); }
+.sum .f b { color: var(--blue); } .sum .s b { color: var(--orange); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="147.89" data-width="1080" data-height="1920">
+  <div class="brand"><b>옵저버 <em>패턴</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="15.548" data-track-index="1"><div class="hook"><div class="pill in">CS · 디자인 패턴</div><h1 class="big in">옵저버<br/><em>패턴</em></h1><p class="desc in">한 객체의 상태가 바뀌면<br/>의존하는 객체들에게 <b>자동으로 알린다</b><small>일대다(1:N) 의존 관계 · Observer</small></p><div class="list three in"><div class="row g"><span class="no">1</span><b>싱글톤 · 팩토리 메서드 · 추상 팩토리</b><span class="gof">생성 패턴</span></div><div class="row g"><span class="no">2</span><b>전략</b><span class="gof">행위 패턴</span></div><div class="row s"><span class="no">3</span><b>옵저버</b><span class="gof">행위 패턴</span></div></div><p class="src in">GoF, 『Design Patterns』(1994) · 23개 패턴</p></div></section>
+<section id="sc-problem" class="clip scene" data-start="15.548" data-duration="13.119" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">하나하나 직접 호출</h2><p class="desc in"><b>upload()</b>가 알릴 곳을 전부 안다</p><div class="code in sm"><div class="ln"><span class="cm">// sendApp·sendMail·addStats:</span></div><div class="ln"><span class="cm">//   각자 console.log로 출력</span></div><div class="ln"><span class="kw">class</span> Channel {</div><div class="ln">  upload(title) {</div><div class="ln mk">    sendApp(title);</div><div class="ln mk">    sendMail(title);</div><div class="ln mk">    addStats(title);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">new</span> Channel()</div><div class="ln">  .upload(<span class="st">'옵저버 패턴'</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="k1">앱 알림: 옵저버 패턴</div><div class="k2">메일: 옵저버 패턴</div><div class="k3">통계: 옵저버 패턴</div></div><div class="warn">알릴 곳이 바뀌면<br/><b>upload() 수정</b></div></div></section>
+<section id="sc-impl" class="clip scene" data-start="28.667" data-duration="18.471" data-track-index="1"><div class="pill in">STEP 2 · 구현</div><h2 class="title in">서브젝트와 옵저버</h2><p class="desc in"><b>서브젝트</b>(관찰 대상)가 옵저버 목록을 쥔다</p><div class="lang js in"><div class="lh"><b>JavaScript</b><span><em class="k1">앱 알림</em> · <em class="k2">메일</em> · <em class="k3">통계</em></span></div><div class="code sm"><div class="ln"><span class="kw">class</span> Channel {</div><div class="ln mk">  #list = [];</div><div class="ln">  subscribe(o) {</div><div class="ln">    <span class="kw">this</span>.#list.push(o);</div><div class="ln">  }</div><div class="ln">  <span class="cm">// unsubscribe: 목록에서 뺀다</span></div><div class="ln">  upload(title) {</div><div class="ln">    <span class="kw">for</span> (<span class="kw">const</span> o <span class="kw">of</span> <span class="kw">this</span>.#list)</div><div class="ln">      o.update(title);</div><div class="ln mk">  }</div><div class="ln mk">}</div><div class="ln"><span class="kw">const</span> app = { update: t <span class="ar">=&gt;</span></div><div class="ln">  console.log(`앱 알림: ${t}`) };</div><div class="ln"><span class="cm">// mail·stats도 같은 모양</span></div></div></div><div class="lang java in"><div class="lh"><b>Java <small>메서드 하나 → 람다</small></b><span><em class="k1">앱 알림</em> · <em class="k2">메일</em> · <em class="k3">통계</em></span></div><div class="code sm"><div class="ln"><span class="kw">interface</span> Observer {</div><div class="ln mk">  <span class="kw">void</span> update(<span class="kw">String</span> title);</div><div class="ln">}</div><div class="ln mk">ch.subscribe(t <span class="ar">-&gt;</span> System.out</div><div class="ln mk">  .println(<span class="st">"앱 알림: "</span> + t));</div><div class="ln"><span class="cm">// 메일·통계도 · Channel은 JS와 같음</span></div><div class="ln">ch.upload(<span class="st">"옵저버 패턴"</span>);</div></div></div></section>
+<section id="sc-add" class="clip scene" data-start="47.138" data-duration="12.255" data-track-index="1"><div class="pill in">STEP 3 · 추가·해제</div><h2 class="title in">디스코드 넣고, 메일 빼고</h2><p class="desc in"><b>Channel</b>은 한 줄도 고치지 않는다</p><div class="code in"><div class="ln"><span class="kw">const</span> discord = { update: t <span class="ar">=&gt;</span></div><div class="ln">  console.log(`디스코드: ${t}`) };</div><div class="ln mk">ch.subscribe(discord);</div><div class="ln mk">ch.unsubscribe(mail);</div><div class="ln">ch.upload(<span class="st">'옵저버 패턴'</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="k1">앱 알림: 옵저버 패턴</div><div class="k3">통계: 옵저버 패턴</div><div class="kd">디스코드: 옵저버 패턴</div></div><div class="note">Channel 수정<br/><b>0줄</b></div></div><div class="note in"><i>개방-폐쇄 원칙</i>기능을 더할 때 기존 코드는<br/>고치지 않게 설계한다</div></section>
+<section id="sc-emitter" class="clip scene" data-start="59.393" data-duration="15.351" data-track-index="1"><div class="pill in">STEP 4 · EventEmitter</div><h2 class="title in">Node엔 이미 있다</h2><p class="desc in"><b>on</b>으로 등록한 함수(리스너) = 옵저버</p><div class="code in"><div class="ln"><span class="kw">const</span> { EventEmitter } =</div><div class="ln">  require(<span class="st">'node:events'</span>);</div><div class="ln"><span class="kw">const</span> ch = <span class="kw">new</span> EventEmitter();</div><div class="ln mk">ch.on(<span class="st">'upload'</span>, t <span class="ar">=&gt;</span></div><div class="ln">  console.log(`앱 알림: ${t}`));</div><div class="ln mk">ch.on(<span class="st">'upload'</span>, t <span class="ar">=&gt;</span></div><div class="ln">  console.log(`메일: ${t}`));</div><div class="ln mk">ch.emit(<span class="st">'upload'</span>, <span class="st">'옵저버 패턴'</span>);</div><div class="ln">console.log(<span class="st">'끝'</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="k1">앱 알림: 옵저버 패턴</div><div class="k2">메일: 옵저버 패턴</div><div class="">끝</div></div><div class="note"><i>emit</i>등록한 순서대로,<br/><b>동기로</b> 호출</div></div><div class="src in">Node.js 공식 문서 · events</div></section>
+<section id="sc-leak" class="clip scene" data-start="74.744" data-duration="17.487" data-track-index="1"><div class="pill in">STEP 4 · 리스너 누수</div><h2 class="title in">열기만 하고 안 빼면</h2><p class="desc in">기본 <b>10개</b>를 넘으면 막지는 않고 <b>경고</b>만</p><div class="kc bad in"><div class="lh"><b>닫을 때 안 뺌</b><span><em class="r">11</em> · <em class="r">MaxListenersExceeded</em><em class="r">Warning</em></span></div><div class="code sm"><div class="ln"><span class="kw">const</span> ch = <span class="kw">new</span> EventEmitter();</div><div class="ln"><span class="kw">const</span> onUpload = () <span class="ar">=&gt;</span> {};</div><div class="ln"><span class="kw">function</span> openPage() {</div><div class="ln">  ch.on(<span class="st">'upload'</span>, onUpload);</div><div class="ln">}</div><div class="ln mk"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt; <span class="nu">11</span>; i++)</div><div class="ln mk">  openPage();</div><div class="ln">console.log(</div><div class="ln">  ch.listenerCount(<span class="st">'upload'</span>));</div></div></div><div class="kc ok in"><div class="lh"><b>닫을 때마다 off</b><span><em class="g">0</em> · 경고 없음</span></div><div class="code sm"><div class="ln"><span class="kw">function</span> closePage() {</div><div class="ln mk">  ch.off(<span class="st">'upload'</span>, onUpload);</div><div class="ln">}</div><div class="ln"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt; <span class="nu">11</span>; i++) {</div><div class="ln mk">  openPage(); closePage();</div><div class="ln">}</div><div class="ln">console.log(</div><div class="ln">  ch.listenerCount(<span class="st">'upload'</span>));</div></div></div></section>
+<section id="sc-java" class="clip scene" data-start="92.231" data-duration="17.199" data-track-index="1"><div class="pill in">STEP 5 · 자바 Observable</div><h2 class="title in">Java 9부터 권장 중단</h2><p class="desc in"><code>java.util.Observable</code> · <code>Observer</code>도 함께</p><div class="code in"><div class="ln mk"><span class="kw">@Deprecated</span>(since=<span class="st">"9"</span>)</div><div class="ln"><span class="kw">public</span> <span class="kw">class</span> Observable {</div><div class="ln">  <span class="cm">// …</span></div><div class="ln">}</div></div><div class="tlabel in">공식 문서(Java SE 21 API)가 든 이유</div><div class="list why3 in"><div class="row"><span class="no">1</span><b>이벤트 모델이 제한적</b></div><div class="row"><span class="no">2</span><b>알림 순서가 명시돼 있지 않음</b></div><div class="row"><span class="no">3</span><b>상태 변화와 알림이 일대일 대응 아님</b></div></div><div class="tlabel in">문서가 안내하는 대안</div><div class="chips alt in"><span>java.beans</span><span>java.util.concurrent</span><span>Flow API</span></div></section>
+<section id="sc-compare" class="clip scene" data-start="109.430" data-duration="16.023" data-track-index="1"><div class="pill in">STEP 5 · 발행-구독과 비교</div><h2 class="title in">펍섭과 같을까?</h2><p class="desc in">중간에 <b>브로커</b>가 있느냐</p><div class="vt in"><div class="h"></div><div class="h f">옵저버</div><div class="h s">발행-구독</div><div class="k">목록은<br/>누가 쥐나</div><div class="f">서브젝트</div><div class="s">브로커</div><div class="k">서로<br/>아는가</div><div class="f">서브젝트가 옵저버를<br/><b>직접</b> 부른다</div><div class="s"><b>서로 모른다</b><small>토픽·채널로만 연결</small></div><div class="k">예</div><div class="f">EventEmitter<br/>addEventListener</div><div class="s">Redis Pub/Sub<br/>Kafka 토픽</div></div><div class="sum in"><div class="f">옵저버 = <b>직접</b> 부른다</div><div class="s">발행-구독 = <b>브로커</b>가 이어 준다</div></div><p class="src in">GoF는 Publish-Subscribe를 옵저버의 다른 이름으로도 적었다.<br/>요즘은 브로커가 있는 방식을 따로 부르는 경우가 많다.</p></section>
+<section id="sc-outro" class="clip scene" data-start="125.453" data-duration="22.437" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">옵저버 패턴</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>옵저버 패턴 = 상태가 바뀌면
+자동으로 알리는 행위 패턴</b></div><div class="row" id="ex2"><span class="no">2</span><b>서브젝트가 목록을 쥐고
+update()를 부른다</b></div><div class="row" id="ex3"><span class="no">3</span><b>옵저버를 넣고 빼도
+Channel은 그대로</b></div><div class="row" id="ex4"><span class="no">4</span><b>Node의 EventEmitter가 이 패턴,
+다 쓴 리스너는 off</b></div><div class="row" id="ex5"><span class="no">5</span><b>자바 Observable은 9부터 권장 중단</b></div><div class="row" id="ex6"><span class="no">6</span><b>발행-구독은 중간에 브로커</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.295" data-track-index="2"><span>씨에스, 옵저버 패턴!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.545" data-duration="1.493" data-track-index="2"><span>한 객체의 상태가 바뀌면,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.037" data-duration="1.530" data-track-index="2"><span>그 객체에 의존하는 객체들에게</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.567" data-duration="1.567" data-track-index="2"><span>자동으로 알려 갱신되게 하는,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.134" data-duration="2.826" data-track-index="2"><span>일대다 의존 관계를 정의하는 패턴이에요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.961" data-duration="1.493" data-track-index="2"><span>1994년 갱 오브 포의</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="11.453" data-duration="1.437" data-track-index="2"><span>디자인 패턴 책에 실렸고,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="12.890" data-duration="2.408" data-track-index="2"><span>전략 패턴과 같은 행위 패턴이에요.</span></div>
+<div id="cap-problem-0" class="clip cap" data-start="15.673" data-duration="2.015" data-track-index="2"><span>예시는 유튜브 채널이에요.</span></div>
+<div id="cap-problem-1" class="clip cap" data-start="17.688" data-duration="0.980" data-track-index="2"><span>채널의 업로드는 새</span></div>
+<div id="cap-problem-2" class="clip cap" data-start="18.667" data-duration="2.080" data-track-index="2"><span>영상이 올라오면 앱 알림, 메일,</span></div>
+<div id="cap-problem-3" class="clip cap" data-start="20.748" data-duration="2.071" data-track-index="2"><span>통계를 하나하나 직접 불러요.</span></div>
+<div id="cap-problem-4" class="clip cap" data-start="22.819" data-duration="2.117" data-track-index="2"><span>잘 돌아가지만, 알릴 곳이 바뀔 때마다</span></div>
+<div id="cap-problem-5" class="clip cap" data-start="24.936" data-duration="1.278" data-track-index="2"><span>업로드를 고쳐야 하고,</span></div>
+<div id="cap-problem-6" class="clip cap" data-start="26.214" data-duration="2.203" data-track-index="2"><span>채널이 대상을 전부 알아야 해요.</span></div>
+<div id="cap-impl-0" class="clip cap" data-start="28.792" data-duration="1.906" data-track-index="2"><span>관찰 대상인 채널을 서브젝트,</span></div>
+<div id="cap-impl-1" class="clip cap" data-start="30.698" data-duration="2.282" data-track-index="2"><span>알림을 받는 쪽을 옵저버라고 해요.</span></div>
+<div id="cap-impl-2" class="clip cap" data-start="32.980" data-duration="1.922" data-track-index="2"><span>서브젝트는 옵저버 목록만 쥐고,</span></div>
+<div id="cap-impl-3" class="clip cap" data-start="34.902" data-duration="1.045" data-track-index="2"><span>서브스크라이브로 넣고</span></div>
+<div id="cap-impl-4" class="clip cap" data-start="35.947" data-duration="1.894" data-track-index="2"><span>언서브스크라이브로 빼요.</span></div>
+<div id="cap-impl-5" class="clip cap" data-start="37.841" data-duration="1.950" data-track-index="2"><span>업로드하면 목록을 돌며 각 옵저버의</span></div>
+<div id="cap-impl-6" class="clip cap" data-start="39.790" data-duration="2.323" data-track-index="2"><span>업데이트를 불러 제목을 알려 주죠.</span></div>
+<div id="cap-impl-7" class="clip cap" data-start="42.113" data-duration="1.119" data-track-index="2"><span>자바도 똑같은데,</span></div>
+<div id="cap-impl-8" class="clip cap" data-start="43.232" data-duration="1.474" data-track-index="2"><span>옵저버 인터페이스는 메서드가</span></div>
+<div id="cap-impl-9" class="clip cap" data-start="44.706" data-duration="2.182" data-track-index="2"><span>하나라 람다로 넘길 수 있어요.</span></div>
+<div id="cap-add-0" class="clip cap" data-start="47.263" data-duration="1.496" data-track-index="2"><span>이제 디스코드를 추가하고,</span></div>
+<div id="cap-add-1" class="clip cap" data-start="48.759" data-duration="2.096" data-track-index="2"><span>메일은 구독을 해제해 볼게요.</span></div>
+<div id="cap-add-2" class="clip cap" data-start="50.854" data-duration="1.576" data-track-index="2"><span>채널은 한 줄도 안 고쳤는데,</span></div>
+<div id="cap-add-3" class="clip cap" data-start="52.431" data-duration="1.035" data-track-index="2"><span>메일은 알림을 안 받고</span></div>
+<div id="cap-add-4" class="clip cap" data-start="53.466" data-duration="1.894" data-track-index="2"><span>디스코드가 새로 받아요.</span></div>
+<div id="cap-add-5" class="clip cap" data-start="55.360" data-duration="1.651" data-track-index="2"><span>기존 코드를 고치지 않고 기능을</span></div>
+<div id="cap-add-6" class="clip cap" data-start="57.011" data-duration="2.132" data-track-index="2"><span>더하는 개방 폐쇄 원칙이죠.</span></div>
+<div id="cap-emitter-0" class="clip cap" data-start="59.518" data-duration="2.752" data-track-index="2"><span>노드에는 옵저버 패턴이 이미 들어 있어요.</span></div>
+<div id="cap-emitter-1" class="clip cap" data-start="62.270" data-duration="1.614" data-track-index="2"><span>이벤트 에미터예요.</span></div>
+<div id="cap-emitter-2" class="clip cap" data-start="63.884" data-duration="1.259" data-track-index="2"><span>온으로 등록한 함수,</span></div>
+<div id="cap-emitter-3" class="clip cap" data-start="65.143" data-duration="1.493" data-track-index="2"><span>리스너가 옵저버 역할이고,</span></div>
+<div id="cap-emitter-4" class="clip cap" data-start="66.636" data-duration="2.285" data-track-index="2"><span>에밋으로 이벤트를 보내면 불려요.</span></div>
+<div id="cap-emitter-5" class="clip cap" data-start="68.921" data-duration="1.101" data-track-index="2"><span>공식 문서대로 에밋은</span></div>
+<div id="cap-emitter-6" class="clip cap" data-start="70.022" data-duration="2.425" data-track-index="2"><span>리스너를 등록한 순서대로, 동기로 불러서,</span></div>
+<div id="cap-emitter-7" class="clip cap" data-start="72.447" data-duration="2.047" data-track-index="2"><span>끝이 맨 마지막에 찍혀요.</span></div>
+<div id="cap-leak-0" class="clip cap" data-start="74.869" data-duration="1.772" data-track-index="2"><span>주의할 점도 있어요.</span></div>
+<div id="cap-leak-1" class="clip cap" data-start="76.641" data-duration="1.110" data-track-index="2"><span>화면을 열 때마다 온으로</span></div>
+<div id="cap-leak-2" class="clip cap" data-start="77.751" data-duration="1.315" data-track-index="2"><span>등록만 하고 빼지 않으면,</span></div>
+<div id="cap-leak-3" class="clip cap" data-start="79.067" data-duration="1.810" data-track-index="2"><span>리스너가 계속 쌓여요.</span></div>
+<div id="cap-leak-4" class="clip cap" data-start="80.876" data-duration="1.455" data-track-index="2"><span>열한 번 열면 열한 개,</span></div>
+<div id="cap-leak-5" class="clip cap" data-start="82.332" data-duration="1.772" data-track-index="2"><span>그리고 경고가 나와요.</span></div>
+<div id="cap-leak-6" class="clip cap" data-start="84.104" data-duration="1.931" data-track-index="2"><span>한 이벤트에 기본 열 개를 넘으면,</span></div>
+<div id="cap-leak-7" class="clip cap" data-start="86.035" data-duration="1.390" data-track-index="2"><span>막지는 않고 메모리 누수일</span></div>
+<div id="cap-leak-8" class="clip cap" data-start="87.425" data-duration="1.800" data-track-index="2"><span>수 있다고 경고만 해요.</span></div>
+<div id="cap-leak-9" class="clip cap" data-start="89.225" data-duration="2.756" data-track-index="2"><span>닫을 때 오프로 빼면 리스너는 0개예요.</span></div>
+<div id="cap-java-0" class="clip cap" data-start="92.356" data-duration="2.046" data-track-index="2"><span>자바에도 옵저버블 클래스가 있지만,</span></div>
+<div id="cap-java-1" class="clip cap" data-start="94.402" data-duration="2.310" data-track-index="2"><span>자바 9부터 권장 중단됐어요.</span></div>
+<div id="cap-java-2" class="clip cap" data-start="96.712" data-duration="2.257" data-track-index="2"><span>공식 문서의 이유는 세 가지예요.</span></div>
+<div id="cap-java-3" class="clip cap" data-start="98.970" data-duration="1.493" data-track-index="2"><span>이벤트 모델이 제한적이고,</span></div>
+<div id="cap-java-4" class="clip cap" data-start="100.462" data-duration="1.679" data-track-index="2"><span>알림 순서가 명시돼 있지 않고,</span></div>
+<div id="cap-java-5" class="clip cap" data-start="102.141" data-duration="2.743" data-track-index="2"><span>상태 변화와 알림이 일대일로 맞지 않아요.</span></div>
+<div id="cap-java-6" class="clip cap" data-start="104.884" data-duration="1.213" data-track-index="2"><span>대안으로 자바 빈즈,</span></div>
+<div id="cap-java-7" class="clip cap" data-start="106.097" data-duration="1.045" data-track-index="2"><span>컨커런트 패키지,</span></div>
+<div id="cap-java-8" class="clip cap" data-start="107.141" data-duration="2.039" data-track-index="2"><span>플로우 에이피아이를 안내해요.</span></div>
+<div id="cap-compare-0" class="clip cap" data-start="109.555" data-duration="3.563" data-track-index="2"><span>옵저버와 자주 비교되는 게 발행 구독, 펍섭이에요.</span></div>
+<div id="cap-compare-1" class="clip cap" data-start="113.118" data-duration="1.437" data-track-index="2"><span>옵저버는 서브젝트가 목록을</span></div>
+<div id="cap-compare-2" class="clip cap" data-start="114.555" data-duration="1.259" data-track-index="2"><span>쥐고 직접 부르지만,</span></div>
+<div id="cap-compare-3" class="clip cap" data-start="115.814" data-duration="1.371" data-track-index="2"><span>발행 구독은 중간의 브로커가</span></div>
+<div id="cap-compare-4" class="clip cap" data-start="117.186" data-duration="1.642" data-track-index="2"><span>토픽별로 메시지를 이어 줘서,</span></div>
+<div id="cap-compare-5" class="clip cap" data-start="118.827" data-duration="2.481" data-track-index="2"><span>발행자와 구독자가 서로를 몰라요.</span></div>
+<div id="cap-compare-6" class="clip cap" data-start="121.309" data-duration="1.371" data-track-index="2"><span>이벤트 에미터는 옵저버,</span></div>
+<div id="cap-compare-7" class="clip cap" data-start="122.680" data-duration="2.523" data-track-index="2"><span>레디스 펍섭은 발행 구독 쪽이에요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="125.578" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="127.071" data-duration="1.465" data-track-index="2"><span>옵저버 패턴은 상태가 바뀌면</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="128.535" data-duration="2.146" data-track-index="2"><span>자동으로 알리는 행위 패턴이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="130.681" data-duration="2.948" data-track-index="2"><span>서브젝트가 목록을 쥐고 업데이트를 불러요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="133.628" data-duration="2.575" data-track-index="2"><span>옵저버를 넣고 빼도 채널은 그대로예요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="136.203" data-duration="1.884" data-track-index="2"><span>노드의 이벤트 에미터가 이 패턴이고,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="138.087" data-duration="2.108" data-track-index="2"><span>다 쓴 리스너는 오프로 빼요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="140.196" data-duration="2.099" data-track-index="2"><span>자바의 옵저버블은 권장 중단됐고,</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="142.294" data-duration="2.481" data-track-index="2"><span>발행 구독은 중간에 브로커가 있어요.</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="144.776" data-duration="2.114" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="147.89" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 15.048);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-problem", 15.673, 12.744);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 15.548);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 15.548);
+enter("#sc-impl", 28.792, 18.096);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 28.667);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 28.667);
+enter("#sc-add", 47.263, 11.88);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 47.138);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 47.138);
+enter("#sc-emitter", 59.518, 14.976);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 59.393);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 59.393);
+enter("#sc-leak", 74.869, 17.112);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 74.744);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 74.744);
+enter("#sc-java", 92.356, 16.824);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 92.231);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 92.231);
+enter("#sc-compare", 109.555, 15.648);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 109.43);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 109.43);
+enter("#sc-outro", 125.578, 21.312);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 125.453);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 127.071);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 130.681);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 130.681);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 133.628);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 133.628);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 136.203);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 136.203);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 140.196);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 140.196);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 142.294);
+tl.to("#ex6", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 142.294);
+tl.to("#ex6", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 144.776 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 147.89, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .big { font-size: 130px; }
+.hook .desc b { color: var(--orange); }
+.hook .desc small { display: block; font-size: 34px; color: var(--mute); margin-top: 10px; }
+.chips.st span { font-size: 36px; font-weight: 800; color: var(--mute); }
+.chips.st span.on { color: var(--orange); box-shadow: inset 0 0 0 4px var(--orange); }
+.src { font-size: 32px; color: var(--mute); margin: 0; line-height: 1.4; }
+.code.sm { line-height: 1.25; font-size: 31px; padding: 12px 26px; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.duo .term, .term { font-size: 36px; line-height: 1.32; padding: 16px 28px 20px; }
+.s1 { color: var(--blue); } .s2 { color: var(--green); } .s3 { color: var(--violet); }
+.warn, .note { font-size: 38px; padding: 20px 30px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.note b { color: var(--blue); } .warn b { color: var(--red); }
+.warn code { font-size: 36px; }
+.desc code { font-size: 38px; }
+#sc-problem, #sc-roles, #sc-impl, #sc-protocol, #sc-generator, #sc-lazy, #sc-inout, #sc-java { gap: 20px; }
+.roles { display: flex; flex-direction: column; gap: 8px; }
+.rb { background: var(--panel); border-radius: 24px; padding: 18px 30px; border-left: 12px solid;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 4px; column-gap: 20px; }
+.rb small { grid-column: 1 / -1; font-size: 30px; font-weight: 800; }
+.rb b { font-family: var(--mono); font-size: 42px; }
+.rb span { font-size: 30px; color: var(--mute); font-weight: 700; text-align: right; line-height: 1.3; }
+.rb.cl { border-color: var(--mute); } .rb.cl small, .rb.cl b { color: var(--mute); }
+.rb.ag { border-color: var(--ink); } .rb.ag small, .rb.ag b { color: var(--ink); }
+.rb.it { border-color: var(--orange); } .rb.it small, .rb.it b { color: var(--orange); }
+.ra { font-size: 34px; color: var(--mute); font-weight: 800; padding-left: 40px; }
+.ra code { font-size: 30px; }
+.io { display: flex; flex-direction: column; gap: 18px; }
+.io .card { background: var(--panel); border-radius: 24px; padding: 18px 26px; border-left: 12px solid;
+  display: flex; flex-direction: column; gap: 10px; }
+.io .card small { font-size: 32px; font-weight: 800; }
+.io .card.ag { border-color: var(--ink); } .io .card.ag small { color: var(--ink); }
+.io .card.it { border-color: var(--orange); } .io .card.it small { color: var(--orange); }
+.io .card .code { background: #0b1220; }
+.io .card .term { font-size: 34px; padding: 12px 24px 14px; }
+.io .card > span { font-size: 36px; font-weight: 800; color: var(--mute); }
+.io .card > span b { font-size: inherit; font-family: var(--font); }
+.io .card.ag > span b { color: var(--red); } .io .card.it > span b { color: var(--green); }
+.pr { display: flex; flex-direction: column; gap: 6px; font-size: 32px; font-weight: 800; color: var(--mute); }
+.pr b { color: var(--orange); } .pr code { font-size: 30px; color: var(--ink); }
+#sc-protocol { gap: 14px !important; }
+#sc-protocol .code.sm { font-size: 29px; line-height: 1.18; padding: 10px 24px; }
+#sc-protocol .term { font-size: 32px; line-height: 1.25; padding: 12px 24px 14px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="160.99" data-width="1080" data-height="1920">
+  <div class="brand"><b>이터레이터 <em>패턴</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="15.116" data-track-index="1"><div class="hook"><div class="pill in">CS · 디자인 패턴</div><h1 class="big in">이터레이터<br/><em>패턴</em></h1><p class="desc in">집합 객체(Aggregate)의<br/><b>내부 표현</b>을 드러내지 않고<br/>원소에 <b>차례대로</b> 접근한다<small>Iterator · 이터레이터(반복자)</small></p><div class="tlabel in">행위 패턴 11개 · 객체들이 일을 나누고 협력하는 방법</div><div class="chips st in"><span class="">책임 연쇄</span><span class="">커맨드</span><span class="">인터프리터</span><span class="on">이터레이터</span><span class="">중재자</span><span class="">메멘토</span><span class="">옵저버</span><span class="">상태</span><span class="">전략</span><span class="">템플릿 메서드</span><span class="">비지터</span></div><p class="src in">GoF, 『Design Patterns』(1994) · 23개 패턴</p></div></section>
+<section id="sc-problem" class="clip scene" data-start="15.116" data-duration="14.487" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">구조를 아는 반복</h2><p class="desc in">노드가 <b>다음 노드</b>를 가리키는 연결 리스트</p><div class="code in sm"><div class="ln"><span class="kw">class</span> Playlist {</div><div class="ln">  head = <span class="kw">null</span>;</div><div class="ln">  constructor(...titles) {</div><div class="ln">    <span class="kw">let</span> next = <span class="kw">null</span>;</div><div class="ln">    <span class="kw">for</span> (<span class="kw">const</span> title <span class="kw">of</span></div><div class="ln">      titles.reverse())</div><div class="ln mk">      next = { title, next };</div><div class="ln">    <span class="kw">this</span>.head = next;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> list = <span class="kw">new</span> Playlist(</div><div class="ln">  <span class="st">'봄비'</span>, <span class="st">'여름밤'</span>, <span class="st">'가을길'</span>);</div><div class="ln mk"><span class="kw">let</span> node = list.head;</div><div class="ln"><span class="kw">while</span> (node) {</div><div class="ln">  console.log(node.title);</div><div class="ln mk">  node = node.next;</div><div class="ln">}</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div><span class="s1">봄비</span></div><div><span class="s2">여름밤</span></div><div><span class="s3">가을길</span></div></div><div class="warn">배열로 바꾸면<br/><b>head·next</b>가 없다<br/>→ 쓰는 쪽 <b>모두 수정</b></div></div></section>
+<section id="sc-roles" class="clip scene" data-start="29.603" data-duration="17.919" data-track-index="1"><div class="pill in">STEP 2 · 구조</div><h2 class="title in">네 역할 + 클라이언트</h2><p class="desc in">클라이언트는 <b>이터레이터로만</b> 꺼낸다</p><div class="roles in"><div class="rb cl"><small>클라이언트 · 쓰는 쪽</small><b>while (it.hasNext())</b></div><div class="ra">↓ <code>createIterator()</code></div><div class="rb ag"><small>집합 객체(Aggregate) → 구체 집합 객체</small><b>Playlist</b><span>원소를 담고<br/>이터레이터를 만든다</span></div><div class="ra">↓ <code>hasNext() · next()</code></div><div class="rb it"><small>이터레이터 → 구체 이터레이터</small><b>PlaylistIterator</b><span>하나씩 꺼내고<br/>위치를 기억</span></div></div><div class="note in">저장 방식(연결 리스트)은<br/><b>Playlist와 이터레이터만</b> 안다</div></section>
+<section id="sc-impl" class="clip scene" data-start="47.522" data-duration="14.535" data-track-index="1"><div class="pill in">STEP 2 · 직접 구현</div><h2 class="title in">hasNext · next</h2><p class="desc in">이터레이터가 <b>지금 노드</b>를 기억한다</p><div class="code in sm"><div class="ln"><span class="kw">class</span> PlaylistIterator {</div><div class="ln">  #node;</div><div class="ln">  constructor(head) {</div><div class="ln">    <span class="kw">this</span>.#node = head;</div><div class="ln">  }</div><div class="ln mk">  hasNext() {</div><div class="ln">    <span class="kw">return</span> <span class="kw">this</span>.#node !== <span class="kw">null</span>;</div><div class="ln">  }</div><div class="ln mk">  next() {</div><div class="ln">    <span class="kw">const</span> t = <span class="kw">this</span>.#node.title;</div><div class="ln">    <span class="kw">this</span>.#node = <span class="kw">this</span>.#node.next;</div><div class="ln">    <span class="kw">return</span> t;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln mk"><span class="kw">const</span> it = list.createIterator();</div><div class="ln"><span class="kw">while</span> (it.hasNext())</div><div class="ln">  console.log(it.next());</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div><span class="s1">봄비</span></div><div><span class="s2">여름밤</span></div><div><span class="s3">가을길</span></div></div><div class="note">저장 방식이 바뀌면<br/><b>Playlist·이터레이터만</b><br/>클라이언트 루프는 그대로</div></div></section>
+<section id="sc-protocol" class="clip scene" data-start="62.057" data-duration="14.175" data-track-index="1"><div class="pill in">STEP 3 · JS 프로토콜</div><h2 class="title in">언어에 들어 있는 패턴</h2><p class="desc in"><b>이터러블</b>이면 <b>for...of</b>와 <b>...</b>(전개)가 된다</p><div class="pr in"><span><b>이터러블</b> <code>[Symbol.iterator]()</code></span><span><b>이터레이터</b> <code>next()</code> → <code>{ value, done }</code></span></div><div class="code in sm"><div class="ln"><span class="cm">// class Playlist { … 안</span></div><div class="ln mk">  [Symbol.iterator]() {</div><div class="ln">    <span class="kw">let</span> node = <span class="kw">this</span>.head;</div><div class="ln">    <span class="kw">return</span> {</div><div class="ln mk">      next() {</div><div class="ln">        <span class="kw">if</span> (!node)</div><div class="ln">          <span class="kw">return</span> { done: <span class="kw">true</span> };</div><div class="ln">        <span class="kw">const</span> value = node.title;</div><div class="ln">        node = node.next;</div><div class="ln">        <span class="kw">return</span> {</div><div class="ln mk">          value, done: <span class="kw">false</span> };</div><div class="ln">      },</div><div class="ln">    };</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> list = <span class="kw">new</span> Playlist(</div><div class="ln">  <span class="st">'봄비'</span>, <span class="st">'여름밤'</span>, <span class="st">'가을길'</span>);</div><div class="ln mk"><span class="kw">for</span> (<span class="kw">const</span> t <span class="kw">of</span> list)</div><div class="ln">  console.log(t);</div><div class="ln mk">console.log([...list]);</div></div><div class="term in"><i>실행 결과</i><div><span class="s1">봄비</span></div><div><span class="s2">여름밤</span></div><div><span class="s3">가을길</span></div><div>[ &#x27;<span class="s1">봄비</span>&#x27;, &#x27;<span class="s2">여름밤</span>&#x27;, &#x27;<span class="s3">가을길</span>&#x27; ]</div></div></section>
+<section id="sc-generator" class="clip scene" data-start="76.232" data-duration="11.295" data-track-index="1"><div class="pill in">STEP 3 · 제너레이터</div><h2 class="title in">* 와 yield</h2><p class="desc in"><code>next()</code> · <code>{ value, done }</code>을 <b>안 만든다</b></p><div class="code in sm"><div class="ln"><span class="cm">// class Playlist { … 안</span></div><div class="ln mk">  *[Symbol.iterator]() {</div><div class="ln">    <span class="kw">let</span> node = <span class="kw">this</span>.head;</div><div class="ln">    <span class="kw">while</span> (node) {</div><div class="ln mk">      yield node.title;</div><div class="ln">      node = node.next;</div><div class="ln">    }</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> list = <span class="kw">new</span> Playlist(</div><div class="ln">  <span class="st">'봄비'</span>, <span class="st">'여름밤'</span>, <span class="st">'가을길'</span>);</div><div class="ln">console.log([...list]);</div></div><div class="term in"><i>실행 결과</i><div>[ &#x27;<span class="s1">봄비</span>&#x27;, &#x27;<span class="s2">여름밤</span>&#x27;, &#x27;<span class="s3">가을길</span>&#x27; ]</div></div><div class="note in">제너레이터 = <b>이터레이터를 만드는 함수</b><br/>결과는 직접 만든 것과 같다</div></section>
+<section id="sc-lazy" class="clip scene" data-start="87.527" data-duration="15.807" data-track-index="1"><div class="pill in">STEP 4 · 지연 평가</div><h2 class="title in">끝없는 반복 재생</h2><p class="desc in">값은 <b>필요할 때 하나씩</b> 만든다</p><div class="code in"><div class="ln"><span class="kw">function</span>* repeat(list) {</div><div class="ln mk">  <span class="kw">while</span> (<span class="kw">true</span>)</div><div class="ln mk">    yield* list;</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> out = [];</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> t <span class="kw">of</span> repeat(list)) {</div><div class="ln">  out.push(t);</div><div class="ln mk">  <span class="kw">if</span> (out.length === <span class="nu">5</span>) break;</div><div class="ln">}</div><div class="ln">console.log(out.join(<span class="st">' → '</span>));</div></div><div class="term in"><i>실행 결과</i><div><span class="s1">봄비</span> → <span class="s2">여름밤</span> → <span class="s3">가을길</span> → <span class="s1">봄비</span> → <span class="s2">여름밤</span></div></div><div class="warn in"><code>[...repeat(list)]</code>는<br/><b>끝나지 않는다</b> (무한 이터레이터)</div></section>
+<section id="sc-inout" class="clip scene" data-start="103.334" data-duration="16.791" data-track-index="1"><div class="pill in">STEP 4 · 내부·외부 반복자</div><h2 class="title in">누가 반복을 제어하나</h2><p class="desc in"><b>멈출 때</b>를 누가 정하는지가 다르다</p><div class="io in"><div class="card ag"><small>내부 반복자 · forEach가 제어</small><div class="code sm"><div class="ln"><span class="cm">// Playlist에 만든 forEach</span></div><div class="ln">list.forEach(t <span class="ar">=&gt;</span></div><div class="ln">  console.log(t));</div></div><div class="term"><i>실행 결과</i><div><span class="s1">봄비</span></div><div><span class="s2">여름밤</span></div><div><span class="s3">가을길</span></div></div><span><b>break</b>로 못 멈춘다</span></div><div class="card it"><small>외부 반복자 · 클라이언트가 제어</small><div class="code sm"><div class="ln"><span class="kw">const</span> it =</div><div class="ln">  list[Symbol.iterator]();</div><div class="ln">console.log(it.next().value);</div><div class="ln">console.log(it.next().value);</div></div><div class="term"><i>실행 결과</i><div><span class="s1">봄비</span></div><div><span class="s2">여름밤</span></div></div><span>원할 때 <b>멈춘다</b> (두 곡에서)</span></div></div></section>
+<section id="sc-java" class="clip scene" data-start="120.125" data-duration="14.199" data-track-index="1"><div class="pill in">STEP 5 · 자바</div><h2 class="title in">Iterator · Iterable</h2><p class="desc in">Iterable의 향상된 for문 = <b>이터레이터</b>로 반복</p><div class="code in sm"><div class="ln mk"><span class="kw">for</span> (<span class="kw">String</span> s : list)</div><div class="ln">  System.out.println(s);</div><div class="ln"><span class="cm">// ↑ 안에서 list.iterator() 사용</span></div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">for</span> (<span class="kw">String</span> s : list)</div><div class="ln mk">  list.remove(s); <span class="cm">// ✗</span></div><div class="ln">&nbsp;</div><div class="ln">Iterator&lt;<span class="kw">String</span>&gt; it =</div><div class="ln">  list.iterator();</div><div class="ln"><span class="kw">while</span> (it.hasNext())</div><div class="ln">  <span class="kw">if</span> (it.next().equals(<span class="st">"봄비"</span>))</div><div class="ln mk">    it.remove(); <span class="cm">// ✓</span></div></div><div class="warn in"><i>반복 중에 list.remove()</i>기본적으로<br/><b>ConcurrentModificationException</b></div><div class="note in">반복 중 삭제는 <b>it.remove()</b></div></section>
+<section id="sc-outro" class="clip scene" data-start="134.324" data-duration="26.666" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">이터레이터 패턴</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>이터레이터 패턴 = 내부 표현을 숨기고
+원소를 차례대로 꺼내는 행위 패턴</b></div><div class="row" id="ex2"><span class="no">2</span><b>클라이언트는 이터레이터로만 꺼낸다
+→ 저장 방식이 바뀌어도 그대로</b></div><div class="row" id="ex3"><span class="no">3</span><b>JS 반복 프로토콜 = 패턴을 언어에 넣은 것</b></div><div class="row" id="ex4"><span class="no">4</span><b>제너레이터로 짧게 · 값은 필요할 때</b></div><div class="row" id="ex5"><span class="no">5</span><b>forEach는 내부, next()는 외부 반복자</b></div><div class="row" id="ex6"><span class="no">6</span><b>자바: 반복 중 list.remove() 조심</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.332" data-track-index="2"><span>씨에스, 이터레이터 패턴!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.582" data-duration="2.173" data-track-index="2"><span>집합 객체의 내부 표현을 드러내지 않고,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.756" data-duration="1.371" data-track-index="2"><span>그 원소에 차례대로 접근하게</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.127" data-duration="1.548" data-track-index="2"><span>해 주는 패턴이에요.</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.675" data-duration="1.465" data-track-index="2"><span>1994년 갱 오브 포의</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.140" data-duration="1.474" data-track-index="2"><span>디자인 패턴 책에 실렸고,</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="10.614" data-duration="1.800" data-track-index="2"><span>객체들이 일을 나누고 협력하는 방법을</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="12.414" data-duration="2.452" data-track-index="2"><span>다루는 행위 패턴 열한 개 중 하나예요.</span></div>
+<div id="cap-problem-0" class="clip cap" data-start="15.241" data-duration="1.571" data-track-index="2"><span>예시는 노래를 연결 리스트로</span></div>
+<div id="cap-problem-1" class="clip cap" data-start="16.812" data-duration="1.881" data-track-index="2"><span>저장한 플레이리스트예요.</span></div>
+<div id="cap-problem-2" class="clip cap" data-start="18.692" data-duration="2.257" data-track-index="2"><span>노드마다 다음 노드를 가리키죠.</span></div>
+<div id="cap-problem-3" class="clip cap" data-start="20.950" data-duration="1.185" data-track-index="2"><span>세 곡을 출력하려면,</span></div>
+<div id="cap-problem-4" class="clip cap" data-start="22.135" data-duration="1.269" data-track-index="2"><span>쓰는 쪽이 헤드에서 시작해</span></div>
+<div id="cap-problem-5" class="clip cap" data-start="23.403" data-duration="1.763" data-track-index="2"><span>넥스트를 따라가야 해요.</span></div>
+<div id="cap-problem-6" class="clip cap" data-start="25.166" data-duration="1.894" data-track-index="2"><span>그런데 저장 방식을 배열로 바꾸면,</span></div>
+<div id="cap-problem-7" class="clip cap" data-start="27.060" data-duration="2.293" data-track-index="2"><span>이 반복 코드를 모두 고쳐야 해요.</span></div>
+<div id="cap-roles-0" class="clip cap" data-start="29.728" data-duration="2.733" data-track-index="2"><span>이터레이터 패턴엔 네 가지 역할이 있어요.</span></div>
+<div id="cap-roles-1" class="clip cap" data-start="32.461" data-duration="1.269" data-track-index="2"><span>원소를 담고 이터레이터를</span></div>
+<div id="cap-roles-2" class="clip cap" data-start="33.730" data-duration="1.390" data-track-index="2"><span>만들어 주는 집합 객체,</span></div>
+<div id="cap-roles-3" class="clip cap" data-start="35.120" data-duration="1.968" data-track-index="2"><span>원소를 하나씩 꺼내 주는 이터레이터,</span></div>
+<div id="cap-roles-4" class="clip cap" data-start="37.088" data-duration="1.660" data-track-index="2"><span>그리고 각각을 실제로 구현한 구체</span></div>
+<div id="cap-roles-5" class="clip cap" data-start="38.749" data-duration="2.267" data-track-index="2"><span>집합 객체와 구체 이터레이터.</span></div>
+<div id="cap-roles-6" class="clip cap" data-start="41.015" data-duration="2.211" data-track-index="2"><span>이걸 쓰는 쪽이 클라이언트예요.</span></div>
+<div id="cap-roles-7" class="clip cap" data-start="43.226" data-duration="2.285" data-track-index="2"><span>클라이언트는 이터레이터로만 원소를 꺼내고,</span></div>
+<div id="cap-roles-8" class="clip cap" data-start="45.512" data-duration="1.760" data-track-index="2"><span>저장 방식은 몰라요.</span></div>
+<div id="cap-impl-0" class="clip cap" data-start="47.647" data-duration="1.903" data-track-index="2"><span>직접 만들어 볼게요.</span></div>
+<div id="cap-impl-1" class="clip cap" data-start="49.550" data-duration="1.175" data-track-index="2"><span>플레이리스트 이터레이터는</span></div>
+<div id="cap-impl-2" class="clip cap" data-start="50.725" data-duration="1.465" data-track-index="2"><span>지금 노드를 기억하고,</span></div>
+<div id="cap-impl-3" class="clip cap" data-start="52.190" data-duration="2.369" data-track-index="2"><span>해즈 넥스트와 넥스트를 제공해요.</span></div>
+<div id="cap-impl-4" class="clip cap" data-start="54.559" data-duration="1.185" data-track-index="2"><span>클라이언트는 크리에이트</span></div>
+<div id="cap-impl-5" class="clip cap" data-start="55.744" data-duration="2.332" data-track-index="2"><span>이터레이터로 받아서 반복만 해요.</span></div>
+<div id="cap-impl-6" class="clip cap" data-start="58.076" data-duration="1.772" data-track-index="2"><span>저장 방식이 바뀌어도 플레이리스트와</span></div>
+<div id="cap-impl-7" class="clip cap" data-start="59.849" data-duration="1.959" data-track-index="2"><span>이터레이터만 고치면 되죠.</span></div>
+<div id="cap-protocol-0" class="clip cap" data-start="62.182" data-duration="1.281" data-track-index="2"><span>자바스크립트엔 이 패턴이</span></div>
+<div id="cap-protocol-1" class="clip cap" data-start="63.463" data-duration="1.592" data-track-index="2"><span>언어에 들어 있어요.</span></div>
+<div id="cap-protocol-2" class="clip cap" data-start="65.055" data-duration="1.455" data-track-index="2"><span>심볼 닷 이터레이터 메소드가</span></div>
+<div id="cap-protocol-3" class="clip cap" data-start="66.510" data-duration="1.297" data-track-index="2"><span>이터레이터를 돌려주고,</span></div>
+<div id="cap-protocol-4" class="clip cap" data-start="67.807" data-duration="2.341" data-track-index="2"><span>넥스트는 밸류와 던을 돌려줘요.</span></div>
+<div id="cap-protocol-5" class="clip cap" data-start="70.148" data-duration="1.175" data-track-index="2"><span>이 메소드가 있는 객체를</span></div>
+<div id="cap-protocol-6" class="clip cap" data-start="71.324" data-duration="1.595" data-track-index="2"><span>이터러블이라고 해요.</span></div>
+<div id="cap-protocol-7" class="clip cap" data-start="72.919" data-duration="1.147" data-track-index="2"><span>그러면 포 오브와 전개</span></div>
+<div id="cap-protocol-8" class="clip cap" data-start="74.066" data-duration="1.916" data-track-index="2"><span>문법이 바로 동작해요.</span></div>
+<div id="cap-generator-0" class="clip cap" data-start="76.357" data-duration="2.584" data-track-index="2"><span>제너레이터를 쓰면 훨씬 짧아져요.</span></div>
+<div id="cap-generator-1" class="clip cap" data-start="78.941" data-duration="1.446" data-track-index="2"><span>메소드 앞에 별을 붙이고,</span></div>
+<div id="cap-generator-2" class="clip cap" data-start="80.387" data-duration="2.416" data-track-index="2"><span>일드로 값을 하나씩 내보내면 돼요.</span></div>
+<div id="cap-generator-3" class="clip cap" data-start="82.803" data-duration="2.789" data-track-index="2"><span>넥스트도, 밸류와 던도 직접 만들지 않았는데,</span></div>
+<div id="cap-generator-4" class="clip cap" data-start="85.592" data-duration="1.685" data-track-index="2"><span>결과는 똑같아요.</span></div>
+<div id="cap-lazy-0" class="clip cap" data-start="87.652" data-duration="1.375" data-track-index="2"><span>이터레이터는 값을 필요할</span></div>
+<div id="cap-lazy-1" class="clip cap" data-start="89.027" data-duration="1.685" data-track-index="2"><span>때 하나씩 만들어요.</span></div>
+<div id="cap-lazy-2" class="clip cap" data-start="90.712" data-duration="2.808" data-track-index="2"><span>그래서 끝없는 반복 재생도 만들 수 있어요.</span></div>
+<div id="cap-lazy-3" class="clip cap" data-start="93.520" data-duration="1.577" data-track-index="2"><span>리피트는 와일 트루 안에서 일드</span></div>
+<div id="cap-lazy-4" class="clip cap" data-start="95.096" data-duration="2.463" data-track-index="2"><span>스타로 플레이리스트를 계속 넘겨요.</span></div>
+<div id="cap-lazy-5" class="clip cap" data-start="97.559" data-duration="2.388" data-track-index="2"><span>다섯 곡이 되면 브레이크로 멈춰요.</span></div>
+<div id="cap-lazy-6" class="clip cap" data-start="99.947" data-duration="1.315" data-track-index="2"><span>무한 이터레이터를 전개하면</span></div>
+<div id="cap-lazy-7" class="clip cap" data-start="101.262" data-duration="1.822" data-track-index="2"><span>끝나지 않으니 조심해요.</span></div>
+<div id="cap-inout-0" class="clip cap" data-start="103.459" data-duration="1.244" data-track-index="2"><span>반복을 누가 제어하느냐에</span></div>
+<div id="cap-inout-1" class="clip cap" data-start="104.703" data-duration="1.788" data-track-index="2"><span>따라 두 가지로 나눠요.</span></div>
+<div id="cap-inout-2" class="clip cap" data-start="106.491" data-duration="2.789" data-track-index="2"><span>플레이리스트의 포 이치는 내부 반복자예요.</span></div>
+<div id="cap-inout-3" class="clip cap" data-start="109.280" data-duration="2.444" data-track-index="2"><span>할 일만 넘기면 반복은 포 이치가 맡아서,</span></div>
+<div id="cap-inout-4" class="clip cap" data-start="111.724" data-duration="2.043" data-track-index="2"><span>브레이크로 멈출 수 없어요.</span></div>
+<div id="cap-inout-5" class="clip cap" data-start="113.767" data-duration="2.798" data-track-index="2"><span>넥스트를 직접 부르면 외부 반복자예요.</span></div>
+<div id="cap-inout-6" class="clip cap" data-start="116.565" data-duration="1.604" data-track-index="2"><span>클라이언트가 원할 때 멈춰서,</span></div>
+<div id="cap-inout-7" class="clip cap" data-start="118.170" data-duration="1.705" data-track-index="2"><span>두 곡만 꺼냈어요.</span></div>
+<div id="cap-java-0" class="clip cap" data-start="120.250" data-duration="1.577" data-track-index="2"><span>자바도 같아요.</span></div>
+<div id="cap-java-1" class="clip cap" data-start="121.826" data-duration="1.437" data-track-index="2"><span>향상된 포문은 이터러블의</span></div>
+<div id="cap-java-2" class="clip cap" data-start="123.263" data-duration="1.856" data-track-index="2"><span>이터레이터로 동작해요.</span></div>
+<div id="cap-java-3" class="clip cap" data-start="125.119" data-duration="1.175" data-track-index="2"><span>그런데 이 반복 안에서</span></div>
+<div id="cap-java-4" class="clip cap" data-start="126.295" data-duration="1.455" data-track-index="2"><span>리스트의 리무브를 부르면,</span></div>
+<div id="cap-java-5" class="clip cap" data-start="127.750" data-duration="1.035" data-track-index="2"><span>기본적으로 콘커런트</span></div>
+<div id="cap-java-6" class="clip cap" data-start="128.785" data-duration="2.108" data-track-index="2"><span>모디피케이션 익셉션이 나요.</span></div>
+<div id="cap-java-7" class="clip cap" data-start="130.894" data-duration="1.073" data-track-index="2"><span>반복 중에 지우려면</span></div>
+<div id="cap-java-8" class="clip cap" data-start="131.966" data-duration="2.108" data-track-index="2"><span>이터레이터의 리무브를 써요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="134.449" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="135.942" data-duration="2.295" data-track-index="2"><span>이터레이터 패턴은 내부 표현을 숨기고 원소를</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="138.236" data-duration="2.211" data-track-index="2"><span>차례대로 꺼내는 행위 패턴이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="140.447" data-duration="2.239" data-track-index="2"><span>클라이언트는 이터레이터로만 원소를 꺼내서,</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="142.686" data-duration="2.267" data-track-index="2"><span>저장 방식이 바뀌어도 그대로예요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="144.953" data-duration="1.521" data-track-index="2"><span>자바스크립트의 반복 프로토콜은</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="146.473" data-duration="2.071" data-track-index="2"><span>이 패턴을 언어에 넣은 거예요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="148.544" data-duration="1.567" data-track-index="2"><span>제너레이터로 짧게 만들고,</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="150.111" data-duration="1.968" data-track-index="2"><span>값은 필요할 때 만들어요.</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="152.080" data-duration="1.091" data-track-index="2"><span>포 이치는 내부,</span></div>
+<div id="cap-outro-10" class="clip cap" data-start="153.171" data-duration="2.174" data-track-index="2"><span>넥스트는 외부 반복자예요.</span></div>
+<div id="cap-outro-11" class="clip cap" data-start="155.345" data-duration="2.519" data-track-index="2"><span>자바에선 반복 중 삭제를 조심해요.</span></div>
+<div id="cap-outro-12" class="clip cap" data-start="157.863" data-duration="2.122" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="160.99" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 14.616);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-problem", 15.241, 14.112);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 15.116);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 15.116);
+enter("#sc-roles", 29.728, 17.544);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 29.603);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 29.603);
+enter("#sc-impl", 47.647, 14.16);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 47.522);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 47.522);
+enter("#sc-protocol", 62.182, 13.8);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 62.057);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 62.057);
+enter("#sc-generator", 76.357, 10.92);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 76.232);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 76.232);
+enter("#sc-lazy", 87.652, 15.432);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 87.527);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 87.527);
+enter("#sc-inout", 103.459, 16.416);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 103.334);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 103.334);
+enter("#sc-java", 120.25, 13.824);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 120.125);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 120.125);
+enter("#sc-outro", 134.449, 25.536);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 134.324);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 135.942);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 140.447);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 140.447);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 144.953);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 144.953);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 148.544);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 148.544);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 152.08);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 152.08);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 155.345);
+tl.to("#ex6", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 155.345);
+tl.to("#ex6", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 157.863 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 160.99, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

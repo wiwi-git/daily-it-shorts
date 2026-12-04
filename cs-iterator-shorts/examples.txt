@@ -1,0 +1,240 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   봄비
+//   여름밤
+//   가을길
+class Playlist {
+  head = null;
+  constructor(...titles) {
+    let next = null;
+    for (const title of
+      titles.reverse())
+      next = { title, next };
+    this.head = next;
+  }
+}
+const list = new Playlist(
+  '봄비', '여름밤', '가을길');
+let node = list.head;
+while (node) {
+  console.log(node.title);
+  node = node.next;
+}
+
+
+// [2. 직접 구현] main.js → 출력:
+//   봄비
+//   여름밤
+//   가을길
+class Playlist {
+  head = null;
+  constructor(...titles) {
+    let next = null;
+    for (const title of
+      titles.reverse())
+      next = { title, next };
+    this.head = next;
+  }
+  createIterator() {
+    return new PlaylistIterator(this.head);
+  }
+}
+const list = new Playlist(
+  '봄비', '여름밤', '가을길');
+class PlaylistIterator {
+  #node;
+  constructor(head) {
+    this.#node = head;
+  }
+  hasNext() {
+    return this.#node !== null;
+  }
+  next() {
+    const t = this.#node.title;
+    this.#node = this.#node.next;
+    return t;
+  }
+}
+const it = list.createIterator();
+while (it.hasNext())
+  console.log(it.next());
+
+
+// [3. JS 프로토콜] main.js → 출력:
+//   봄비
+//   여름밤
+//   가을길
+//   [ '봄비', '여름밤', '가을길' ]
+class Playlist {
+  head = null;
+  constructor(...titles) {
+    let next = null;
+    for (const title of
+      titles.reverse())
+      next = { title, next };
+    this.head = next;
+  }
+// class Playlist { … 안
+  [Symbol.iterator]() {
+    let node = this.head;
+    return {
+      next() {
+        if (!node)
+          return { done: true };
+        const value = node.title;
+        node = node.next;
+        return {
+          value, done: false };
+      },
+    };
+  }
+}
+const list = new Playlist(
+  '봄비', '여름밤', '가을길');
+for (const t of list)
+  console.log(t);
+console.log([...list]);
+
+
+// [3. 제너레이터] main.js → 출력:
+//   [ '봄비', '여름밤', '가을길' ]
+class Playlist {
+  head = null;
+  constructor(...titles) {
+    let next = null;
+    for (const title of
+      titles.reverse())
+      next = { title, next };
+    this.head = next;
+  }
+// class Playlist { … 안
+  *[Symbol.iterator]() {
+    let node = this.head;
+    while (node) {
+      yield node.title;
+      node = node.next;
+    }
+  }
+}
+const list = new Playlist(
+  '봄비', '여름밤', '가을길');
+console.log([...list]);
+
+
+// [4. 지연 평가] main.js → 출력:
+//   봄비 → 여름밤 → 가을길 → 봄비 → 여름밤
+class Playlist {
+  head = null;
+  constructor(...titles) {
+    let next = null;
+    for (const title of
+      titles.reverse())
+      next = { title, next };
+    this.head = next;
+  }
+  *[Symbol.iterator]() {
+    let node = this.head;
+    while (node) {
+      yield node.title;
+      node = node.next;
+    }
+  }
+  forEach(fn) {
+    for (const t of this) fn(t);
+  }
+}
+const list = new Playlist(
+  '봄비', '여름밤', '가을길');
+function* repeat(list) {
+  while (true)
+    yield* list;
+}
+const out = [];
+for (const t of repeat(list)) {
+  out.push(t);
+  if (out.length === 5) break;
+}
+console.log(out.join(' → '));
+
+
+// [4. 내부·외부 반복자] main.js → 출력:
+//   봄비
+//   여름밤
+//   가을길
+class Playlist {
+  head = null;
+  constructor(...titles) {
+    let next = null;
+    for (const title of
+      titles.reverse())
+      next = { title, next };
+    this.head = next;
+  }
+  *[Symbol.iterator]() {
+    let node = this.head;
+    while (node) {
+      yield node.title;
+      node = node.next;
+    }
+  }
+  forEach(fn) {
+    for (const t of this) fn(t);
+  }
+}
+const list = new Playlist(
+  '봄비', '여름밤', '가을길');
+// Playlist에 만든 forEach
+list.forEach(t =>
+  console.log(t));
+
+
+// [4. 내부·외부 반복자] main.js → 출력:
+//   봄비
+//   여름밤
+class Playlist {
+  head = null;
+  constructor(...titles) {
+    let next = null;
+    for (const title of
+      titles.reverse())
+      next = { title, next };
+    this.head = next;
+  }
+  *[Symbol.iterator]() {
+    let node = this.head;
+    while (node) {
+      yield node.title;
+      node = node.next;
+    }
+  }
+  forEach(fn) {
+    for (const t of this) fn(t);
+  }
+}
+const list = new Playlist(
+  '봄비', '여름밤', '가을길');
+const it =
+  list[Symbol.iterator]();
+console.log(it.next().value);
+console.log(it.next().value);
+
+
+// [5. 자바] Main.java → 실행하지 않음 (자바 Iterator를 보여 주기 전용)
+for (String s : list)
+  System.out.println(s);
+// ↑ 안에서 list.iterator() 사용
+
+for (String s : list)
+  list.remove(s); // ✗
+
+Iterator<String> it =
+  list.iterator();
+while (it.hasNext())
+  if (it.next().equals("봄비"))
+    it.remove(); // ✓
+

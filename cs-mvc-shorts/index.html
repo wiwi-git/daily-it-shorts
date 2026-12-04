@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .desc b { color: var(--orange); }
+.hook .desc small { display: block; font-size: 34px; color: var(--mute); margin-top: 10px; }
+.mvc3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.mvc3 div { background: var(--panel); border-radius: 22px; padding: 18px 22px; border-top: 10px solid;
+  display: flex; flex-direction: column; gap: 4px; }
+.mvc3 small { font-family: var(--mono); font-size: 28px; font-weight: 800; }
+.mvc3 b { font-size: 46px; }
+.mvc3 span { font-size: 32px; color: var(--mute); font-weight: 700; }
+.mvc3 .mo { border-color: var(--blue); } .mvc3 .mo small, .mvc3 .mo b { color: var(--blue); }
+.mvc3 .vi { border-color: var(--green); } .mvc3 .vi small, .mvc3 .vi b { color: var(--green); }
+.mvc3 .ct { border-color: var(--violet); } .mvc3 .ct small, .mvc3 .ct b { color: var(--violet); }
+.src { font-size: 32px; color: var(--mute); margin: 0; line-height: 1.4; }
+.code.sm { line-height: 1.3; font-size: 33px; padding: 14px 26px; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.duo .term, .term { font-size: 38px; line-height: 1.35; padding: 18px 28px 22px; }
+.term .vi { color: var(--green); }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.note b { color: var(--blue); } .warn b { color: var(--red); }
+.note b.mo { color: var(--blue); } .note b.vi { color: var(--green); }
+#sc-problem, #sc-roles, #sc-impl, #sc-views, #sc-fat, #sc-web, #sc-tradeoff { gap: 22px; }
+.roles { display: flex; flex-direction: column; gap: 8px; }
+.user { font-size: 40px; font-weight: 800; background: var(--panel); border-radius: 24px; padding: 16px 30px; color: var(--ink); }
+.rb { background: var(--panel); border-radius: 24px; padding: 16px 30px; border-left: 12px solid;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 2px; }
+.rb small { grid-column: 1 / -1; font-size: 30px; font-weight: 800; }
+.rb b { font-family: var(--mono); font-size: 44px; }
+.rb span { font-size: 32px; color: var(--mute); font-weight: 700; }
+.rb.ct { border-color: var(--violet); } .rb.ct small, .rb.ct b { color: var(--violet); }
+.rb.mo { border-color: var(--blue); } .rb.mo small, .rb.mo b { color: var(--blue); }
+.rb.vi { border-color: var(--green); } .rb.vi small, .rb.vi b { color: var(--green); }
+.ra { font-size: 34px; color: var(--mute); font-weight: 800; padding-left: 40px; }
+.ra code { font-size: 30px; }
+#sc-impl .code.sm { font-size: 30px; line-height: 1.22; padding: 10px 24px; }
+#sc-fat .code.sm { font-size: 31px; line-height: 1.25; padding: 10px 24px; }
+#sc-fat .tlabel .ok { color: var(--green); } #sc-fat .tlabel .ng { color: var(--red); }
+.wf { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wf code { background: var(--panel); padding: 10px 18px; border-radius: 14px; font-size: 34px; font-weight: 800; }
+.wf code.rq { color: var(--ink); } .wf code.ct { color: var(--violet); }
+.wf code.mo { color: var(--blue); } .wf code.vi { color: var(--green); }
+.wf em { font-style: normal; color: var(--mute); font-size: 34px; font-weight: 800; }
+.vs.pc .card { gap: 14px; border-top: 10px solid; }
+.vs.pc .card small { font-size: 40px; font-weight: 800; }
+.vs.pc .card p { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.35; white-space: pre-wrap;
+  background: #0b1220; border-radius: 16px; padding: 14px 18px; }
+.vs.pc .card.ok { border-color: var(--green); } .vs.pc .card.ok small { color: var(--green); }
+.vs.pc .card.ng { border-color: var(--red); } .vs.pc .card.ng small { color: var(--red); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="135.07" data-width="1080" data-height="1920">
+  <div class="brand"><b>MVC <em>패턴</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="16.316" data-track-index="1"><div class="hook"><div class="pill in">CS · 디자인 패턴</div><h1 class="big in">MVC<br/><em>패턴</em></h1><p class="desc in">프로그램을 <b>세 역할</b>로 나눈다<small>Model · View · Controller</small></p><div class="mvc3 in"><div class="mo"><small>Model</small><b>모델</b><span>데이터와 규칙</span></div><div class="vi"><small>View</small><b>뷰</b><span>보여 주기</span></div><div class="ct"><small>Controller</small><b>컨트롤러</b><span>입력 받기</span></div></div><p class="src in">Trygve Reenskaug, Xerox PARC(1978–79) · Smalltalk</p></div></section>
+<section id="sc-problem" class="clip scene" data-start="16.316" data-duration="11.559" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">한 함수가 전부</h2><p class="desc in">검사 · 저장 · 출력을 <b>addTodo</b> 하나가</p><div class="code in"><div class="ln"><span class="kw">const</span> todos = [];</div><div class="ln"><span class="kw">function</span> addTodo(text) {</div><div class="ln mk">  <span class="kw">if</span> (text.trim() === <span class="st">''</span>) <span class="kw">return</span>;</div><div class="ln mk">  todos.push(text);</div><div class="ln mk">  console.log(</div><div class="ln mk">    `목록: ${todos.join(<span class="st">', '</span>)}`);</div><div class="ln">}</div><div class="ln">addTodo(<span class="st">'우유 사기'</span>);</div><div class="ln">addTodo(<span class="st">'운동'</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="vi">목록: 우유 사기</div><div class="vi">목록: 우유 사기, 운동</div></div><div class="warn">화면을 더 붙이면<br/><b>addTodo</b> 수정</div></div></section>
+<section id="sc-roles" class="clip scene" data-start="27.875" data-duration="14.127" data-track-index="1"><div class="pill in">STEP 2 · 구조</div><h2 class="title in">셋으로 나눈다</h2><p class="desc in">입력 → 컨트롤러 → 모델 → <b>뷰</b></p><div class="roles in"><div class="user">⌨ 사용자 입력</div><div class="ra">↓ <code>onSubmit(text)</code></div><div class="rb ct"><small>컨트롤러 · 입력 받기</small><b>controller</b><span>모델에 넘긴다</span></div><div class="ra">↓ <code>add(text)</code></div><div class="rb mo"><small>모델 · 데이터와 규칙</small><b>TodoModel</b><span>바꾸고 알린다</span></div><div class="ra">↓ <code>render(todos)</code></div><div class="rb vi"><small>뷰 · 보여 주기</small><b>listView</b><span>다시 그린다</span></div></div><div class="note in"><b class="mo">모델</b>은 화면 모양을 모르고<br/><b class="vi">뷰</b>는 입력을 컨트롤러에 맡긴다</div></section>
+<section id="sc-impl" class="clip scene" data-start="42.002" data-duration="14.775" data-track-index="1"><div class="pill in">STEP 2 · 구현</div><h2 class="title in">역할마다 따로</h2><p class="desc in">결과는 같고, 일은 <b>세 역할</b>로</p><div class="code in sm"><div class="ln"><span class="kw">class</span> TodoModel {</div><div class="ln">  todos = [];</div><div class="ln">  views = [];</div><div class="ln">  add(text) {</div><div class="ln">    <span class="kw">this</span>.todos.push(text);</div><div class="ln mk">    <span class="kw">this</span>.views.forEach(</div><div class="ln mk">      v <span class="ar">=&gt;</span> v.render(<span class="kw">this</span>.todos));</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> listView = {</div><div class="ln">  render: t <span class="ar">=&gt;</span> console.log(</div><div class="ln">    `목록: ${t.join(<span class="st">', '</span>)}`),</div><div class="ln">};</div><div class="ln"><span class="kw">const</span> controller = {</div><div class="ln">  onSubmit: text <span class="ar">=&gt;</span></div><div class="ln mk">    model.add(text),</div><div class="ln">};</div><div class="ln"><span class="kw">const</span> model = <span class="kw">new</span> TodoModel();</div><div class="ln">model.views.push(listView);</div><div class="ln">controller.onSubmit(<span class="st">'우유 사기'</span>);</div><div class="ln">controller.onSubmit(<span class="st">'운동'</span>);</div></div><div class="term in"><i>실행 결과</i><div class="vi">목록: 우유 사기</div><div class="vi">목록: 우유 사기, 운동</div></div></section>
+<section id="sc-views" class="clip scene" data-start="56.777" data-duration="10.887" data-track-index="1"><div class="pill in">STEP 3 · 뷰 추가</div><h2 class="title in">등록만 하면 끝</h2><p class="desc in">모델 하나에 <b>뷰 여러 개</b></p><div class="code in"><div class="ln"><span class="kw">const</span> countView = {</div><div class="ln">  render: t <span class="ar">=&gt;</span> console.log(</div><div class="ln">    `남은 일: ${t.length}개`),</div><div class="ln">};</div><div class="ln mk">model.views.push(countView);</div><div class="ln">controller.onSubmit(<span class="st">'우유 사기'</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="vi">목록: 우유 사기</div><div class="vi">남은 일: 1개</div></div><div class="note">모델 · 컨트롤러<br/>수정 <b>0줄</b></div></div></section>
+<section id="sc-fat" class="clip scene" data-start="67.664" data-duration="16.791" data-track-index="1"><div class="pill in">STEP 3 · 함정</div><h2 class="title in">비대한 컨트롤러</h2><p class="desc in">규칙이 쌓여 커진 <b>팻 컨트롤러</b>(Fat Controller)</p><div class="tlabel in"><span class="ng">✗</span> 컨트롤러에 규칙</div><div class="code in sm"><div class="ln">onSubmit: text <span class="ar">=&gt;</span> {</div><div class="ln mk">  <span class="kw">if</span> (text.trim() === <span class="st">''</span>) <span class="kw">return</span>;</div><div class="ln">  model.add(text);</div><div class="ln">},</div></div><div class="tlabel in"><span class="ok">✓</span> 규칙은 모델에</div><div class="code in sm"><div class="ln">add(text) {</div><div class="ln mk">  <span class="kw">if</span> (text.trim() === <span class="st">''</span>)</div><div class="ln mk">    <span class="kw">return</span>;</div><div class="ln">  <span class="kw">this</span>.todos.push(text);</div><div class="ln">  …</div><div class="ln">}</div></div><div class="code in sm"><div class="ln">controller.onSubmit(<span class="st">'  '</span>);</div><div class="ln">controller.onSubmit(<span class="st">'운동'</span>);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="vi">목록: 운동</div></div><div class="warn">규칙은 기본적으로<br/><b>모델</b>에</div></div></section>
+<section id="sc-web" class="clip scene" data-start="84.455" data-duration="16.047" data-track-index="1"><div class="pill in">STEP 4 · 웹 MVC</div><h2 class="title in">Spring MVC는 이렇게</h2><p class="desc in">컨트롤러가 데이터를 담고 <b>뷰를 고른다</b></p><div class="wf in"><code class="rq">GET /todos</code><em>→</em><code class="ct">컨트롤러</code><em>→</em><code class="mo">모델 데이터</code><em>→</em><code class="vi">뷰 "todos"</code><em>→</em><code class="rq">HTML</code></div><div class="code in"><div class="ln"><span class="kw">@Controller</span></div><div class="ln"><span class="kw">class</span> TodoController {</div><div class="ln">  <span class="kw">@GetMapping</span>(<span class="st">"/todos"</span>)</div><div class="ln">  <span class="kw">String</span> list(Model model) {</div><div class="ln mk">    model.addAttribute(<span class="st">"todos"</span>,</div><div class="ln">      List.of(<span class="st">"우유 사기"</span>, <span class="st">"운동"</span>));</div><div class="ln mk">    <span class="kw">return</span> <span class="st">"todos"</span>; <span class="cm">// 뷰 이름</span></div><div class="ln">  }</div><div class="ln">}</div></div><div class="note in"><i>고전 MVC와 다른 점</i>뷰가 모델의 <b>알림을 받지 않고</b><br/>컨트롤러가 <b>뷰를 고른다</b></div></section>
+<section id="sc-tradeoff" class="clip scene" data-start="100.502" data-duration="12.015" data-track-index="1"><div class="pill in">STEP 5 · 장단점</div><h2 class="title in">언제 쓸까?</h2><p class="desc in">나누는 만큼 <b>얻고</b>, 나누는 만큼 <b>늘어난다</b></p><div class="vs pc in"><div class="card ok"><small>장점</small><p>고칠 곳이 분명하다</p><p>모델 하나를
+뷰 여러 개가 쓴다</p><p>모델만 따로
+테스트할 수 있다</p></div><div class="card ng"><small>단점</small><p>작은 프로그램엔
+파일·연결이 늘어
+과할 수 있다</p><p>규칙이 컨트롤러로
+새기 쉽다</p></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="112.517" data-duration="22.553" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">MVC 패턴</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>MVC = 모델 · 뷰 · 컨트롤러로
+나누는 패턴</b></div><div class="row" id="ex2"><span class="no">2</span><b>입력은 컨트롤러, 데이터·규칙은 모델,
+보여 주기는 뷰</b></div><div class="row" id="ex3"><span class="no">3</span><b>뷰를 더해도 모델은 그대로</b></div><div class="row" id="ex4"><span class="no">4</span><b>규칙은 기본적으로 모델에</b></div><div class="row" id="ex5"><span class="no">5</span><b>웹 MVC: 컨트롤러가 뷰를 고른다</b></div><div class="row" id="ex6"><span class="no">6</span><b>작은 프로그램엔 과할 수 있다</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.229" data-track-index="2"><span>씨에스, 엠브이씨 패턴!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.479" data-duration="2.239" data-track-index="2"><span>프로그램을 모델, 뷰, 컨트롤러,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.718" data-duration="2.192" data-track-index="2"><span>세 역할로 나누는 패턴이에요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.910" data-duration="1.390" data-track-index="2"><span>모델은 데이터와 규칙,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.300" data-duration="0.951" data-track-index="2"><span>뷰는 보여 주기,</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.252" data-duration="2.276" data-track-index="2"><span>컨트롤러는 입력 받기를 맡아요.</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="11.528" data-duration="2.257" data-track-index="2"><span>1970년대 말 제록스 파크에서,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="13.785" data-duration="2.281" data-track-index="2"><span>스몰토크로 처음 제안됐어요.</span></div>
+<div id="cap-problem-0" class="clip cap" data-start="16.441" data-duration="2.024" data-track-index="2"><span>예시는 할 일 목록이에요.</span></div>
+<div id="cap-problem-1" class="clip cap" data-start="18.465" data-duration="1.325" data-track-index="2"><span>애드 투두 함수 하나가,</span></div>
+<div id="cap-problem-2" class="clip cap" data-start="19.790" data-duration="1.325" data-track-index="2"><span>빈 값 검사와 저장,</span></div>
+<div id="cap-problem-3" class="clip cap" data-start="21.114" data-duration="1.772" data-track-index="2"><span>출력까지 전부 해요.</span></div>
+<div id="cap-problem-4" class="clip cap" data-start="22.887" data-duration="1.306" data-track-index="2"><span>그런데 남은 개수를 보여 주는</span></div>
+<div id="cap-problem-5" class="clip cap" data-start="24.193" data-duration="1.465" data-track-index="2"><span>화면을 하나 더 붙이려면,</span></div>
+<div id="cap-problem-6" class="clip cap" data-start="25.657" data-duration="1.968" data-track-index="2"><span>이 함수를 또 고쳐야 하죠.</span></div>
+<div id="cap-roles-0" class="clip cap" data-start="28.000" data-duration="2.379" data-track-index="2"><span>엠브이씨는 이 일을 셋으로 나눠요.</span></div>
+<div id="cap-roles-1" class="clip cap" data-start="30.379" data-duration="1.297" data-track-index="2"><span>사용자 입력은 컨트롤러가</span></div>
+<div id="cap-roles-2" class="clip cap" data-start="31.675" data-duration="1.343" data-track-index="2"><span>받아서 모델에 넘기고,</span></div>
+<div id="cap-roles-3" class="clip cap" data-start="33.019" data-duration="1.138" data-track-index="2"><span>모델은 데이터를 바꾼 뒤</span></div>
+<div id="cap-roles-4" class="clip cap" data-start="34.157" data-duration="1.819" data-track-index="2"><span>등록된 뷰들에 알려요.</span></div>
+<div id="cap-roles-5" class="clip cap" data-start="35.976" data-duration="1.959" data-track-index="2"><span>그러면 뷰가 다시 그려요.</span></div>
+<div id="cap-roles-6" class="clip cap" data-start="37.935" data-duration="1.474" data-track-index="2"><span>모델은 화면 모양을 모르고,</span></div>
+<div id="cap-roles-7" class="clip cap" data-start="39.409" data-duration="2.343" data-track-index="2"><span>뷰는 입력을 컨트롤러에 맡겨요.</span></div>
+<div id="cap-impl-0" class="clip cap" data-start="42.127" data-duration="1.791" data-track-index="2"><span>코드로 나눠 볼게요.</span></div>
+<div id="cap-impl-1" class="clip cap" data-start="43.918" data-duration="1.931" data-track-index="2"><span>투두 모델은 할 일과 뷰 목록을 갖고,</span></div>
+<div id="cap-impl-2" class="clip cap" data-start="45.849" data-duration="2.276" data-track-index="2"><span>애드 하면 뷰마다 렌더를 불러요.</span></div>
+<div id="cap-impl-3" class="clip cap" data-start="48.125" data-duration="1.735" data-track-index="2"><span>리스트 뷰는 목록을 출력하고,</span></div>
+<div id="cap-impl-4" class="clip cap" data-start="49.860" data-duration="1.157" data-track-index="2"><span>컨트롤러의 온 서브밋은</span></div>
+<div id="cap-impl-5" class="clip cap" data-start="51.017" data-duration="2.136" data-track-index="2"><span>입력을 모델에 넘기기만 해요.</span></div>
+<div id="cap-impl-6" class="clip cap" data-start="53.153" data-duration="1.343" data-track-index="2"><span>결과는 아까와 같지만,</span></div>
+<div id="cap-impl-7" class="clip cap" data-start="54.496" data-duration="2.031" data-track-index="2"><span>일이 세 역할로 나뉘었어요.</span></div>
+<div id="cap-views-0" class="clip cap" data-start="56.902" data-duration="2.146" data-track-index="2"><span>이제 남은 개수 뷰를 붙여요.</span></div>
+<div id="cap-views-1" class="clip cap" data-start="59.048" data-duration="2.155" data-track-index="2"><span>카운트 뷰를 만들어 모델에 등록만 했더니,</span></div>
+<div id="cap-views-2" class="clip cap" data-start="61.202" data-duration="1.446" data-track-index="2"><span>할 일 하나를 추가하자 목록과</span></div>
+<div id="cap-views-3" class="clip cap" data-start="62.648" data-duration="2.043" data-track-index="2"><span>남은 일 한 개가 함께 나와요.</span></div>
+<div id="cap-views-4" class="clip cap" data-start="64.691" data-duration="2.723" data-track-index="2"><span>모델과 컨트롤러는 한 줄도 안 고쳤어요.</span></div>
+<div id="cap-fat-0" class="clip cap" data-start="67.789" data-duration="1.772" data-track-index="2"><span>흔한 실수가 있어요.</span></div>
+<div id="cap-fat-1" class="clip cap" data-start="69.561" data-duration="1.110" data-track-index="2"><span>할 일의 규칙을 하나둘</span></div>
+<div id="cap-fat-2" class="clip cap" data-start="70.671" data-duration="1.819" data-track-index="2"><span>컨트롤러에 넣는 거예요.</span></div>
+<div id="cap-fat-3" class="clip cap" data-start="72.490" data-duration="1.819" data-track-index="2"><span>이렇게 규칙이 쌓여 커진 컨트롤러를</span></div>
+<div id="cap-fat-4" class="clip cap" data-start="74.310" data-duration="2.071" data-track-index="2"><span>흔히 팻 컨트롤러라고 불러요.</span></div>
+<div id="cap-fat-5" class="clip cap" data-start="76.380" data-duration="2.248" data-track-index="2"><span>빈 값은 넣지 않는다 같은 데이터 규칙은,</span></div>
+<div id="cap-fat-6" class="clip cap" data-start="78.629" data-duration="1.772" data-track-index="2"><span>기본적으로 모델에 둬요.</span></div>
+<div id="cap-fat-7" class="clip cap" data-start="80.401" data-duration="1.950" data-track-index="2"><span>그러면 빈칸 입력은 모델이 걸러서,</span></div>
+<div id="cap-fat-8" class="clip cap" data-start="82.351" data-duration="1.854" data-track-index="2"><span>운동만 목록에 들어가요.</span></div>
+<div id="cap-web-0" class="clip cap" data-start="84.580" data-duration="1.169" data-track-index="2"><span>스프링 엠브이씨 같은 웹</span></div>
+<div id="cap-web-1" class="clip cap" data-start="85.749" data-duration="2.235" data-track-index="2"><span>프레임워크는 흐름이 조금 달라요.</span></div>
+<div id="cap-web-2" class="clip cap" data-start="87.985" data-duration="1.465" data-track-index="2"><span>요청이 오면 컨트롤러가 뷰에</span></div>
+<div id="cap-web-3" class="clip cap" data-start="89.449" data-duration="1.576" data-track-index="2"><span>넘길 데이터를 모델에 담고,</span></div>
+<div id="cap-web-4" class="clip cap" data-start="91.026" data-duration="2.164" data-track-index="2"><span>투두스라는 뷰 이름을 돌려줘요.</span></div>
+<div id="cap-web-5" class="clip cap" data-start="93.190" data-duration="1.194" data-track-index="2"><span>그러면 그 이름의 뷰가</span></div>
+<div id="cap-web-6" class="clip cap" data-start="94.384" data-duration="1.875" data-track-index="2"><span>에이치티엠엘을 만들어요.</span></div>
+<div id="cap-web-7" class="clip cap" data-start="96.259" data-duration="2.043" data-track-index="2"><span>여기선 뷰가 모델의 알림을 받지 않고,</span></div>
+<div id="cap-web-8" class="clip cap" data-start="98.302" data-duration="1.950" data-track-index="2"><span>컨트롤러가 뷰를 골라요.</span></div>
+<div id="cap-tradeoff-0" class="clip cap" data-start="100.627" data-duration="1.720" data-track-index="2"><span>장점은 고칠 곳이 분명하고,</span></div>
+<div id="cap-tradeoff-1" class="clip cap" data-start="102.347" data-duration="1.894" data-track-index="2"><span>모델 하나를 뷰 여러 개가 함께 쓰고,</span></div>
+<div id="cap-tradeoff-2" class="clip cap" data-start="104.240" data-duration="2.431" data-track-index="2"><span>모델만 따로 테스트할 수 있다는 거예요.</span></div>
+<div id="cap-tradeoff-3" class="clip cap" data-start="106.672" data-duration="1.576" data-track-index="2"><span>단점은 작은 프로그램엔 파일과</span></div>
+<div id="cap-tradeoff-4" class="clip cap" data-start="108.248" data-duration="1.511" data-track-index="2"><span>연결이 늘어 과할 수 있고,</span></div>
+<div id="cap-tradeoff-5" class="clip cap" data-start="109.759" data-duration="2.508" data-track-index="2"><span>규칙이 컨트롤러로 새기 쉽다는 거예요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="112.642" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="114.135" data-duration="1.539" data-track-index="2"><span>엠브이씨는 모델, 뷰,</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="115.674" data-duration="2.183" data-track-index="2"><span>컨트롤러로 나누는 패턴이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="117.857" data-duration="1.203" data-track-index="2"><span>입력은 컨트롤러,</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="119.060" data-duration="1.325" data-track-index="2"><span>데이터와 규칙은 모델,</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="120.385" data-duration="1.894" data-track-index="2"><span>보여 주기는 뷰가 맡아요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="122.278" data-duration="2.332" data-track-index="2"><span>뷰를 더해도 모델은 그대로예요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="124.610" data-duration="2.257" data-track-index="2"><span>규칙은 기본적으로 모델에 둬요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="126.868" data-duration="2.808" data-track-index="2"><span>웹 엠브이씨에선 컨트롤러가 뷰를 골라요.</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="129.676" data-duration="2.285" data-track-index="2"><span>작은 프로그램엔 과할 수 있어요.</span></div>
+<div id="cap-outro-10" class="clip cap" data-start="131.961" data-duration="2.113" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="135.07" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 15.816);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-problem", 16.441, 11.184);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 16.316);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 16.316);
+enter("#sc-roles", 28.0, 13.752);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 27.875);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 27.875);
+enter("#sc-impl", 42.127, 14.4);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 42.002);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 42.002);
+enter("#sc-views", 56.902, 10.512);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 56.777);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 56.777);
+enter("#sc-fat", 67.789, 16.416);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 67.664);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 67.664);
+enter("#sc-web", 84.58, 15.672);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 84.455);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 84.455);
+enter("#sc-tradeoff", 100.627, 11.64);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 100.502);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 100.502);
+enter("#sc-outro", 112.642, 21.432);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 112.517);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 114.135);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 117.857);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 117.857);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 122.278);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 122.278);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 124.61);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 124.61);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 126.868);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 126.868);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 129.676);
+tl.to("#ex6", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 129.676);
+tl.to("#ex6", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 131.961 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 135.07, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

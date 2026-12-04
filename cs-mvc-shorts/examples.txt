@@ -1,0 +1,130 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   목록: 우유 사기
+//   목록: 우유 사기, 운동
+const todos = [];
+function addTodo(text) {
+  if (text.trim() === '') return;
+  todos.push(text);
+  console.log(
+    `목록: ${todos.join(', ')}`);
+}
+addTodo('우유 사기');
+addTodo('운동');
+
+
+// [2. 구현] main.js → 출력:
+//   목록: 우유 사기
+//   목록: 우유 사기, 운동
+class TodoModel {
+  todos = [];
+  views = [];
+  add(text) {
+    this.todos.push(text);
+    this.views.forEach(
+      v => v.render(this.todos));
+  }
+}
+const listView = {
+  render: t => console.log(
+    `목록: ${t.join(', ')}`),
+};
+const controller = {
+  onSubmit: text =>
+    model.add(text),
+};
+const model = new TodoModel();
+model.views.push(listView);
+controller.onSubmit('우유 사기');
+controller.onSubmit('운동');
+
+
+// [3. 뷰 추가] main.js → 출력:
+//   목록: 우유 사기
+//   남은 일: 1개
+class TodoModel {
+  todos = [];
+  views = [];
+  add(text) {
+    this.todos.push(text);
+    this.views.forEach(
+      v => v.render(this.todos));
+  }
+}
+const listView = {
+  render: t => console.log(
+    `목록: ${t.join(', ')}`),
+};
+const controller = {
+  onSubmit: text =>
+    model.add(text),
+};
+const model = new TodoModel();
+model.views.push(listView);
+const countView = {
+  render: t => console.log(
+    `남은 일: ${t.length}개`),
+};
+model.views.push(countView);
+controller.onSubmit('우유 사기');
+
+
+// [3. 함정] main.js → 실행하지 않음 (보여 주기 전용)
+onSubmit: text => {
+  if (text.trim() === '') return;
+  model.add(text);
+},
+
+
+// [3. 함정] main.js → 실행하지 않음 (보여 주기 전용)
+add(text) {
+  if (text.trim() === '')
+    return;
+  this.todos.push(text);
+  …
+}
+
+
+// [3. 함정] main.js → 출력:
+//   목록: 운동
+class TodoModel {
+  todos = [];
+  views = [];
+  add(text) {
+    if (text.trim() === '')
+      return;
+    this.todos.push(text);
+    this.views.forEach(
+      v => v.render(this.todos));
+  }
+}
+const listView = {
+  render: t => console.log(
+    `목록: ${t.join(', ')}`),
+};
+const controller = {
+  onSubmit: text =>
+    model.add(text),
+};
+const model = new TodoModel();
+model.views.push(listView);
+controller.onSubmit('  ');
+controller.onSubmit('운동');
+
+
+// [4. 웹 MVC] TodoController.java → 실행하지 않음 (Spring MVC 흐름을 보여 주기 전용)
+@Controller
+class TodoController {
+  @GetMapping("/todos")
+  String list(Model model) {
+    model.addAttribute("todos",
+      List.of("우유 사기", "운동"));
+    return "todos"; // 뷰 이름
+  }
+}
+

@@ -57,6 +57,7 @@
 | 2026-12-02 | CS: 전략 패턴 (행위 패턴 · if 분기의 문제 · 전략과 컨텍스트 · apply · 할인 추가 · 개방-폐쇄 원칙 · 실행 중 교체 · 함수도 전략 · 팩토리와 다른 점 · 함께 쓰기) | 2:44 | [cs-strategy-shorts](cs-strategy-shorts) | [YouTube](https://www.youtube.com/watch?v=Hc9ajLuu2wY) |
 | 2026-12-03 | CS: 옵저버 패턴 (행위 패턴 · 직접 호출의 문제 · 서브젝트와 옵저버 · JS·Java 구현 · 추가·해제 · 개방-폐쇄 원칙 · EventEmitter · 리스너 누수 경고 · 자바 Observable 권장 중단 · 발행-구독과 다른 점) | 2:28 | [cs-observer-shorts](cs-observer-shorts) | [YouTube](https://www.youtube.com/watch?v=a1AVqppNBy8) |
 | 2026-12-04 | CS: 프록시 패턴 (구조 패턴 · 매번 서버 호출의 문제 · 리얼 서브젝트와 프록시 · 캐시 프록시 · 가상·보호·원격 프록시 · JS Proxy와 get 트랩 · Vue reactive · Spring @Transactional 자기 호출 · 데코레이터와 다른 점 · 프록시 서버) | 2:34 | [cs-proxy-shorts](cs-proxy-shorts) | [YouTube](https://www.youtube.com/watch?v=DrZ84rn_ICE) |
+| 2026-12-04 | CS: MVC 패턴 (모델·뷰·컨트롤러 · 한 함수에 섞인 문제 · 입력→컨트롤러→모델→뷰 흐름 · 뷰 추가에 모델 0줄 수정 · 비대한 컨트롤러 · 웹 MVC(Spring MVC) · 장단점) | 2:15 | [cs-mvc-shorts](cs-mvc-shorts) | [YouTube](https://www.youtube.com/watch?v=R6xVr_nXr-k) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

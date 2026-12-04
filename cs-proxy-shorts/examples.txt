@@ -1,0 +1,142 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   서버 호출: 3회
+class VideoServer {
+  calls = 0;
+  getVideo(id) {
+    this.calls++;
+    return {
+      id, title: '프록시 패턴' };
+  }
+}
+function watch(api) {
+  api.getVideo(7);
+  api.getVideo(7);
+  api.getVideo(7);
+}
+const api = new VideoServer();
+watch(api);
+console.log(
+  `서버 호출: ${api.calls}회`);
+
+
+// [2. 캐시 프록시] main.js → 출력:
+//   서버 호출: 1회
+class VideoServer {
+  calls = 0;
+  getVideo(id) {
+    this.calls++;
+    return {
+      id, title: '프록시 패턴' };
+  }
+}
+function watch(api) {
+  api.getVideo(7);
+  api.getVideo(7);
+  api.getVideo(7);
+}
+class CacheProxy {
+  #cache = new Map();
+  constructor(real) {
+    this.real = real;
+  }
+  getVideo(id) {
+    if (!this.#cache.has(id))
+      this.#cache.set(id,
+        this.real.getVideo(id));
+    return this.#cache.get(id);
+  }
+}
+const real = new VideoServer();
+watch(new CacheProxy(real));
+console.log(
+  `서버 호출: ${real.calls}회`);
+
+
+// [3. 종류] main.js → 출력:
+//   프록시 준비
+//   영상 로딩
+//   재생
+//   재생
+class Player {
+  constructor() {
+    console.log('영상 로딩');
+  }
+  play() {
+    console.log('재생');
+  }
+}
+class LazyPlayer {
+  #real = null;
+  play() {
+    this.#real ??= new Player();
+    this.#real.play();
+  }
+}
+const p = new LazyPlayer();
+console.log('프록시 준비');
+p.play();
+p.play();
+
+
+// [3. 보호 프록시] main.js → 출력:
+//   권한 없음
+//   서버 호출: 0회
+class VideoServer {
+  calls = 0;
+  getVideo(id) {
+    this.calls++;
+    return {
+      id, title: '프록시 패턴' };
+  }
+}
+class GuardProxy {
+  constructor(real, role) {
+    this.real = real;
+    this.role = role;
+  }
+  getVideo(id) {
+    if (this.role !== 'owner')
+      throw new Error('권한 없음');
+    return this.real
+      .getVideo(id);
+  }
+}
+const real = new VideoServer();
+const api =
+  new GuardProxy(real, 'guest');
+try { api.getVideo(9); }
+catch (e) {
+  console.log(e.message);
+}
+console.log(
+  `서버 호출: ${real.calls}회`);
+
+
+// [4. JS Proxy] main.js → 출력:
+//   읽기: title
+//   프록시 패턴
+const video =
+  { title: '프록시 패턴' };
+const p = new Proxy(video, {
+  get(target, key) {
+    console.log(`읽기: ${key}`);
+    return target[key];
+  },
+});
+console.log(p.title);
+
+
+// [4. Spring] OrderService.java → 실행하지 않음 (Spring 동작을 보여 주기 전용)
+@Transactional
+public void order() { … }
+
+public void buy() {
+  this.order(); // 프록시 X
+}
+

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .desc b { color: var(--orange); }
+.hook .desc small { display: block; font-size: 34px; color: var(--mute); margin-top: 10px; }
+.chips.st span { font-size: 40px; font-weight: 800; color: var(--mute); }
+.chips.st span.on { color: var(--orange); box-shadow: inset 0 0 0 4px var(--orange); }
+.src { font-size: 32px; color: var(--mute); margin: 0; line-height: 1.4; }
+.code.sm { line-height: 1.3; font-size: 33px; padding: 14px 26px; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.duo .term, .term { font-size: 38px; line-height: 1.35; padding: 18px 28px 22px; }
+.term .rs { color: var(--blue); }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.note b { color: var(--blue); } .warn b { color: var(--red); }
+.desc code { font-size: 40px; }
+#sc-problem, #sc-roles, #sc-cache, #sc-kinds, #sc-guard, #sc-jsproxy, #sc-spring, #sc-compare { gap: 22px; }
+.roles { display: flex; flex-direction: column; gap: 8px; }
+.rb { background: var(--panel); border-radius: 24px; padding: 18px 30px; border-left: 12px solid;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 2px; }
+.rb small { grid-column: 1 / -1; font-size: 30px; font-weight: 800; }
+.rb b { font-family: var(--mono); font-size: 46px; }
+.rb span { font-size: 32px; color: var(--mute); font-weight: 700; }
+.rb.cl { border-color: var(--violet); } .rb.cl small, .rb.cl b { color: var(--violet); }
+.rb.px { border-color: var(--green); } .rb.px small, .rb.px b { color: var(--green); }
+.rb.rs { border-color: var(--blue); } .rb.rs small, .rb.rs b { color: var(--blue); }
+.ra { font-size: 34px; color: var(--mute); font-weight: 800; padding-left: 40px; }
+.ra code { font-size: 30px; }
+.iface { border: 4px dashed #3b4a68; border-radius: 24px; padding: 18px 30px; display: flex; flex-direction: column; gap: 6px; }
+.iface small { font-size: 30px; font-weight: 800; color: var(--orange); }
+.iface code { font-size: 46px; font-weight: 800; }
+.iface span { font-size: 34px; font-weight: 700; color: var(--mute); }
+em.px { font-style: normal; color: var(--green); } em.rs { font-style: normal; color: var(--blue); }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.kinds div { background: var(--panel); border-radius: 20px; padding: 12px 22px; display: flex; flex-direction: column; gap: 4px; }
+.kinds b { font-size: 36px; color: var(--green); }
+.kinds span { font-size: 30px; color: var(--mute); font-weight: 700; white-space: pre-wrap; line-height: 1.3; }
+.kinds div.on { box-shadow: inset 0 0 0 4px var(--orange); } .kinds div.on b { color: var(--orange); }
+.sf { display: flex; flex-direction: column; gap: 14px; }
+.sf div { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 38px; font-weight: 800; }
+.sf code { background: var(--panel); padding: 10px 20px; border-radius: 14px; font-size: 36px; }
+.sf code.cl { color: var(--violet); } .sf code.px { color: var(--green); } .sf code.rs { color: var(--blue); }
+.sf em { font-style: normal; color: var(--mute); }
+.sf .ok b { color: var(--green); } .sf .bad b { color: var(--red); }
+.same { font-size: 42px; font-weight: 800; background: var(--panel); border-radius: 22px; padding: 20px 32px; text-align: center; }
+.same b { color: var(--orange); }
+.vs .card { display: flex; flex-direction: column; gap: 8px; border-top: 10px solid; }
+.vs .card small { font-size: 36px; font-weight: 800; }
+.vs .card b { font-family: var(--font); font-size: 56px; }
+.vs .card span { font-family: var(--font); font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card.px { border-color: var(--green); } .vs .card.px small, .vs .card.px b { color: var(--green); }
+.vs .card.dc { border-color: var(--violet); } .vs .card.dc small, .vs .card.dc b { color: var(--violet); }
+.sum { display: flex; flex-direction: column; gap: 14px; }
+.sum div { font-size: 42px; font-weight: 800; background: var(--panel); border-radius: 22px; padding: 18px 30px; }
+.sum .f { border-left: 10px solid var(--green); } .sum .s { border-left: 10px solid var(--violet); }
+.sum .f b { color: var(--green); } .sum .s b { color: var(--violet); }
+#sc-guard .code.sm, #sc-kinds .code.sm { font-size: 30px; line-height: 1.25; padding: 10px 24px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="154.31" data-width="1080" data-height="1920">
+  <div class="brand"><b>프록시 <em>패턴</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="14.42" data-track-index="1"><div class="hook"><div class="pill in">CS · 디자인 패턴</div><h1 class="big in">프록시<br/><em>패턴</em></h1><p class="desc in">다른 객체에 대한 <b>접근을 제어</b>하려고<br/>그 객체의 <b>대리자</b>를 둔다<small>Proxy · 대리자</small></p><div class="tlabel in">구조 패턴 7개 · 클래스와 객체를 엮어 더 큰 구조를 만든다</div><div class="chips st in"><span class="">어댑터</span><span class="">브리지</span><span class="">컴포지트</span><span class="">데코레이터</span><span class="">퍼사드</span><span class="">플라이웨이트</span><span class="on">프록시</span></div><p class="src in">GoF, 『Design Patterns』(1994) · 23개 패턴</p></div></section>
+<section id="sc-problem" class="clip scene" data-start="14.420" data-duration="12.231" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">볼 때마다 서버로</h2><p class="desc in">같은 영상을 세 번 보면 <b>서버도 세 번</b></p><div class="code in sm"><div class="ln"><span class="kw">class</span> VideoServer {</div><div class="ln">  calls = <span class="nu">0</span>;</div><div class="ln">  getVideo(id) {</div><div class="ln mk">    <span class="kw">this</span>.calls++;</div><div class="ln">    <span class="kw">return</span> {</div><div class="ln">      id, title: <span class="st">'프록시 패턴'</span> };</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">function</span> watch(api) {</div><div class="ln mk">  api.getVideo(<span class="nu">7</span>);</div><div class="ln mk">  api.getVideo(<span class="nu">7</span>);</div><div class="ln mk">  api.getVideo(<span class="nu">7</span>);</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> api = <span class="kw">new</span> VideoServer();</div><div class="ln">watch(api);</div><div class="ln">console.log(</div><div class="ln">  `서버 호출: ${api.calls}회`);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="rs">서버 호출: 3회</div></div><div class="warn">캐시를 넣으려면<br/><b>watch</b>나 <b>VideoServer</b> 수정</div></div></section>
+<section id="sc-roles" class="clip scene" data-start="26.651" data-duration="18.111" data-track-index="1"><div class="pill in">STEP 2 · 구조</div><h2 class="title in">네 가지 역할</h2><p class="desc in">프록시는 리얼 서브젝트와 <b>같은 인터페이스</b></p><div class="roles in"><div class="rb cl"><small>클라이언트 · 쓰는 쪽</small><b>watch(api)</b></div><div class="ra">↓ <code>getVideo(7)</code></div><div class="rb px"><small>프록시 · 대리자</small><b>CacheProxy</b><span>앞에서 접근을 제어</span></div><div class="ra">↓ <code>getVideo(7)</code></div><div class="rb rs"><small>리얼 서브젝트 · 실제 객체</small><b>VideoServer</b><span>실제 일을 한다</span></div></div><div class="iface in"><small>서브젝트 · 공통 인터페이스</small><code>getVideo(id)</code><span><em class="px">프록시</em>도 <em class="rs">리얼 서브젝트</em>도 가진다</span></div><div class="note in">그래서 <b>클라이언트는</b><br/>어느 쪽을 받았는지 모른다</div></section>
+<section id="sc-cache" class="clip scene" data-start="44.762" data-duration="15.039" data-track-index="1"><div class="pill in">STEP 2 · 캐시 프록시</div><h2 class="title in">처음만 서버로</h2><p class="desc in">같은 id는 <b>Map</b>에서 돌려준다</p><div class="code in sm"><div class="ln"><span class="kw">class</span> CacheProxy {</div><div class="ln">  #cache = <span class="kw">new</span> Map();</div><div class="ln">  constructor(real) {</div><div class="ln">    <span class="kw">this</span>.real = real;</div><div class="ln">  }</div><div class="ln">  getVideo(id) {</div><div class="ln mk">    <span class="kw">if</span> (!<span class="kw">this</span>.#cache.has(id))</div><div class="ln mk">      <span class="kw">this</span>.#cache.set(id,</div><div class="ln mk">        <span class="kw">this</span>.real.getVideo(id));</div><div class="ln">    <span class="kw">return</span> <span class="kw">this</span>.#cache.get(id);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> real = <span class="kw">new</span> VideoServer();</div><div class="ln mk">watch(<span class="kw">new</span> CacheProxy(real));</div><div class="ln">console.log(</div><div class="ln">  `서버 호출: ${real.calls}회`);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="rs">서버 호출: 1회</div></div><div class="note">watch · VideoServer<br/>수정 <b>0줄</b></div></div></section>
+<section id="sc-kinds" class="clip scene" data-start="59.801" data-duration="15.135" data-track-index="1"><div class="pill in">STEP 3 · 종류</div><h2 class="title in">하는 일마다 이름</h2><p class="desc in"><b>가상 프록시</b>(지연 로딩): 처음 쓸 때 만든다</p><div class="kinds in"><div class=""><b>캐시 프록시</b><span>결과를 저장해 다시 준다</span></div><div class="on"><b>가상 프록시</b><span>처음 쓸 때까지 안 만든다</span></div><div class=""><b>보호 프록시</b><span>권한이 없으면 막는다</span></div><div class=""><b>원격 프록시</b><span>다른 컴퓨터의 객체를
+내 것처럼 부른다</span></div></div><div class="code in sm"><div class="ln"><span class="kw">class</span> LazyPlayer {</div><div class="ln">  #real = <span class="kw">null</span>;</div><div class="ln">  play() {</div><div class="ln mk">    <span class="kw">this</span>.#real ??= <span class="kw">new</span> Player();</div><div class="ln">    <span class="kw">this</span>.#real.play();</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> p = <span class="kw">new</span> LazyPlayer();</div><div class="ln">console.log(<span class="st">'프록시 준비'</span>);</div><div class="ln">p.play();</div><div class="ln">p.play();</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="">프록시 준비</div><div class="">영상 로딩</div><div class="">재생</div><div class="">재생</div></div><div class="note">영상 로딩은<br/><b>한 번만</b></div></div></section>
+<section id="sc-guard" class="clip scene" data-start="74.936" data-duration="10.911" data-track-index="1"><div class="pill in">STEP 3 · 보호 프록시</div><h2 class="title in">권한이 없으면 막는다</h2><p class="desc in">게스트는 <b>리얼 서브젝트</b>까지 못 간다</p><div class="code in sm"><div class="ln"><span class="kw">class</span> GuardProxy {</div><div class="ln">  constructor(real, role) {</div><div class="ln">    <span class="kw">this</span>.real = real;</div><div class="ln">    <span class="kw">this</span>.role = role;</div><div class="ln">  }</div><div class="ln">  getVideo(id) {</div><div class="ln mk">    <span class="kw">if</span> (<span class="kw">this</span>.role !== <span class="st">'owner'</span>)</div><div class="ln mk">      <span class="kw">throw</span> <span class="kw">new</span> Error(<span class="st">'권한 없음'</span>);</div><div class="ln">    <span class="kw">return</span> <span class="kw">this</span>.real</div><div class="ln">      .getVideo(id);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> real = <span class="kw">new</span> VideoServer();</div><div class="ln"><span class="kw">const</span> api =</div><div class="ln mk">  <span class="kw">new</span> GuardProxy(real, <span class="st">'guest'</span>);</div><div class="ln"><span class="kw">try</span> { api.getVideo(<span class="nu">9</span>); }</div><div class="ln"><span class="kw">catch</span> (e) {</div><div class="ln">  console.log(e.message);</div><div class="ln">}</div><div class="ln">console.log(</div><div class="ln">  `서버 호출: ${real.calls}회`);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="">권한 없음</div><div class="rs">서버 호출: 0회</div></div><div class="note">서버 호출<br/><b>0회</b></div></div></section>
+<section id="sc-jsproxy" class="clip scene" data-start="85.847" data-duration="14.895" data-track-index="1"><div class="pill in">STEP 4 · JS Proxy</div><h2 class="title in">언어에 들어 있는 Proxy</h2><p class="desc in"><code>new Proxy(target, handler)</code> · <b>get</b> 트랩</p><div class="code in sm"><div class="ln"><span class="kw">const</span> video =</div><div class="ln">  { title: <span class="st">'프록시 패턴'</span> };</div><div class="ln mk"><span class="kw">const</span> p = <span class="kw">new</span> Proxy(video, {</div><div class="ln mk">  get(target, key) {</div><div class="ln">    console.log(`읽기: ${key}`);</div><div class="ln">    <span class="kw">return</span> target[key];</div><div class="ln">  },</div><div class="ln">});</div><div class="ln">console.log(p.title);</div></div><div class="term in"><i>실행 결과</i><div class="">읽기: title</div><div class="">프록시 패턴</div></div><div class="note in"><i>패턴 ≠ Proxy 객체</i>Proxy는 패턴을 쉽게 만드는 <b>언어 기능</b><br/><small>Vue 3의 reactive()도 Proxy로 만들었다</small></div></section>
+<section id="sc-spring" class="clip scene" data-start="100.742" data-duration="13.551" data-track-index="1"><div class="pill in">STEP 4 · Spring</div><h2 class="title in">@Transactional도 프록시로</h2><p class="desc in">프록시가 감싸서 <b>트랜잭션을 열고 닫는다</b></p><div class="sf in"><div class="ok"><code class="cl">밖에서 호출</code><em>→</em><code class="px">프록시</code><em>→</em><code class="rs">order()</code><b>트랜잭션 ✓</b></div><div class="bad"><code class="rs">buy()</code><em>→</em><code class="rs">this.order()</code><b>트랜잭션 ✗</b></div></div><div class="code in"><div class="ln"><span class="kw">@Transactional</span></div><div class="ln"><span class="kw">public</span> <span class="kw">void</span> order() { … }</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">public</span> <span class="kw">void</span> buy() {</div><div class="ln mk">  <span class="kw">this</span>.order(); <span class="cm">// 프록시 X</span></div><div class="ln">}</div></div><div class="warn in"><i>기본 프록시 모드에서</i>같은 클래스 안에서 <b>this</b>로 부르면<br/>프록시를 안 거쳐 <b>트랜잭션이 적용되지 않는다</b></div><p class="src in">Spring Framework 공식 문서 · Using @Transactional</p></section>
+<section id="sc-compare" class="clip scene" data-start="114.293" data-duration="15.879" data-track-index="1"><div class="pill in">STEP 5 · 비교</div><h2 class="title in">데코레이터와 뭐가 달라?</h2><p class="desc in"><b>데코레이터</b>: 감싸서 기능을 덧붙이는 구조 패턴</p><div class="same in">구조는 비슷하다 · 같은 인터페이스로 <b>감싼다</b></div><div class="vs in"><div class="card px"><small>프록시</small><b>접근 제어</b><span>캐시 · 권한 · 지연 생성</span></div><div class="card dc"><small>데코레이터</small><b>기능 추가</b><span>원래 일 + 덧붙인 일</span></div></div><div class="sum in"><div class="f">프록시 = <b>들어갈지</b>를 정한다</div><div class="s">데코레이터 = <b>더 할 일</b>을 붙인다</div></div><div class="note in"><i>프록시 서버 (Nginx 등)</i>중간에서 <b>대신 받는다</b>는<br/>같은 아이디어를 네트워크에 쓴 것</div></section>
+<section id="sc-outro" class="clip scene" data-start="130.172" data-duration="24.138" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">프록시 패턴</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>프록시 패턴 = 대리자로
+접근을 제어하는 구조 패턴</b></div><div class="row" id="ex2"><span class="no">2</span><b>리얼 서브젝트와 같은 인터페이스
+→ 클라이언트는 그대로</b></div><div class="row" id="ex3"><span class="no">3</span><b>캐시 · 가상 · 보호 · 원격 프록시</b></div><div class="row" id="ex4"><span class="no">4</span><b>JS의 Proxy는 패턴을 만드는 도구</b></div><div class="row" id="ex5"><span class="no">5</span><b>Spring: 자기 호출(this)은
+프록시를 안 거친다</b></div><div class="row" id="ex6"><span class="no">6</span><b>데코레이터와 구조는 비슷하고
+목적이 다르다</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.276" data-track-index="2"><span>씨에스, 프록시 패턴!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.526" data-duration="1.959" data-track-index="2"><span>다른 객체에 대한 접근을 제어하려고,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.485" data-duration="2.379" data-track-index="2"><span>그 객체의 대리자를 두는 패턴이에요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.864" data-duration="1.455" data-track-index="2"><span>1994년 갱 오브 포의</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.319" data-duration="1.493" data-track-index="2"><span>디자인 패턴 책에 실렸고,</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.812" data-duration="1.838" data-track-index="2"><span>클래스와 객체를 엮어 더 큰 구조를</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="11.649" data-duration="2.521" data-track-index="2"><span>만드는 구조 패턴 일곱 개 중 하나예요.</span></div>
+<div id="cap-problem-0" class="clip cap" data-start="14.545" data-duration="1.636" data-track-index="2"><span>예시는 느린 서버에서 영상</span></div>
+<div id="cap-problem-1" class="clip cap" data-start="16.181" data-duration="2.226" data-track-index="2"><span>정보를 가져오는 비디오 서버예요.</span></div>
+<div id="cap-problem-2" class="clip cap" data-start="18.407" data-duration="2.090" data-track-index="2"><span>와치 함수가 같은 영상을 세 번 보면,</span></div>
+<div id="cap-problem-3" class="clip cap" data-start="20.497" data-duration="1.782" data-track-index="2"><span>서버도 세 번 불려요.</span></div>
+<div id="cap-problem-4" class="clip cap" data-start="22.278" data-duration="1.241" data-track-index="2"><span>캐시를 넣고 싶은데,</span></div>
+<div id="cap-problem-5" class="clip cap" data-start="23.519" data-duration="2.882" data-track-index="2"><span>그러려면 와치나 비디오 서버를 고쳐야 하죠.</span></div>
+<div id="cap-roles-0" class="clip cap" data-start="26.776" data-duration="2.407" data-track-index="2"><span>프록시 패턴엔 역할이 넷 있어요.</span></div>
+<div id="cap-roles-1" class="clip cap" data-start="29.183" data-duration="3.470" data-track-index="2"><span>실제 일을 하는 리얼 서브젝트, 즉 실제 객체.</span></div>
+<div id="cap-roles-2" class="clip cap" data-start="32.653" data-duration="1.782" data-track-index="2"><span>그 앞에 서는 프록시.</span></div>
+<div id="cap-roles-3" class="clip cap" data-start="34.435" data-duration="1.213" data-track-index="2"><span>둘이 함께 따르는 공통</span></div>
+<div id="cap-roles-4" class="clip cap" data-start="35.647" data-duration="2.015" data-track-index="2"><span>인터페이스인 서브젝트.</span></div>
+<div id="cap-roles-5" class="clip cap" data-start="37.662" data-duration="2.351" data-track-index="2"><span>그리고 쓰는 쪽인 클라이언트예요.</span></div>
+<div id="cap-roles-6" class="clip cap" data-start="40.013" data-duration="1.959" data-track-index="2"><span>프록시도 겟 비디오를 똑같이 가져서,</span></div>
+<div id="cap-roles-7" class="clip cap" data-start="41.972" data-duration="2.540" data-track-index="2"><span>클라이언트는 어느 쪽을 받았는지 몰라요.</span></div>
+<div id="cap-cache-0" class="clip cap" data-start="44.887" data-duration="2.155" data-track-index="2"><span>캐시 프록시를 만들어 볼게요.</span></div>
+<div id="cap-cache-1" class="clip cap" data-start="47.042" data-duration="1.670" data-track-index="2"><span>리얼 서브젝트를 감싸 두고,</span></div>
+<div id="cap-cache-2" class="clip cap" data-start="48.712" data-duration="1.866" data-track-index="2"><span>처음 보는 아이디만 서버에 묻고,</span></div>
+<div id="cap-cache-3" class="clip cap" data-start="50.577" data-duration="1.856" data-track-index="2"><span>결과는 맵에 저장해요.</span></div>
+<div id="cap-cache-4" class="clip cap" data-start="52.434" data-duration="1.772" data-track-index="2"><span>같은 와치에 프록시만 넘겼더니,</span></div>
+<div id="cap-cache-5" class="clip cap" data-start="54.206" data-duration="2.267" data-track-index="2"><span>서버 호출이 한 번으로 줄었어요.</span></div>
+<div id="cap-cache-6" class="clip cap" data-start="56.473" data-duration="3.078" data-track-index="2"><span>와치도, 비디오 서버도 한 줄도 안 고쳤죠.</span></div>
+<div id="cap-kinds-0" class="clip cap" data-start="59.926" data-duration="2.528" data-track-index="2"><span>프록시는 하는 일에 따라 이름이 달라요.</span></div>
+<div id="cap-kinds-1" class="clip cap" data-start="62.454" data-duration="2.705" data-track-index="2"><span>캐시 프록시, 가상 프록시, 보호 프록시,</span></div>
+<div id="cap-kinds-2" class="clip cap" data-start="65.159" data-duration="1.567" data-track-index="2"><span>원격 프록시예요.</span></div>
+<div id="cap-kinds-3" class="clip cap" data-start="66.726" data-duration="2.304" data-track-index="2"><span>가상 프록시는 지연 로딩이에요.</span></div>
+<div id="cap-kinds-4" class="clip cap" data-start="69.030" data-duration="1.651" data-track-index="2"><span>레이지 플레이어는 처음 플레이할</span></div>
+<div id="cap-kinds-5" class="clip cap" data-start="70.682" data-duration="1.884" data-track-index="2"><span>때 실제 플레이어를 만들어서,</span></div>
+<div id="cap-kinds-6" class="clip cap" data-start="72.566" data-duration="2.120" data-track-index="2"><span>영상 로딩이 한 번만 찍혀요.</span></div>
+<div id="cap-guard-0" class="clip cap" data-start="75.061" data-duration="2.285" data-track-index="2"><span>보호 프록시는 권한을 확인해요.</span></div>
+<div id="cap-guard-1" class="clip cap" data-start="77.346" data-duration="2.780" data-track-index="2"><span>역할이 오너가 아니면 에러를 던져서 막아요.</span></div>
+<div id="cap-guard-2" class="clip cap" data-start="80.126" data-duration="2.108" data-track-index="2"><span>게스트가 요청하면 권한 없음이 나오고,</span></div>
+<div id="cap-guard-3" class="clip cap" data-start="82.235" data-duration="1.474" data-track-index="2"><span>리얼 서브젝트까지 가지 않아서</span></div>
+<div id="cap-guard-4" class="clip cap" data-start="83.708" data-duration="1.889" data-track-index="2"><span>서버 호출은 0회예요.</span></div>
+<div id="cap-jsproxy-0" class="clip cap" data-start="85.972" data-duration="1.281" data-track-index="2"><span>자바스크립트엔 프록시라는</span></div>
+<div id="cap-jsproxy-1" class="clip cap" data-start="87.253" data-duration="1.713" data-track-index="2"><span>내장 객체가 있어요.</span></div>
+<div id="cap-jsproxy-2" class="clip cap" data-start="88.966" data-duration="2.071" data-track-index="2"><span>뉴 프록시에 타깃과 핸들러를 넘기면,</span></div>
+<div id="cap-jsproxy-3" class="clip cap" data-start="91.037" data-duration="2.351" data-track-index="2"><span>겟 트랩이 속성 읽기를 가로채요.</span></div>
+<div id="cap-jsproxy-4" class="clip cap" data-start="93.388" data-duration="1.791" data-track-index="2"><span>다만 이건 패턴 자체가 아니라,</span></div>
+<div id="cap-jsproxy-5" class="clip cap" data-start="95.179" data-duration="2.407" data-track-index="2"><span>패턴을 쉽게 만드는 언어 기능이에요.</span></div>
+<div id="cap-jsproxy-6" class="clip cap" data-start="97.586" data-duration="2.906" data-track-index="2"><span>뷰 쓰리의 리액티브도 이걸로 만들어졌어요.</span></div>
+<div id="cap-spring-0" class="clip cap" data-start="100.867" data-duration="1.710" data-track-index="2"><span>스프링의 트랜잭셔널 애너테이션도</span></div>
+<div id="cap-spring-1" class="clip cap" data-start="102.577" data-duration="1.685" data-track-index="2"><span>프록시로 동작해요.</span></div>
+<div id="cap-spring-2" class="clip cap" data-start="104.263" data-duration="1.455" data-track-index="2"><span>프록시가 실제 객체를 감싸서</span></div>
+<div id="cap-spring-3" class="clip cap" data-start="105.718" data-duration="1.903" data-track-index="2"><span>트랜잭션을 열고 닫아요.</span></div>
+<div id="cap-spring-4" class="clip cap" data-start="107.621" data-duration="1.698" data-track-index="2"><span>그런데 기본 프록시 모드에서는,</span></div>
+<div id="cap-spring-5" class="clip cap" data-start="109.319" data-duration="2.080" data-track-index="2"><span>같은 클래스 안에서 디스로 부르면 프록시를</span></div>
+<div id="cap-spring-6" class="clip cap" data-start="111.399" data-duration="2.644" data-track-index="2"><span>안 거쳐서 트랜잭션이 적용되지 않아요.</span></div>
+<div id="cap-compare-0" class="clip cap" data-start="114.418" data-duration="2.854" data-track-index="2"><span>구조가 아주 비슷한 패턴이 데코레이터예요.</span></div>
+<div id="cap-compare-1" class="clip cap" data-start="117.272" data-duration="1.278" data-track-index="2"><span>같은 인터페이스로 감싸서</span></div>
+<div id="cap-compare-2" class="clip cap" data-start="118.550" data-duration="2.146" data-track-index="2"><span>기능을 덧붙이는 패턴이죠.</span></div>
+<div id="cap-compare-3" class="clip cap" data-start="120.696" data-duration="1.054" data-track-index="2"><span>모양은 비슷해도,</span></div>
+<div id="cap-compare-4" class="clip cap" data-start="121.750" data-duration="1.325" data-track-index="2"><span>프록시는 접근 제어,</span></div>
+<div id="cap-compare-5" class="clip cap" data-start="123.075" data-duration="2.565" data-track-index="2"><span>데코레이터는 기능 추가가 목적이에요.</span></div>
+<div id="cap-compare-6" class="clip cap" data-start="125.640" data-duration="1.632" data-track-index="2"><span>엔진엑스 같은 프록시 서버도,</span></div>
+<div id="cap-compare-7" class="clip cap" data-start="127.272" data-duration="2.650" data-track-index="2"><span>중간에서 대신 받는다는 같은 아이디어예요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="130.297" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="131.790" data-duration="1.604" data-track-index="2"><span>프록시 패턴은 대리자로 접근을</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="133.394" data-duration="1.940" data-track-index="2"><span>제어하는 구조 패턴이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="135.334" data-duration="2.090" data-track-index="2"><span>리얼 서브젝트와 같은 인터페이스라서,</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="137.424" data-duration="1.866" data-track-index="2"><span>클라이언트는 그대로예요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="139.290" data-duration="1.838" data-track-index="2"><span>캐시, 가상, 보호,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="141.127" data-duration="1.866" data-track-index="2"><span>원격 프록시가 있어요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="142.993" data-duration="1.138" data-track-index="2"><span>자바스크립트의 프록시는</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="144.131" data-duration="1.847" data-track-index="2"><span>패턴을 만드는 도구예요.</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="145.978" data-duration="2.295" data-track-index="2"><span>스프링에선 자기 호출을 조심해요.</span></div>
+<div id="cap-outro-10" class="clip cap" data-start="148.273" data-duration="1.063" data-track-index="2"><span>데코레이터와는 구조가</span></div>
+<div id="cap-outro-11" class="clip cap" data-start="149.336" data-duration="1.866" data-track-index="2"><span>비슷해도 목적이 달라요.</span></div>
+<div id="cap-outro-12" class="clip cap" data-start="151.202" data-duration="2.111" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="154.31" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 13.92);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-problem", 14.545, 11.856);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 14.42);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 14.42);
+enter("#sc-roles", 26.776, 17.736);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 26.651);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 26.651);
+enter("#sc-cache", 44.887, 14.664);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 44.762);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 44.762);
+enter("#sc-kinds", 59.926, 14.76);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 59.801);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 59.801);
+enter("#sc-guard", 75.061, 10.536);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 74.936);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 74.936);
+enter("#sc-jsproxy", 85.972, 14.52);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 85.847);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 85.847);
+enter("#sc-spring", 100.867, 13.176);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 100.742);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 100.742);
+enter("#sc-compare", 114.418, 15.504);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 114.293);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 114.293);
+enter("#sc-outro", 130.297, 23.016);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 130.172);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 131.79);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 135.334);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 135.334);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 139.29);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 139.29);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 142.993);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 142.993);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 145.978);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 145.978);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 148.273);
+tl.to("#ex6", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 148.273);
+tl.to("#ex6", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 151.202 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 154.31, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

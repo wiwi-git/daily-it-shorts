@@ -1,0 +1,122 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   -999
+const account = {
+  balance: 0,
+  deposit(n) {
+    this.balance += n;
+  },
+};
+account.deposit(1000);
+account.balance = -999;
+console.log(account.balance);
+
+
+// [2. 모듈 패턴] main.js → 출력:
+//   700
+//   undefined
+const account = (() => {
+  let balance = 0;
+  return {
+    deposit(n) { balance += n; },
+    withdraw(n) {
+      this.deposit(-n);
+    },
+    getBalance() {
+      return balance;
+    },
+  };
+})();
+account.deposit(1000);
+account.withdraw(300);
+console.log(
+  account.getBalance());
+console.log(account.balance);
+
+
+// [2. 노출 모듈] main.js → 출력:
+//   700
+const account = (() => {
+  let balance = 0;
+  function deposit(n) {
+    balance += n;
+  }
+  function withdraw(n) {
+    deposit(-n);
+  }
+  function getBalance() {
+    return balance;
+  }
+  return {
+    deposit,
+    withdraw,
+    balance: getBalance,
+  };
+})();
+account.deposit(1000);
+account.withdraw(300);
+console.log(account.balance());
+
+
+// [3. 함정: 값 복사] main.js → 출력:
+//   0
+const account = (() => {
+  let balance = 0;
+  function deposit(n) {
+    balance += n;
+  }
+  return { deposit, balance };
+})();
+account.deposit(1000);
+console.log(account.balance);
+
+
+// [3. 함정: 덮어쓰기] main.js → 출력:
+//   기록: 1000원
+//   700
+const account = (() => {
+  let balance = 0;
+  function deposit(n) {
+    balance += n;
+  }
+  function withdraw(n) {
+    deposit(-n);
+  }
+  function getBalance() {
+    return balance;
+  }
+  return {
+    deposit,
+    withdraw,
+    balance: getBalance,
+  };
+})();
+const orig = account.deposit;
+account.deposit = n => {
+  console.log(`기록: ${n}원`);
+  orig(n);
+};
+account.deposit(1000);
+account.withdraw(300);
+console.log(account.balance());
+
+
+// [4. ES 모듈] account.js · main.js (node main.js, ES 모듈) → 출력:
+//   1000
+// ----- account.js -----
+let balance = 0;
+function deposit(n) {
+  balance += n;
+}
+export { deposit, balance };
+// ----- main.js -----
+import { deposit, balance }
+  from './account.js';
+deposit(1000);
+console.log(balance);
+

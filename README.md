@@ -59,6 +59,7 @@
 | 2026-12-04 | CS: 프록시 패턴 (구조 패턴 · 매번 서버 호출의 문제 · 리얼 서브젝트와 프록시 · 캐시 프록시 · 가상·보호·원격 프록시 · JS Proxy와 get 트랩 · Vue reactive · Spring @Transactional 자기 호출 · 데코레이터와 다른 점 · 프록시 서버) | 2:34 | [cs-proxy-shorts](cs-proxy-shorts) | [YouTube](https://www.youtube.com/watch?v=DrZ84rn_ICE) |
 | 2026-12-04 | CS: MVC 패턴 (모델·뷰·컨트롤러 · 한 함수에 섞인 문제 · 입력→컨트롤러→모델→뷰 흐름 · 뷰 추가에 모델 0줄 수정 · 비대한 컨트롤러 · 웹 MVC(Spring MVC) · 장단점) | 2:15 | [cs-mvc-shorts](cs-mvc-shorts) | [YouTube](https://www.youtube.com/watch?v=R6xVr_nXr-k) |
 | 2026-12-04 | CS: 이터레이터 패턴 (행위 패턴 · 연결 리스트를 직접 도는 문제 · 집합 객체와 이터레이터 · hasNext·next 직접 구현 · Symbol.iterator와 for...of · 제너레이터 · 지연 평가와 무한 반복 · 내부·외부 반복자 · 자바 Iterator와 ConcurrentModificationException) | 2:41 | [cs-iterator-shorts](cs-iterator-shorts) | [YouTube](https://youtube.com/shorts/OGfAoVeHOEo) |
+| 2026-12-07 | CS: 노출 모듈 패턴 (Revealing Module · 전역 객체가 그대로 열린 문제 · 즉시 실행 함수와 클로저 · 이름만 골라 공개 · 원시값 복사 함정 · 공개 함수 덮어쓰기 함정 · ES 모듈 export와 실시간 바인딩 · 장단점) | 2:32 | [cs-revealing-module-shorts](cs-revealing-module-shorts) | [YouTube](https://youtube.com/shorts/Axmg6RH9LxI) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

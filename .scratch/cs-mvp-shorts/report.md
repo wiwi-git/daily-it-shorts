@@ -1,0 +1,22 @@
+# 완료 보고: CS MVP 패턴
+
+- 영상: `output/cs-mvp-shorts.mp4` (1080×1920, 오디오 있음, 2:36) · 썸네일 `output/cs-mvp-shorts-thumb.png`
+- 장면 10개: hook · problem · roles · parts · impl · test · contract · trap · tradeoff · outro (진행 표시 5칸)
+- 실행 · 대조 예제 5개(Node.js v24.11.1)
+  - problem: `환영해요, 민지님/이메일 형식이 아니에요`
+  - impl: 같음
+  - test: `[ '이메일 형식이 아니에요' ]`
+  - contract: `환영해요, 민지님/[ '민지' ]`
+  - trap: `없는 회원이에요`
+  - 기대 결과를 틀리게 바꾸면 빌드가 멈추는 것을 확인했다(problem을 `틀린 결과`로 시험)
+- 검증: hyperframes check 오류 0건, 대사 중 자막 공백 0초, 휴대폰 폭 시트 직접 확인(가장 작은 코드: impl 30px), 정리 줄 강조 타이밍 확인
+- 스펙과 다른 점
+  - impl이 34줄이라 자막과 겹쳤다. 처음에는 `userModel` 코드를 roles로 옮겼지만, 2차 수정에서 새 장면 parts로 나눴다(아래)
+  - 같은 이유로 `loginView`를 한 줄 메서드 형태로 줄였다(`showError: m => console.log(m)`). 동작과 출력은 같다
+  - 도입 문장을 "컨트롤러 자리를 프레젠터로 바꿨죠"에서 "엠브이씨를 바탕으로, 컨트롤러 대신 프레젠터를 뒀어요"로, "처음 이름 붙었다"를 "정리해 알렸어요"로 고쳤다(01 사실 확인)
+- 내용 검토: 별도 에이전트는 auto mode가 호출을 확인하지 못해 실행하지 못했다. 같은 세션이 Fowler(GUI Architectures, Passive View) · Wikipedia · Osmani 책과 대조했다 → 필수 0 · 권장 2 · 참고 3. 권장 2건 반영(review.md "반영 결과")
+- 2차 수정(같은 날, 사용자 요청)
+  - 최신 · 공식 자료로 다시 대조했다: Potel 원문 PDF, Microsoft Learn MSDN 2010, Android 앱 아키텍처 가이드, MDN `??`. hook에 "흔히"를 넣었다
+  - 화면 코드만 보고 따라 할 수 있게 고쳤다. 새 장면 parts(모델과 뷰 전체 코드)를 넣고, contract에 `fakeView` 정의를 보여 주고, trap의 ✗ · ✓ 코드를 맥락이 있는 형태로 바꿨다. roles는 다시 그림만 남겼다(review.md "2차 검토")
+- 업로드 문구: youtube.md
+- 커밋 · 푸시는 하지 않음

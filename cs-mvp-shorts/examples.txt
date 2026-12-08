@@ -1,0 +1,220 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   환영해요, 민지님
+//   이메일 형식이 아니에요
+const users =
+  { 'minji@mail.com': '민지' };
+function onLoginClick(email) {
+  if (!email.includes('@')) {
+    console.log(
+      '이메일 형식이 아니에요');
+    return;
+  }
+  const name = users[email];
+  console.log(name
+    ? `환영해요, ${name}님`
+    : '없는 회원이에요');
+}
+onLoginClick('minji@mail.com');
+onLoginClick('minji');
+
+
+// [2. 모델과 뷰] main.js → 실행하지 않음 (보여 주기 전용)
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+
+
+// [2. 모델과 뷰] main.js → 실행하지 않음 (보여 주기 전용)
+const loginView = {
+  showError: m => console.log(m),
+  showWelcome: n => console.log(
+    `환영해요, ${n}님`),
+};
+
+
+// [2. 프레젠터] main.js → 출력:
+//   환영해요, 민지님
+//   이메일 형식이 아니에요
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+const loginView = {
+  showError: m => console.log(m),
+  showWelcome: n => console.log(
+    `환영해요, ${n}님`),
+};
+class LoginPresenter {
+  constructor(view, model) {
+    this.view = view;
+    this.model = model;
+  }
+  onLogin(email) {
+    const v = this.view;
+    if (!email.includes('@'))
+      return v.showError(
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    if (name)
+      return v.showWelcome(name);
+    v.showError('없는 회원이에요');
+  }
+}
+const p = new LoginPresenter(
+  loginView, userModel);
+p.onLogin('minji@mail.com');
+p.onLogin('minji');
+
+
+// [3. 가짜 뷰 테스트] main.js → 출력:
+//   [ '이메일 형식이 아니에요' ]
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+class LoginPresenter {
+  constructor(view, model) {
+    this.view = view;
+    this.model = model;
+  }
+  onLogin(email) {
+    const v = this.view;
+    if (!email.includes('@'))
+      return v.showError(
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    if (name)
+      return v.showWelcome(name);
+    v.showError('없는 회원이에요');
+  }
+}
+const loginView = {
+  showError: m => console.log(m),
+  showWelcome: n => console.log(
+    `환영해요, ${n}님`),
+};
+const log = [];
+const fakeView = {
+  showError: m => log.push(m),
+  showWelcome: n => log.push(n),
+};
+const p = new LoginPresenter(
+  fakeView, userModel);
+p.onLogin('minji');
+console.log(log);
+
+
+// [3. 약속] main.js → 출력:
+//   환영해요, 민지님
+//   [ '민지' ]
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+class LoginPresenter {
+  constructor(view, model) {
+    this.view = view;
+    this.model = model;
+  }
+  onLogin(email) {
+    const v = this.view;
+    if (!email.includes('@'))
+      return v.showError(
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    if (name)
+      return v.showWelcome(name);
+    v.showError('없는 회원이에요');
+  }
+}
+const loginView = {
+  showError: m => console.log(m),
+  showWelcome: n => console.log(
+    `환영해요, ${n}님`),
+};
+const log = [];
+const fakeView = {
+  showError: m => log.push(m),
+  showWelcome: n => log.push(n),
+};
+for (const view of
+    [loginView, fakeView]) {
+  new LoginPresenter(
+    view, userModel,
+  ).onLogin('minji@mail.com');
+}
+console.log(log);
+
+
+// [4. 함정] main.js → 실행하지 않음 (보여 주기 전용)
+const badView = {
+  showResult(name) {
+    if (name) console.log(
+      `환영해요, ${name}님`);
+    else console.log(
+      '없는 회원이에요');
+  },
+};
+
+
+// [4. 함정] main.js → 실행하지 않음 (보여 주기 전용)
+// LoginPresenter의 onLogin 안
+const name =
+  this.model.findName(email);
+if (name)
+  return v.showWelcome(name);
+v.showError('없는 회원이에요');
+
+
+// [4. 함정] main.js → 출력:
+//   없는 회원이에요
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+class LoginPresenter {
+  constructor(view, model) {
+    this.view = view;
+    this.model = model;
+  }
+  onLogin(email) {
+    const v = this.view;
+    if (!email.includes('@'))
+      return v.showError(
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    if (name)
+      return v.showWelcome(name);
+    v.showError('없는 회원이에요');
+  }
+}
+const loginView = {
+  showError: m => console.log(m),
+  showWelcome: n => console.log(
+    `환영해요, ${n}님`),
+};
+const p = new LoginPresenter(
+  loginView, userModel);
+p.onLogin('tom@mail.com');
+

@@ -1,0 +1,245 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] main.js → 출력:
+//   환영해요, 민지님
+//   이메일 형식이 아니에요
+const users =
+  { 'minji@mail.com': '민지' };
+function onLoginClick(email) {
+  if (!email.includes('@')) {
+    console.log(
+      '이메일 형식이 아니에요');
+    return;
+  }
+  const name = users[email];
+  console.log(name
+    ? `환영해요, ${name}님`
+    : '없는 회원이에요');
+}
+onLoginClick('minji@mail.com');
+onLoginClick('minji');
+
+
+// [2. 모델과 바인딩] main.js → 실행하지 않음 (보여 주기 전용)
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+
+
+// [2. 모델과 바인딩] main.js → 실행하지 않음 (보여 주기 전용)
+class ViewModel {
+  subs = {};
+  bind(key, fn) {
+    (this.subs[key] ??= [])
+      .push(fn);
+  }
+  set(key, value) {
+    this[key] = value;
+    (this.subs[key] ?? [])
+      .forEach(fn => fn(value));
+  }
+}
+
+
+// [2. 뷰모델] main.js → 출력:
+//   환영해요, 민지님
+//   이메일 형식이 아니에요
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+class ViewModel {
+  subs = {};
+  bind(key, fn) {
+    (this.subs[key] ??= [])
+      .push(fn);
+  }
+  set(key, value) {
+    this[key] = value;
+    (this.subs[key] ?? [])
+      .forEach(fn => fn(value));
+  }
+}
+class LoginViewModel
+    extends ViewModel {
+  message = '';
+  constructor(model) {
+    super(); this.model = model;
+  }
+  login(email) {
+    if (!email.includes('@'))
+      return this.set('message',
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    this.set('message', name
+      ? `환영해요, ${name}님`
+      : '없는 회원이에요');
+  }
+}
+const vm =
+  new LoginViewModel(userModel);
+vm.bind('message',
+  m => console.log(m));
+vm.login('minji@mail.com');
+vm.login('minji');
+
+
+// [3. 뷰 없이 테스트] main.js → 출력:
+//   이메일 형식이 아니에요
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+class ViewModel {
+  subs = {};
+  bind(key, fn) {
+    (this.subs[key] ??= [])
+      .push(fn);
+  }
+  set(key, value) {
+    this[key] = value;
+    (this.subs[key] ?? [])
+      .forEach(fn => fn(value));
+  }
+}
+class LoginViewModel
+    extends ViewModel {
+  message = '';
+  constructor(model) {
+    super(); this.model = model;
+  }
+  login(email) {
+    if (!email.includes('@'))
+      return this.set('message',
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    this.set('message', name
+      ? `환영해요, ${name}님`
+      : '없는 회원이에요');
+  }
+}
+const vm =
+  new LoginViewModel(userModel);
+vm.login('minji');
+console.log(vm.message);
+
+
+// [3. 뷰 여러 개] main.js → 출력:
+//   환영해요, 민지님
+//   [알림] 환영해요, 민지님
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+class ViewModel {
+  subs = {};
+  bind(key, fn) {
+    (this.subs[key] ??= [])
+      .push(fn);
+  }
+  set(key, value) {
+    this[key] = value;
+    (this.subs[key] ?? [])
+      .forEach(fn => fn(value));
+  }
+}
+class LoginViewModel
+    extends ViewModel {
+  message = '';
+  constructor(model) {
+    super(); this.model = model;
+  }
+  login(email) {
+    if (!email.includes('@'))
+      return this.set('message',
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    this.set('message', name
+      ? `환영해요, ${name}님`
+      : '없는 회원이에요');
+  }
+}
+const vm =
+  new LoginViewModel(userModel);
+vm.bind('message',
+  m => console.log(m));
+vm.bind('message',
+  m => console.log(`[알림] ${m}`));
+vm.login('minji@mail.com');
+
+
+// [4. 함정] main.js → 실행하지 않음 (보여 주기 전용)
+// LoginViewModel의 login 안
+const name =
+  this.model.findName(email);
+console.log(name
+  ? `환영해요, ${name}님`
+  : '없는 회원이에요');
+
+
+// [4. 함정] main.js → 실행하지 않음 (보여 주기 전용)
+// 같은 자리, 상태만 바꾼다
+this.set('message', name
+  ? `환영해요, ${name}님`
+  : '없는 회원이에요');
+
+
+// [4. 함정] main.js → 출력:
+//   없는 회원이에요
+const users =
+  { 'minji@mail.com': '민지' };
+const userModel = {
+  findName: email =>
+    users[email] ?? null,
+};
+class ViewModel {
+  subs = {};
+  bind(key, fn) {
+    (this.subs[key] ??= [])
+      .push(fn);
+  }
+  set(key, value) {
+    this[key] = value;
+    (this.subs[key] ?? [])
+      .forEach(fn => fn(value));
+  }
+}
+class LoginViewModel
+    extends ViewModel {
+  message = '';
+  constructor(model) {
+    super(); this.model = model;
+  }
+  login(email) {
+    if (!email.includes('@'))
+      return this.set('message',
+        '이메일 형식이 아니에요');
+    const name =
+      this.model.findName(email);
+    this.set('message', name
+      ? `환영해요, ${name}님`
+      : '없는 회원이에요');
+  }
+}
+const vm =
+  new LoginViewModel(userModel);
+vm.bind('message',
+  m => console.log(m));
+vm.login('tom@mail.com');
+

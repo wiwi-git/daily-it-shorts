@@ -61,6 +61,7 @@
 | 2026-12-04 | CS: 이터레이터 패턴 (행위 패턴 · 연결 리스트를 직접 도는 문제 · 집합 객체와 이터레이터 · hasNext·next 직접 구현 · Symbol.iterator와 for...of · 제너레이터 · 지연 평가와 무한 반복 · 내부·외부 반복자 · 자바 Iterator와 ConcurrentModificationException) | 2:41 | [cs-iterator-shorts](cs-iterator-shorts) | [YouTube](https://youtube.com/shorts/OGfAoVeHOEo) |
 | 2026-12-07 | CS: 노출 모듈 패턴 (Revealing Module · 전역 객체가 그대로 열린 문제 · 즉시 실행 함수와 클로저 · 이름만 골라 공개 · 원시값 복사 함정 · 공개 함수 덮어쓰기 함정 · ES 모듈 export와 실시간 바인딩 · 장단점) | 2:32 | [cs-revealing-module-shorts](cs-revealing-module-shorts) | [YouTube](https://youtube.com/shorts/Axmg6RH9LxI) |
 | 2026-12-08 | CS: MVP 패턴 (모델·뷰·프레젠터 · 한 함수에 섞인 문제 · 뷰↔프레젠터↔모델 구조 · 모델과 뷰 · 프레젠터가 잇는다 · 가짜 뷰로 테스트 · 약속(인터페이스) · 뷰가 판단하는 함정 · 장단점) | 2:36 | [cs-mvp-shorts](cs-mvp-shorts) | [YouTube](https://youtube.com/shorts/jAOYuzjF7AQ) |
+| 2026-12-09 | CS: MVVM 패턴 (모델·뷰·뷰모델 · 한 함수에 섞인 문제 · 뷰↔뷰모델↔모델 구조 · 바인딩 · 뷰모델 구현 · 뷰 없이 테스트 · 뷰 바꿔 끼우기 · 뷰모델이 출력하는 함정 · 장단점) | 2:33 | [cs-mvvm-shorts](cs-mvvm-shorts) | [YouTube](https://youtube.com/shorts/1IK2t5L0Dg8) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

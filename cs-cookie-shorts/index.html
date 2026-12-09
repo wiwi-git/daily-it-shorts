@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .desc b { color: var(--orange); }
+.hook .desc small { display: block; font-size: 34px; color: var(--mute); margin-top: 10px; }
+.hx { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
+.hx .sv, .hx .br { background: var(--panel); border-radius: 22px; padding: 22px 26px; font-size: 40px; font-weight: 800; }
+.hx .sv { color: var(--blue); border-top: 10px solid var(--blue); } .hx .br { color: var(--green); border-top: 10px solid var(--green); }
+.hx .ar { display: flex; flex-direction: column; gap: 14px; font-size: 30px; font-weight: 800; color: var(--mute); }
+.hx .ar code { font-size: 28px; color: var(--orange); }
+.src { font-size: 32px; color: var(--mute); margin: 0; line-height: 1.4; }
+.code.sm { line-height: 1.25; font-size: 30px; padding: 10px 24px; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.duo .term, .term { font-size: 38px; line-height: 1.35; padding: 18px 28px 22px; }
+.term .ok { color: var(--green); }
+.warn, .note { font-size: 40px; padding: 22px 32px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.note b { color: var(--blue); } .warn b { color: var(--red); }
+.tlabel { font-size: 32px; margin: 0; }
+.sc { gap: 18px; }
+#sc-problem, #sc-flow, #sc-js, #sc-life { gap: 14px; }
+.seq { display: flex; flex-direction: column; gap: 8px; font-family: var(--mono); font-size: 30px; font-weight: 700; }
+.seq div { background: var(--panel); border-radius: 16px; padding: 10px 22px; }
+.seq .q { color: var(--ink); } .seq .a { color: var(--orange); }
+.tbl table { font-size: 34px; }
+.tbl.wide, .tbl.wide table { width: 100%; }
+.tbl td code { font-size: 30px; color: var(--orange); }
+.tbl b.ok { color: var(--green); } .tbl b.ng { color: var(--red); }
+.ats { display: flex; flex-direction: column; gap: 12px; }
+.at { background: var(--panel); border-radius: 20px; padding: 16px 26px; display: grid; grid-template-columns: 240px 1fr; align-items: center; }
+.at code { font-size: 38px; color: var(--orange); font-weight: 800; }
+.at span { font-size: 34px; font-weight: 700; white-space: pre-wrap; line-height: 1.3; }
+.site { background: var(--panel); border-radius: 26px; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px; }
+.site .url { font-family: var(--mono); font-size: 34px; color: var(--mute); }
+.site .fp, .site .tp { font-size: 38px; font-weight: 800; border-radius: 16px; padding: 14px 22px; }
+.site .fp { color: var(--blue); background: rgba(63,167,214,.12); }
+.site .ad { border: 4px dashed var(--orange); border-radius: 20px; padding: 16px 20px; font-size: 32px; font-weight: 800; color: var(--orange);
+  display: flex; flex-direction: column; gap: 12px; }
+.site .tp { color: var(--orange); background: rgba(242,145,17,.12); }
+.site small { display: block; font-size: 28px; color: var(--mute); }
+.vs.pc .card { gap: 14px; border-top: 10px solid; }
+.vs.pc .card small { font-size: 40px; font-weight: 800; }
+.vs.pc .card p { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.35; white-space: pre-wrap;
+  background: #0b1220; border-radius: 16px; padding: 14px 18px; }
+.vs.pc .card.ck { border-color: var(--orange); } .vs.pc .card.ck small { color: var(--orange); }
+.vs.pc .card.ls { border-color: var(--blue); } .vs.pc .card.ls small { color: var(--blue); }
+#sc-problem .code.sm { font-size: 28px; line-height: 1.18; padding: 8px 22px; }
+#sc-scope .tbl table { font-size: 30px; } #sc-scope .tbl th, #sc-scope .tbl td { padding: 10px 18px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="150.43" data-width="1080" data-height="1920">
+  <div class="brand"><b>쿠키 <em>Cookie</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="15.86" data-track-index="1"><div class="hook"><div class="pill in">CS · 웹</div><h1 class="big in">쿠키<br/><em>Cookie</em></h1><p class="desc in">서버가 브라우저에 저장해 두는 <b>작은 데이터</b><small>상태가 없는 HTTP에서, 누가 보낸 요청인지 이어 간다</small></p><div class="hx in"><div class="sv">서버</div><div class="ar"><span>→ <code>Set-Cookie: sid=abc123</code></span><span>← <code>Cookie: sid=abc123</code></span></div><div class="br">브라우저</div></div><p class="src in">넷스케이프 명세 → 지금 표준 RFC 6265 (2011)</p></div></section>
+<section id="sc-problem" class="clip scene" data-start="15.860" data-duration="10.527" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">서버는 기억 못 한다</h2><p class="desc in">HTTP는 <b>요청마다 따로</b></p><div class="jsfile in"><div class="fn">server.js</div><div class="code sm"><div class="ln"><span class="kw">const</span> http = require(<span class="st">'http'</span>);</div><div class="ln"><span class="kw">const</span> fs = require(<span class="st">'fs'</span>);</div><div class="ln">http.createServer((req, res) <span class="ar">=&gt;</span> {</div><div class="ln mk">  <span class="kw">if</span> (req.url === <span class="st">'/login'</span>)</div><div class="ln mk">    <span class="kw">return</span> res.end(<span class="st">'로그인 완료'</span>);</div><div class="ln mk">  <span class="kw">if</span> (req.url === <span class="st">'/me'</span>)</div><div class="ln mk">    <span class="kw">return</span> res.end(</div><div class="ln mk">      req.headers.cookie ===</div><div class="ln mk">        <span class="st">'sid=abc123'</span></div><div class="ln mk">        ? <span class="st">'민지님 안녕하세요'</span></div><div class="ln mk">        : <span class="st">'누구세요?'</span>);</div><div class="ln">  res.end(fs.readFileSync(</div><div class="ln">    <span class="st">'index.html'</span>));</div><div class="ln">}).listen(<span class="nu">3000</span>);</div></div></div><div class="jsfile in"><div class="fn">index.html</div><div class="code sm"><div class="ln">&lt;!doctype html&gt;</div><div class="ln">&lt;meta charset=<span class="st">"utf-8"</span>&gt;</div><div class="ln">&lt;script type=<span class="st">"module"</span>&gt;</div><div class="ln"><span class="kw">await</span> fetch(<span class="st">'/login'</span>);</div><div class="ln"><span class="kw">const</span> r = <span class="kw">await</span> fetch(<span class="st">'/me'</span>);</div><div class="ln">console.log(<span class="kw">await</span> r.text());</div><div class="ln">&lt;/script&gt;</div></div></div><div class="duo in"><div class="term"><i>브라우저 콘솔</i><div class="ok">누구세요?</div></div><div class="warn">요청 두 개가<br/><b>같은 사람</b>인지 모름</div></div></section>
+<section id="sc-flow" class="clip scene" data-start="26.387" data-duration="12.327" data-track-index="1"><div class="pill in">STEP 2 · 주고받기</div><h2 class="title in">Set-Cookie → Cookie</h2><p class="desc in">한 번 받으면 <b>다음 요청부터 자동</b></p><div class="tlabel in">server.js · /login 부분만 바꿈 (index.html은 그대로)</div><div class="jsfile in"><div class="fn">server.js</div><div class="code sm"><div class="ln">  <span class="kw">if</span> (req.url === <span class="st">'/login'</span>) {</div><div class="ln mk">    res.setHeader(<span class="st">'Set-Cookie'</span>,</div><div class="ln mk">      <span class="st">'sid=abc123'</span>);</div><div class="ln">    <span class="kw">return</span> res.end(<span class="st">'로그인 완료'</span>);</div><div class="ln">  }</div></div></div><div class="seq in"><div><span class="q">① GET /login</span></div><div><span class="a">② 응답 Set-Cookie: sid=abc123</span></div><div><span class="q">③ GET /me · Cookie: sid=abc123</span></div></div><div class="term in"><i>브라우저 콘솔</i><div class="ok">민지님 안녕하세요</div></div></section>
+<section id="sc-js" class="clip scene" data-start="38.714" data-duration="11.319" data-track-index="1"><div class="pill in">STEP 2 · JS에서</div><h2 class="title in">document.cookie</h2><p class="desc in">대입은 <b>하나 추가</b>, 읽으면 <b>전부 한 줄</b></p><div class="tlabel in">index.html · server.js는 앞 장면 그대로</div><div class="jsfile in"><div class="fn">index.html</div><div class="code sm"><div class="ln">&lt;!doctype html&gt;</div><div class="ln">&lt;meta charset=<span class="st">"utf-8"</span>&gt;</div><div class="ln">&lt;script type=<span class="st">"module"</span>&gt;</div><div class="ln"><span class="kw">await</span> fetch(<span class="st">'/login'</span>);</div><div class="ln mk">document.cookie = <span class="st">'theme=dark'</span>;</div><div class="ln mk">console.log(document.cookie);</div><div class="ln">&lt;/script&gt;</div></div></div><div class="duo in"><div class="term"><i>브라우저 콘솔</i><div class="ok">sid=abc123; theme=dark</div></div><div class="note">이름이 달라<br/><b>theme</b>만 추가</div></div></section>
+<section id="sc-life" class="clip scene" data-start="50.033" data-duration="15.591" data-track-index="1"><div class="pill in">STEP 3 · 수명</div><h2 class="title in">Max-Age가 우선</h2><p class="desc in"><b>세션 쿠키</b>는 기본적으로 브라우저를 닫으면 사라진다</p><div class="tbl in"><div class="tlabel in">언제까지 남을까</div><table><tr><th>속성</th><th>쿠키</th></tr><tr class=""><td>없음</td><td>세션 쿠키</td></tr><tr class="k1"><td>Expires=날짜</td><td>영구 쿠키</td></tr><tr class="k1"><td>Max-Age=초</td><td>영구 쿠키 · 우선</td></tr><tr class="k2"><td>Max-Age=0</td><td>바로 삭제</td></tr></table></div><div class="jsfile in"><div class="fn">index.html</div><div class="code sm"><div class="ln">&lt;!doctype html&gt;</div><div class="ln">&lt;meta charset=<span class="st">"utf-8"</span>&gt;</div><div class="ln">&lt;script type=<span class="st">"module"</span>&gt;</div><div class="ln">document.cookie = <span class="st">'theme=dark;'</span></div><div class="ln">  + <span class="st">' Max-Age=3600;'</span></div><div class="ln mk">  + <span class="st">' Expires=Thu, 01 Jan 1970'</span></div><div class="ln mk">  + <span class="st">' 00:00:00 GMT'</span>;</div><div class="ln">console.log(document.cookie);</div><div class="ln">document.cookie =</div><div class="ln">  <span class="st">'theme=dark; Max-Age=0'</span>;</div><div class="ln mk">console.log(document.cookie</div><div class="ln">  || <span class="st">'(없음)'</span>);</div><div class="ln">&lt;/script&gt;</div></div></div><div class="duo in"><div class="term"><i>브라우저 콘솔</i><div class="ok">theme=dark</div><div class="ok">(없음)</div></div><div class="note">과거 Expires여도<br/><b>Max-Age</b>로 남음</div></div></section>
+<section id="sc-scope" class="clip scene" data-start="65.624" data-duration="13.719" data-track-index="1"><div class="pill in">STEP 3 · 범위</div><h2 class="title in">Domain · Path</h2><p class="desc in">Domain을 적으면 오히려 <b>넓어진다</b></p><div class="tlabel in">example.com이 준 쿠키가 실리는 곳</div><div class="tbl wide in"><table><tr><th>Set-Cookie</th><th>example.com</th><th>api.<br/>example.com</th></tr><tr><td><code>Domain 없음</code></td><td><b class="ok">✓</b></td><td><b class="ng">✗</b></td></tr><tr><td><code>Domain=example.com</code></td><td><b class="ok">✓</b></td><td><b class="ok">✓</b></td></tr></table></div><div class="tlabel in">Path=/cart</div><div class="tbl wide in"><table><tr><th>/cart</th><th>/cart/1</th><th>/</th></tr><tr><td><b class="ok">✓</b></td><td><b class="ok">✓</b></td><td><b class="ng">✗</b></td></tr></table></div><div class="warn in">Path는 범위를 좁힐 뿐<br/><b>보안 수단은 아니다</b></div></section>
+<section id="sc-attrs" class="clip scene" data-start="79.343" data-duration="17.103" data-track-index="1"><div class="pill in">STEP 4 · 보안 속성</div><h2 class="title in">직접 적어 준다</h2><p class="desc in">기본값은 <b>브라우저마다 다르다</b></p><div class="code in"><div class="ln">res.setHeader(<span class="st">'Set-Cookie'</span>,</div><div class="ln mk">  <span class="st">'sid=abc123; Secure;'</span></div><div class="ln mk">  + <span class="st">' SameSite=Lax; HttpOnly'</span>);</div></div><div class="ats in"><div class="at"><code>Secure</code><span>HTTPS 요청에만 싣는다</span></div><div class="at"><code>SameSite</code><span>다른 사이트에서 시작된 요청에
+실을지: Strict · Lax · None</span></div><div class="at"><code>HttpOnly</code><span>JS(document.cookie)가
+못 읽는다</span></div></div><div class="note in">SameSite를 안 적으면 <b>크롬 계열</b>은 Lax로<i>None은 Secure와 함께만 · 사파리 · 파이어폭스는 다름</i></div></section>
+<section id="sc-third" class="clip scene" data-start="96.446" data-duration="17.895" data-track-index="1"><div class="pill in">STEP 4 · 누가 줬나</div><h2 class="title in">서드파티 쿠키</h2><p class="desc in">보는 사이트가 아닌 <b>다른 사이트</b>가 준 쿠키</p><div class="site in"><div class="url">🔒 shop.example</div><div class="fp">퍼스트파티 쿠키 <small>shop.example이 준 것</small></div><div class="ad">📢 광고 · ads.example<div class="tp">서드파티 쿠키 <small>ads.example이 준 것</small></div></div></div><div class="tbl wide in"><table><tr><th>브라우저</th><th>서드파티 쿠키</th></tr><tr><td>사파리</td><td>기본 차단</td></tr><tr><td>파이어폭스</td><td>사이트별로 따로 보관</td></tr><tr><td>크롬</td><td>기본 허용 (2025년 폐지 철회)</td></tr></table></div></section>
+<section id="sc-storage" class="clip scene" data-start="114.341" data-duration="16.767" data-track-index="1"><div class="pill in">STEP 5 · 비교</div><h2 class="title in">쿠키 vs 로컬 스토리지</h2><p class="desc in">쿠키는 <b>요청마다 서버로</b> 간다</p><div class="vs pc in"><div class="card ck"><small>쿠키</small><p>요청마다
+서버로 함께</p><p>서버가
+Set-Cookie로 저장</p><p>4KB 안팎이
+한도</p></div><div class="card ls"><small>localStorage</small><p>서버로
+안 간다</p><p>브라우저 JS만
+읽고 쓴다</p><p>만료 없이
+남는다</p></div></div><div class="note in">서버가 알아야 하는 값 → <b>쿠키</b><i>브라우저만 쓰는 값 → localStorage (기본적으로)</i></div></section>
+<section id="sc-outro" class="clip scene" data-start="131.108" data-duration="19.322" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">쿠키</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>서버가 Set-Cookie로 주고,
+브라우저가 요청마다 실어 보낸다</b></div><div class="row" id="ex2"><span class="no">2</span><b>수명은 Max-Age · Expires,
+범위는 Domain · Path</b></div><div class="row" id="ex3"><span class="no">3</span><b>Secure · SameSite는
+직접 적는다</b></div><div class="row" id="ex4"><span class="no">4</span><b>모든 요청에 실리니
+작게 유지</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="1.856" data-track-index="2"><span>씨에스, 쿠키!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.106" data-duration="1.138" data-track-index="2"><span>쿠키는 서버가 브라우저에</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="3.244" data-duration="2.090" data-track-index="2"><span>저장해 두는 작은 데이터예요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.334" data-duration="1.791" data-track-index="2"><span>상태가 없는 에이치티티피에서,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.125" data-duration="1.278" data-track-index="2"><span>서버가 누가 보낸 요청인지</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="8.403" data-duration="1.502" data-track-index="2"><span>이어 가게 해 줘요.</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="9.905" data-duration="1.474" data-track-index="2"><span>넷스케이프에서 시작했고,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="11.379" data-duration="1.297" data-track-index="2"><span>지금 표준은 2011년</span></div>
+<div id="cap-hook-8" class="clip cap" data-start="12.675" data-duration="2.935" data-track-index="2"><span>아이이티에프의 알에프씨 6265예요.</span></div>
+<div id="cap-problem-0" class="clip cap" data-start="15.985" data-duration="2.472" data-track-index="2"><span>에이치티티피는 요청마다 따로예요.</span></div>
+<div id="cap-problem-1" class="clip cap" data-start="18.457" data-duration="1.567" data-track-index="2"><span>페이지가 로그인을 요청하고,</span></div>
+<div id="cap-problem-2" class="clip cap" data-start="20.024" data-duration="1.521" data-track-index="2"><span>이어서 내 정보를 요청해도,</span></div>
+<div id="cap-problem-3" class="clip cap" data-start="21.545" data-duration="2.584" data-track-index="2"><span>서버는 두 요청이 같은 사람인지 몰라요.</span></div>
+<div id="cap-problem-4" class="clip cap" data-start="24.129" data-duration="2.008" data-track-index="2"><span>그래서 누구세요가 나와요.</span></div>
+<div id="cap-flow-0" class="clip cap" data-start="26.512" data-duration="1.744" data-track-index="2"><span>그래서 쿠키를 써요.</span></div>
+<div id="cap-flow-1" class="clip cap" data-start="28.256" data-duration="1.091" data-track-index="2"><span>로그인 응답에 셋 쿠키</span></div>
+<div id="cap-flow-2" class="clip cap" data-start="29.348" data-duration="1.474" data-track-index="2"><span>헤더로 세션 아이디를 보내면,</span></div>
+<div id="cap-flow-3" class="clip cap" data-start="30.822" data-duration="1.679" data-track-index="2"><span>브라우저가 저장해요.</span></div>
+<div id="cap-flow-4" class="clip cap" data-start="32.501" data-duration="1.521" data-track-index="2"><span>다음 요청부터는 쿠키 헤더에</span></div>
+<div id="cap-flow-5" class="clip cap" data-start="34.021" data-duration="1.670" data-track-index="2"><span>자동으로 실어 보내요.</span></div>
+<div id="cap-flow-6" class="clip cap" data-start="35.691" data-duration="2.773" data-track-index="2"><span>이제 서버가 민지님 안녕하세요라고 답해요.</span></div>
+<div id="cap-js-0" class="clip cap" data-start="38.839" data-duration="2.938" data-track-index="2"><span>자바스크립트에서는 도큐먼트 쿠키로 다뤄요.</span></div>
+<div id="cap-js-1" class="clip cap" data-start="41.777" data-duration="1.483" data-track-index="2"><span>테마 이퀄 다크를 대입하면,</span></div>
+<div id="cap-js-2" class="clip cap" data-start="43.261" data-duration="1.325" data-track-index="2"><span>이름이 다르니 덮어쓰지 않고</span></div>
+<div id="cap-js-3" class="clip cap" data-start="44.585" data-duration="1.716" data-track-index="2"><span>쿠키 하나가 추가돼요.</span></div>
+<div id="cap-js-4" class="clip cap" data-start="46.302" data-duration="1.418" data-track-index="2"><span>읽으면 이 페이지에서 보이는</span></div>
+<div id="cap-js-5" class="clip cap" data-start="47.720" data-duration="2.063" data-track-index="2"><span>쿠키가 한 줄로 전부 나와요.</span></div>
+<div id="cap-life-0" class="clip cap" data-start="50.158" data-duration="2.146" data-track-index="2"><span>쿠키는 언제까지 남을까요?</span></div>
+<div id="cap-life-1" class="clip cap" data-start="52.304" data-duration="1.390" data-track-index="2"><span>익스파이어스나 맥스 에이지가</span></div>
+<div id="cap-life-2" class="clip cap" data-start="53.693" data-duration="2.052" data-track-index="2"><span>없으면 세션 쿠키예요.</span></div>
+<div id="cap-life-3" class="clip cap" data-start="55.746" data-duration="2.565" data-track-index="2"><span>기본적으로 브라우저를 닫으면 사라져요.</span></div>
+<div id="cap-life-4" class="clip cap" data-start="58.311" data-duration="1.054" data-track-index="2"><span>맥스 에이지를 초 단위로</span></div>
+<div id="cap-life-5" class="clip cap" data-start="59.365" data-duration="1.455" data-track-index="2"><span>주면 영구 쿠키가 되고,</span></div>
+<div id="cap-life-6" class="clip cap" data-start="60.820" data-duration="2.528" data-track-index="2"><span>둘 다 있으면 맥스 에이지가 우선이에요.</span></div>
+<div id="cap-life-7" class="clip cap" data-start="63.348" data-duration="2.026" data-track-index="2"><span>0을 주면 바로 지워져요.</span></div>
+<div id="cap-scope-0" class="clip cap" data-start="65.749" data-duration="1.104" data-track-index="2"><span>어느 요청에 실릴지는</span></div>
+<div id="cap-scope-1" class="clip cap" data-start="66.853" data-duration="1.918" data-track-index="2"><span>도메인과 패스가 정해요.</span></div>
+<div id="cap-scope-2" class="clip cap" data-start="68.771" data-duration="1.362" data-track-index="2"><span>도메인을 안 적으면 쿠키를</span></div>
+<div id="cap-scope-3" class="clip cap" data-start="70.133" data-duration="1.791" data-track-index="2"><span>준 그 호스트에만 가요.</span></div>
+<div id="cap-scope-4" class="clip cap" data-start="71.924" data-duration="2.407" data-track-index="2"><span>도메인을 적으면 하위 도메인까지 함께 가서,</span></div>
+<div id="cap-scope-5" class="clip cap" data-start="74.331" data-duration="1.548" data-track-index="2"><span>오히려 넓어져요.</span></div>
+<div id="cap-scope-6" class="clip cap" data-start="75.880" data-duration="1.521" data-track-index="2"><span>패스는 경로를 좁히지만,</span></div>
+<div id="cap-scope-7" class="clip cap" data-start="77.400" data-duration="1.693" data-track-index="2"><span>보안 수단은 아니에요.</span></div>
+<div id="cap-attrs-0" class="clip cap" data-start="79.468" data-duration="1.847" data-track-index="2"><span>보안 속성도 있어요.</span></div>
+<div id="cap-attrs-1" class="clip cap" data-start="81.315" data-duration="2.799" data-track-index="2"><span>시큐어는 에이치티티피에스 요청에만 실어요.</span></div>
+<div id="cap-attrs-2" class="clip cap" data-start="84.114" data-duration="2.052" data-track-index="2"><span>세임사이트는 다른 사이트에서 시작된</span></div>
+<div id="cap-attrs-3" class="clip cap" data-start="86.166" data-duration="2.155" data-track-index="2"><span>요청에 쿠키를 실을지 정해요.</span></div>
+<div id="cap-attrs-4" class="clip cap" data-start="88.321" data-duration="2.108" data-track-index="2"><span>크롬 계열은 안 적으면 랙스로 다루지만,</span></div>
+<div id="cap-attrs-5" class="clip cap" data-start="90.429" data-duration="2.659" data-track-index="2"><span>브라우저마다 달라서 직접 적는 게 좋아요.</span></div>
+<div id="cap-attrs-6" class="clip cap" data-start="93.087" data-duration="0.951" data-track-index="2"><span>에이치티티피 온리는</span></div>
+<div id="cap-attrs-7" class="clip cap" data-start="94.039" data-duration="2.157" data-track-index="2"><span>자바스크립트가 못 읽게 막아요.</span></div>
+<div id="cap-third-0" class="clip cap" data-start="96.571" data-duration="2.491" data-track-index="2"><span>쿠키는 누가 줬는지로도 나뉘어요.</span></div>
+<div id="cap-third-1" class="clip cap" data-start="99.062" data-duration="2.090" data-track-index="2"><span>지금 보는 사이트가 준 건 퍼스트파티,</span></div>
+<div id="cap-third-2" class="clip cap" data-start="101.151" data-duration="1.744" data-track-index="2"><span>페이지 안 광고처럼 다른 사이트가</span></div>
+<div id="cap-third-3" class="clip cap" data-start="102.896" data-duration="2.052" data-track-index="2"><span>준 건 서드파티 쿠키예요.</span></div>
+<div id="cap-third-4" class="clip cap" data-start="104.948" data-duration="2.201" data-track-index="2"><span>사파리는 서드파티 쿠키를 기본으로 막고,</span></div>
+<div id="cap-third-5" class="clip cap" data-start="107.149" data-duration="2.752" data-track-index="2"><span>파이어폭스는 사이트별로 따로 보관해요.</span></div>
+<div id="cap-third-6" class="clip cap" data-start="109.901" data-duration="2.603" data-track-index="2"><span>크롬은 2025년에 없애려던 계획을 접어서,</span></div>
+<div id="cap-third-7" class="clip cap" data-start="112.504" data-duration="1.587" data-track-index="2"><span>기본으로 허용해요.</span></div>
+<div id="cap-storage-0" class="clip cap" data-start="114.466" data-duration="1.934" data-track-index="2"><span>로컬 스토리지와 가장 다른 점은,</span></div>
+<div id="cap-storage-1" class="clip cap" data-start="116.400" data-duration="1.306" data-track-index="2"><span>쿠키는 조건이 맞는 요청마다</span></div>
+<div id="cap-storage-2" class="clip cap" data-start="117.706" data-duration="1.928" data-track-index="2"><span>서버로 함께 간다는 거예요.</span></div>
+<div id="cap-storage-3" class="clip cap" data-start="119.634" data-duration="2.500" data-track-index="2"><span>그래서 크면 모든 요청이 무거워져요.</span></div>
+<div id="cap-storage-4" class="clip cap" data-start="122.134" data-duration="1.474" data-track-index="2"><span>쿠키 하나는 이름과 값을 합쳐</span></div>
+<div id="cap-storage-5" class="clip cap" data-start="123.608" data-duration="2.248" data-track-index="2"><span>4킬로바이트 정도가 한도예요.</span></div>
+<div id="cap-storage-6" class="clip cap" data-start="125.856" data-duration="1.828" data-track-index="2"><span>서버가 알아야 하는 값은 쿠키,</span></div>
+<div id="cap-storage-7" class="clip cap" data-start="127.684" data-duration="1.446" data-track-index="2"><span>브라우저만 쓰는 값은 로컬</span></div>
+<div id="cap-storage-8" class="clip cap" data-start="129.130" data-duration="1.728" data-track-index="2"><span>스토리지가 기본이에요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="131.233" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="132.726" data-duration="1.679" data-track-index="2"><span>쿠키는 서버가 셋 쿠키로 주고,</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="134.405" data-duration="1.194" data-track-index="2"><span>브라우저가 요청마다 실어</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="135.599" data-duration="1.903" data-track-index="2"><span>보내는 작은 데이터예요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="137.502" data-duration="2.183" data-track-index="2"><span>수명은 맥스 에이지와 익스파이어스로,</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="139.685" data-duration="2.285" data-track-index="2"><span>범위는 도메인과 패스로 정해요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="141.970" data-duration="2.854" data-track-index="2"><span>시큐어와 세임사이트는 직접 적어 주세요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="144.824" data-duration="2.472" data-track-index="2"><span>모든 요청에 실리니 작게 유지해요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="147.296" data-duration="2.129" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="150.43" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 15.36);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-problem", 15.985, 10.152);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 15.86);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 15.86);
+enter("#sc-flow", 26.512, 11.952);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 26.387);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 26.387);
+enter("#sc-js", 38.839, 10.944);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 38.714);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 38.714);
+enter("#sc-life", 50.158, 15.216);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 50.033);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 50.033);
+enter("#sc-scope", 65.749, 13.344);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 65.624);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 65.624);
+enter("#sc-attrs", 79.468, 16.728);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 79.343);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 79.343);
+enter("#sc-third", 96.571, 17.52);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 96.446);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 96.446);
+enter("#sc-storage", 114.466, 16.392);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 114.341);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 114.341);
+enter("#sc-outro", 131.233, 18.192);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 131.108);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 132.726);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 137.502);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 137.502);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 141.97);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 141.97);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 144.824);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 144.824);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 147.296 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 150.43, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

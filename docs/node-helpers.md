@@ -16,8 +16,10 @@ N.build(scenes, PROG, BRAND, CSS, outro=(EXEC, EXEC_SAID, EXEC_END))
 |---|---|
 | `jsrun(sid, lines, expect, mark=, pre=, hidden=, sm=)` | `pre`+`lines`+`hidden`을 `main.js`(일반 스크립트)로 저장해 `node`로 실행. 출력이 `expect`와 정확히 같아야 함. 화면엔 `lines`만 |
 | `jsfiles(sid, files, expect, entry="main.js", show=, mark=, sm=True)` | `{파일 이름: 줄 목록}`을 ES 모듈(`package.json`의 `"type": "module"`)로 저장해 `node entry` 실행·대조. 파일마다 이름 라벨 + 코드 블록. `mark`는 `{파일 이름: 줄 번호들}` |
+| `webrun(sid, files, expect, path="/", show=, mark=, pre=, hidden=, extra=, sm=True, wait=800)` | 브라우저 예제. `files`에 `server.js`(node:http, `.listen(3000)`은 빈 포트로 바뀜)와 `index.html` 등을 넣으면 서버를 띄우고 헤드리스 Chrome(`tools/chrome-console.mjs`, DevTools 프로토콜)으로 `http://localhost:<포트><path>`를 연다. load 뒤 `wait`ms까지 페이지가 찍은 콘솔 출력이 `expect`와 같아야 함. `pre`/`hidden`은 실행만 하고 그리지 않는 앞뒤 줄, `extra`는 그리지 않는 파일 전체(바로 앞 장면에 전체가 나온 코드만). `Content-Type` 없이 보내므로 페이지는 `<!doctype html>` + `<meta charset="utf-8">`로 시작한다 |
 | `jsshow(sid, lines, mark=, sm=, fname=)` | 실행 없이 그리기만(33자·하이라이트 적용). `examples.txt`에 "실행하지 않음" |
 | `NODE` | 확인한 Node.js 버전 문자열 (`v24.11.1`) |
+| `CHROME_VER` | 확인한 Chrome 버전 문자열 (`Google Chrome 157…`), `webrun`이 쓴다 |
 | `N.build(...)` | `javashorts.build()` + 파일 라벨 CSS + node용 `examples.txt` 머리말 |
 
 - 빌드가 멈추는 경우: 출력이 다름, 예외·0이 아닌 종료 코드, `TIMEOUT`(10초) 초과, 코드 줄 33자 초과(실행 전에 검사)

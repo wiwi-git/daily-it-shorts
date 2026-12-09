@@ -1,0 +1,112 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 브라우저 예제: node server.js 후 Chrome에서 http://localhost:3000 을 열고 개발자 도구 콘솔 확인 (확인한 브라우저: Google Chrome 157.0.8103.81, 헤드리스)
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 문제] server.js · index.html (node server.js 후 Chrome으로 localhost/ 열기) → 출력:
+//   1
+// ----- server.js -----
+const http = require('http');
+const fs = require('fs');
+http.createServer((req, res) =>
+  res.end(fs.readFileSync(
+    'index.html'))
+).listen(3000);
+// ----- index.html -----
+<!doctype html>
+<meta charset="utf-8">
+<div id="box"></div>
+<script type="module">
+// 다른 사용자가 쓴 댓글
+const comment = '<img src=x '
+  + 'onerror="console.log(1)">';
+box.innerHTML = comment;
+</script>
+
+
+// [2. 피해] server.js · index.html (node server.js 후 Chrome으로 localhost/ 열기) → 출력:
+//   sid=abc123
+// ----- server.js -----
+const http = require('http');
+const fs = require('fs');
+http.createServer((req, res) => {
+  res.setHeader('Set-Cookie',
+    'sid=abc123');
+  res.end(fs.readFileSync(
+    'index.html'));
+}).listen(3000);
+// ----- index.html -----
+<!doctype html>
+<meta charset="utf-8">
+<div id="box"></div>
+<script type="module">
+const comment = '<img src=x '
+  + 'onerror="console.log('
+  + 'document.cookie)">';
+box.innerHTML = comment;
+</script>
+
+
+// [3. 텍스트 콘텐트] index.html · server.js (node server.js 후 Chrome으로 localhost/ 열기) → 출력:
+//   &lt;img src=x onerror="console.log(1)"&gt;
+// ----- index.html -----
+<!doctype html>
+<meta charset="utf-8">
+<div id="box"></div>
+<script type="module">
+// 다른 사용자가 쓴 댓글
+const comment = '<img src=x '
+  + 'onerror="console.log(1)">';
+box.textContent = comment;
+console.log(box.innerHTML);
+</script>
+// ----- server.js -----
+const http = require('http');
+const fs = require('fs');
+http.createServer((req, res) =>
+  res.end(fs.readFileSync(
+    'index.html'))
+).listen(3000);
+
+
+// [3. 이스케이프] main.js → 출력:
+//   <p>&lt;img src=x onerror=&quot;console.log(1)&quot;&gt;</p>
+function escapeHtml(s) {
+  return s
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+const comment = '<img src=x '
+  + 'onerror="console.log(1)">';
+const safe = escapeHtml(comment);
+console.log(`<p>${safe}</p>`);
+
+
+// [4. 씨에스피] server.js · index.html (node server.js 후 Chrome으로 localhost/ 열기) → 출력:
+//   내 스크립트 실행
+// ----- server.js -----
+const http = require('http');
+const fs = require('fs');
+http.createServer((req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "script-src 'nonce-r4nd0m'");
+  res.end(fs.readFileSync(
+    'index.html'));
+}).listen(3000);
+// ----- index.html -----
+<!doctype html>
+<meta charset="utf-8">
+<div id="box"></div>
+<script nonce="r4nd0m">
+const comment = '<img src=x '
+  + 'onerror="console.log(1)">';
+box.innerHTML = comment;
+console.log('내 스크립트 실행');
+</script>
+

@@ -81,6 +81,54 @@ def jsfiles(sid, files, expect, entry="main.js", show=None, mark=None, sm=True):
     return "".join(f'<div class="jsfile in"><div class="fn">{html.escape(n)}</div>{b}</div>'
                    for n, b in blocks.items())
 
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME_VER = (subprocess.run([CHROME, "--version"], capture_output=True, text=True).stdout.strip()
+              if os.path.exists(CHROME) else "")
+DRIVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chrome-console.mjs")
+
+def webrun(sid, files, expect, path="/", show=None, mark=None, pre=None, hidden=None, extra=None, sm=True, wait=800):
+    """Browser example: `files` ({name: lines}, drawn in order) must hold server.js, a node:http server
+    whose `.listen(3000)` is swapped for a free port. It runs with node, then headless Chrome opens
+    http://localhost:<port><path> and everything the page logs (console.log, uncaught errors) until
+    `wait` ms after the load event must equal `expect`. `pre`/`hidden` ({name: lines}) are run but not
+    drawn, and `extra` ({name: lines}) whole files run but not drawn — only for code a scene just
+    before showed in full."""
+    import socket, time
+    if not CHROME_VER:
+        raise ValueError(f"{sid}: Google Chrome not found at {CHROME}")
+    mark, pre, hidden = mark or {}, pre or {}, hidden or {}
+    blocks = {n: code(files[n], mark.get(n, ()), sm, js=True).replace('class="code in', 'class="code', 1)
+              for n in (show or files)}
+    srcs = {n: _join(list(pre.get(n, ())) + list(ls) + list(hidden.get(n, ()))) for n, ls in files.items()}
+    srcs.update({n: _join(ls) for n, ls in (extra or {}).items()})
+    if "listen(3000)" not in srcs.get("server.js", ""):
+        raise ValueError(f"{sid}: server.js must end with .listen(3000)")
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    d = tempfile.mkdtemp(dir=J.TMP)
+    for n, src in srcs.items():
+        open(os.path.join(d, n), "w").write(src.replace("listen(3000)", f"listen({port})") if n == "server.js" else src)
+    srv = subprocess.Popen(["node", "server.js"], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        for _ in range(50):
+            try:
+                socket.create_connection(("127.0.0.1", port), 0.2).close(); break
+            except OSError:
+                if srv.poll() is not None:
+                    raise ValueError(f"{sid}: server.js stops with {srv.stderr.read().strip()!r}")
+                time.sleep(0.1)
+        r = subprocess.run(["node", DRIVER, f"http://localhost:{port}{path}", str(wait)],
+                           capture_output=True, text=True, timeout=TIMEOUT + 10)
+        if r.returncode:
+            raise ValueError(f"{sid}: chrome driver failed: {r.stderr.strip()}")
+    finally:
+        srv.kill()
+    _check(sid, r.stdout, expect)
+    rec = "".join(f"// ----- {n} -----\n{s}" for n, s in srcs.items())
+    J.EXAMPLES.append((sid, " · ".join(srcs) + f" (node server.js 후 Chrome으로 localhost{path} 열기)",
+                       rec, J.LAST["out"], None, None))
+    return "".join(f'<div class="jsfile in"><div class="fn">{html.escape(n)}</div>{b}</div>'
+                   for n, b in blocks.items())
+
 def jsshow(sid, lines, mark=(), sm=False, fname="main.js"):
     """JavaScript drawn without running (33 chars, JS colours); kept in examples.txt as not run."""
     J.EXAMPLES.append((sid, fname, _join(lines), "", "실행하지 않음 (보여 주기 전용)", None))
@@ -100,4 +148,6 @@ def build(scenes, PROG, BRAND, css="", outro=None, examples_header=None):
         f"자바스크립트(main.js): node main.js  (확인한 Node.js: {NODE})",
         '여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js',
         "자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main"]
+    if any("Chrome으로" in e[1] for e in J.EXAMPLES):
+        hdr.append(f"브라우저 예제: node server.js 후 Chrome에서 http://localhost:3000 을 열고 개발자 도구 콘솔 확인 (확인한 브라우저: {CHROME_VER}, 헤드리스)")
     J.build(scenes, PROG, BRAND, NODE_CSS + css, outro, hdr)

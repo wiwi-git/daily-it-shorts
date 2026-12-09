@@ -62,6 +62,9 @@
 | 2026-12-07 | CS: 노출 모듈 패턴 (Revealing Module · 전역 객체가 그대로 열린 문제 · 즉시 실행 함수와 클로저 · 이름만 골라 공개 · 원시값 복사 함정 · 공개 함수 덮어쓰기 함정 · ES 모듈 export와 실시간 바인딩 · 장단점) | 2:32 | [cs-revealing-module-shorts](cs-revealing-module-shorts) | [YouTube](https://youtube.com/shorts/Axmg6RH9LxI) |
 | 2026-12-08 | CS: MVP 패턴 (모델·뷰·프레젠터 · 한 함수에 섞인 문제 · 뷰↔프레젠터↔모델 구조 · 모델과 뷰 · 프레젠터가 잇는다 · 가짜 뷰로 테스트 · 약속(인터페이스) · 뷰가 판단하는 함정 · 장단점) | 2:36 | [cs-mvp-shorts](cs-mvp-shorts) | [YouTube](https://youtube.com/shorts/jAOYuzjF7AQ) |
 | 2026-12-09 | CS: MVVM 패턴 (모델·뷰·뷰모델 · 한 함수에 섞인 문제 · 뷰↔뷰모델↔모델 구조 · 바인딩 · 뷰모델 구현 · 뷰 없이 테스트 · 뷰 바꿔 끼우기 · 뷰모델이 출력하는 함정 · 장단점) | 2:33 | [cs-mvvm-shorts](cs-mvvm-shorts) | [YouTube](https://youtube.com/shorts/1IK2t5L0Dg8) |
+| 2026-12-09 | CS: 쿠키 (상태 없는 HTTP의 문제 · Set-Cookie와 Cookie 헤더 · document.cookie · 수명 Expires·Max-Age · 범위 Domain·Path · Secure·SameSite · 서드파티 쿠키 · localStorage와 비교) | 2:30 | [cs-cookie-shorts](cs-cookie-shorts) | [YouTube](https://youtube.com/shorts/CM8yeN40UxE) |
+| 2026-12-09 | CS: XSS 공격 (innerHTML로 실행되는 댓글 · 저장형·반사형·DOM 기반 · 쿠키 탈취 · textContent · 출력 이스케이프 · CSP nonce · 프레임워크 예외 · 여러 겹 방어) | 2:25 | [cs-xss-shorts](cs-xss-shorts) | [YouTube](https://youtube.com/shorts/Hzmgm_PbMZg) |
+| 2026-12-09 | CS: HttpOnly 쿠키 (JS로 읽히는 세션 쿠키 · XSS 탈취 · HttpOnly로 숨기기 · 요청에는 실림 · JS로 못 만듦 · XSS 자체는 못 막음 · OWASP 권장 조합 · localStorage와 비교) | 2:08 | [cs-httponly-shorts](cs-httponly-shorts) | [YouTube](https://youtube.com/shorts/PgXNYv1zZAw) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

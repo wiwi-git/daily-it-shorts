@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .desc { font-family: var(--mono); font-weight: 800; }
+.hook .desc small { display: block; font-family: var(--font); font-size: 40px; color: var(--mute); margin-top: 12px; }
+.hook .desc b { color: var(--orange); }
+.parts3 { font-family: var(--mono); font-size: 56px; font-weight: 800; background: var(--panel); border-radius: 24px;
+  padding: 24px 32px; }
+.parts3 b, .tok b { color: var(--ink); }
+.th { color: var(--blue); } .tp { color: var(--green); } .ts { color: var(--orange); }
+.src { font-size: 32px; color: var(--mute); margin: 0; line-height: 1.4; }
+.tok { font-family: var(--mono); font-size: 34px; line-height: 1.35; background: var(--panel); border-radius: 22px;
+  padding: 22px 28px; word-break: break-all; font-weight: 700; }
+.pts { display: flex; flex-direction: column; gap: 12px; }
+.pt { background: var(--panel); border-radius: 20px; padding: 16px 26px; display: grid;
+  grid-template-columns: 170px 1fr; grid-template-rows: auto auto; column-gap: 20px; align-items: center; border-left: 10px solid; }
+.pt b { font-size: 38px; grid-row: span 2; }
+.pt code { font-size: 30px; white-space: pre-wrap; color: var(--ink); }
+.pt span { font-size: 30px; color: var(--mute); font-weight: 700; }
+.pt.th { border-color: var(--blue); } .pt.tp { border-color: var(--green); } .pt.ts { border-color: var(--orange); }
+.code.sm { line-height: 1.2; font-size: 29px; padding: 10px 24px; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.duo .term, .term { font-size: 36px; line-height: 1.35; padding: 18px 28px 22px; }
+.term div { white-space: pre-wrap; word-break: break-all; }
+.term .ok { color: var(--green); }
+.term.sig .ok { color: var(--orange); font-size: 30px; }
+.warn, .note { font-size: 38px; padding: 20px 30px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.note b { color: var(--blue); } .warn b { color: var(--red); }
+.tlabel { font-size: 30px; margin: 0; }
+#sc-decode, #sc-helpers, #sc-sign, #sc-verify, #sc-forge, #sc-exp, #sc-trap { gap: 14px; }
+.tok.fake .tp { color: var(--red); }
+.term.sig.hd .ok { color: var(--blue); }
+.vs.pc .card { gap: 14px; border-top: 10px solid; }
+.vs.pc .card small { font-size: 40px; font-weight: 800; white-space: pre-wrap; line-height: 1.2; }
+.vs.pc .card p { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.35; white-space: pre-wrap;
+  background: #0b1220; border-radius: 16px; padding: 14px 18px; }
+.vs.pc .card.ok { border-color: var(--green); } .vs.pc .card.ok small { color: var(--green); }
+.vs.pc .card.ng { border-color: var(--red); } .vs.pc .card.ng small { color: var(--red); }
+.vs.pc .card.se { border-color: var(--blue); } .vs.pc .card.se small { color: var(--blue); }
+.vs.pc .card.jw { border-color: var(--orange); } .vs.pc .card.jw small { color: var(--orange); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="158.47" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>JWT</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="12.212" data-track-index="1"><div class="hook"><div class="pill in">CS · 웹 보안</div><h1 class="big in"><em>JWT</em></h1><p class="desc in">JSON Web Token<small>주고받을 <b>클레임</b>을 짧은 문자열 하나에 담는 형식</small></p><div class="parts3 in"><span class="th">헤더</span><b>.</b><span class="tp">페이로드</span><b>.</b><span class="ts">서명</span></div><p class="src in">IETF RFC 7519 (2015)</p></div></section>
+<section id="sc-parts" class="clip scene" data-start="12.212" data-duration="11.511" data-track-index="1"><div class="pill in">STEP 1 · 구조</div><h2 class="title in">점으로 나뉜 세 부분</h2><p class="desc in">로그인하면 서버가 주는 <b>토큰</b></p><div class="tok in "><span class="th">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span><b>.</b><span class="tp">eyJzdWIiOiJtaW5qaSIsInJvbGUiOiJ1c2VyIiwiZXhwIjoxNzY3MjI5MjAwfQ</span><b>.</b><span class="ts">SCypSM7tb1lk7LFbM_92XxVlbujPS-c6FVqgitMljQE</span></div><div class="pts in"><div class="pt th"><b>헤더</b><code>{&quot;alg&quot;:&quot;HS256&quot;,
+ &quot;typ&quot;:&quot;JWT&quot;}</code><span>서명 알고리즘</span></div><div class="pt tp"><b>페이로드</b><code>{&quot;sub&quot;:&quot;minji&quot;,
+ &quot;role&quot;:&quot;user&quot;,
+ &quot;exp&quot;:1767229200}</code><span>클레임 = 담긴 정보</span></div><div class="pt ts"><b>서명</b><code>헤더.페이로드를
+비밀키로 계산</code><span>위조 확인용</span></div></div></section>
+<section id="sc-decode" class="clip scene" data-start="23.723" data-duration="13.983" data-track-index="1"><div class="pill in">STEP 1 · 누구나 읽는다</div><h2 class="title in">암호화가 아니다</h2><p class="desc in"><b>Base64url</b>을 되돌리면 비밀키 없이 읽힌다</p><div class="tlabel in">token = 위의 토큰 문자열</div><div class="code in"><div class="ln"><span class="kw">const</span> read = part <span class="ar">=&gt;</span> JSON.parse(</div><div class="ln mk">  Buffer.<span class="kw">from</span>(part,</div><div class="ln mk">    <span class="st">'base64url'</span>));</div><div class="ln"><span class="kw">const</span> [h, p, s] =</div><div class="ln">  token.split(<span class="st">'.'</span>);</div><div class="ln mk">console.log(read(p));</div></div><div class="term"><i>실행 결과</i><div class="ok">{ sub: &#x27;minji&#x27;, role: &#x27;user&#x27;, exp: 1767229200 }</div></div><div class="warn in">비밀번호 · 개인정보는<br/><b>넣지 않는다</b></div></section>
+<section id="sc-helpers" class="clip scene" data-start="37.706" data-duration="15.687" data-track-index="1"><div class="pill in">STEP 2 · 서명 도구</div><h2 class="title in">b64 · hmac</h2><p class="desc in"><b>Base64url</b> 바꾸기 · <b>HMAC-SHA256</b> 계산</p><div class="code in"><div class="ln"><span class="kw">const</span> crypto = require(<span class="st">'crypto'</span>);</div><div class="ln"><span class="kw">const</span> SECRET = <span class="st">'my-secret'</span>;</div><div class="ln"><span class="kw">const</span> NOW = <span class="nu">1767225600</span>;</div><div class="ln mk"><span class="kw">const</span> b64 = obj <span class="ar">=&gt;</span> Buffer</div><div class="ln mk">  .<span class="kw">from</span>(JSON.stringify(obj))</div><div class="ln mk">  .toString(<span class="st">'base64url'</span>);</div><div class="ln mk"><span class="kw">const</span> hmac = data <span class="ar">=&gt;</span> crypto</div><div class="ln mk">  .createHmac(<span class="st">'sha256'</span>, SECRET)</div><div class="ln">  .update(data)</div><div class="ln">  .digest(<span class="st">'base64url'</span>);</div><div class="ln">console.log(b64({</div><div class="ln">  alg: <span class="st">'HS256'</span>, typ: <span class="st">'JWT'</span> }));</div></div><div class="term sig hd"><i>실행 결과</i><div class="ok">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</div></div><div class="note in">토큰의 <b>헤더</b> 부분과 같다</div></section>
+<section id="sc-sign" class="clip scene" data-start="53.393" data-duration="17.919" data-track-index="1"><div class="pill in">STEP 2 · 서명</div><h2 class="title in">HS256 = HMAC-SHA256</h2><p class="desc in"><b>헤더.페이로드</b>를 비밀키로 계산</p><div class="code in"><div class="ln"><span class="kw">function</span> sign(payload) {</div><div class="ln">  <span class="kw">const</span> h = b64({</div><div class="ln">    alg: <span class="st">'HS256'</span>, typ: <span class="st">'JWT'</span> });</div><div class="ln">  <span class="kw">const</span> p = b64(payload);</div><div class="ln mk">  <span class="kw">const</span> s = hmac(`${h}.${p}`);</div><div class="ln mk">  <span class="kw">return</span> `${h}.${p}.${s}`;</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> token = sign({</div><div class="ln">  sub: <span class="st">'minji'</span>, role: <span class="st">'user'</span>,</div><div class="ln">  exp: NOW + <span class="nu">3600</span> });</div><div class="ln">console.log(token.split(<span class="st">'.'</span>)[<span class="nu">2</span>]);</div></div><div class="term sig"><i>실행 결과</i><div class="ok">SCypSM7tb1lk7LFbM_92XxVlbujPS-c6FVqgitMljQE</div></div><div class="note in">앞 토큰의 서명과 <b>같다</b><i>실제 키: 32바이트 이상 무작위 값, 코드에 적지 않기<br/>공개키로 검증하는 방식도 있다</i></div></section>
+<section id="sc-verify" class="clip scene" data-start="71.312" data-duration="7.287" data-track-index="1"><div class="pill in">STEP 3 · 검증</div><h2 class="title in">서명을 다시 계산</h2><p class="desc in">받은 <b>헤더.페이로드</b>로 다시 계산해 맞춰 본다</p><div class="code in"><div class="ln"><span class="kw">function</span> verify(token, now) {</div><div class="ln">  <span class="kw">const</span> [h, p, s] =</div><div class="ln">    token.split(<span class="st">'.'</span>);</div><div class="ln">  <span class="kw">if</span> (read(h).alg !== <span class="st">'HS256'</span>)</div><div class="ln">    <span class="kw">return</span> <span class="st">'알고리즘 거부'</span>;</div><div class="ln mk">  <span class="kw">if</span> (hmac(`${h}.${p}`) !== s)</div><div class="ln mk">    <span class="kw">return</span> <span class="st">'서명 불일치'</span>;</div><div class="ln">  <span class="kw">if</span> (read(p).exp &lt;= now)</div><div class="ln">    <span class="kw">return</span> <span class="st">'만료'</span>;</div><div class="ln">  <span class="kw">return</span> <span class="st">'통과'</span>;</div><div class="ln">}</div><div class="ln">console.log(verify(token, NOW));</div></div><div class="term"><i>실행 결과</i><div class="ok">통과</div></div></section>
+<section id="sc-forge" class="clip scene" data-start="78.599" data-duration="6.975" data-track-index="1"><div class="pill in">STEP 3 · 위조</div><h2 class="title in">role만 admin으로</h2><p class="desc in">서명은 그대로 두고 <b>페이로드</b>만 바꾼다</p><div class="tok in fake"><span class="th">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span><b>.</b><span class="tp">eyJzdWIiOiJtaW5qaSIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc2NzIyOTIwMH0</span><b>.</b><span class="ts">SCypSM7tb1lk7LFbM_92XxVlbujPS-c6FVqgitMljQE</span></div><div class="code in"><div class="ln"><span class="kw">const</span> fake = b64({</div><div class="ln mk">  sub: <span class="st">'minji'</span>, role: <span class="st">'admin'</span>,</div><div class="ln">  exp: NOW + <span class="nu">3600</span> });</div><div class="ln">console.log(verify(</div><div class="ln">  `${h}.${fake}.${s}`, NOW));</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="ok">서명 불일치</div></div><div class="warn">비밀키 없이는<br/>서명을 <b>못 만든다</b></div></div></section>
+<section id="sc-exp" class="clip scene" data-start="85.574" data-duration="11.199" data-track-index="1"><div class="pill in">STEP 3 · 만료</div><h2 class="title in">exp = 끝나는 시각</h2><p class="desc in">1970-01-01 UTC부터 센 <b>초</b></p><div class="tlabel in">verify 안</div><div class="code in"><div class="ln mk">  <span class="kw">if</span> (read(p).exp &lt;= now)</div><div class="ln mk">    <span class="kw">return</span> <span class="st">'만료'</span>;</div></div><div class="tlabel in">같은 토큰을 1시간 뒤에</div><div class="code in"><div class="ln"><span class="cm">// exp = NOW + 3600 (1시간 뒤)</span></div><div class="ln">console.log(</div><div class="ln mk">  verify(token, NOW + <span class="nu">3600</span>));</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div class="ok">만료</div></div><div class="note">NOW는 예제용 고정값<i>실제로는 현재 시각</i></div></div></section>
+<section id="sc-session" class="clip scene" data-start="96.773" data-duration="15.807" data-track-index="1"><div class="pill in">STEP 4 · 세션과 비교</div><h2 class="title in">세션 ID vs JWT</h2><p class="desc in">어디에 <b>로그인 정보</b>가 있나</p><div class="vs pc in"><div class="card se"><small>세션 ID</small><p>서버가 저장하고
+요청마다 찾는다</p><p>서버에서 지우면
+바로 로그아웃</p></div><div class="card jw"><small>JWT</small><p>기본적으로 토큰을
+저장하지 않고
+서명만 확인</p><p>만료 전엔
+무효화가 어렵다</p></div></div><div class="note in">그래서 JWT는 <b>만료를 짧게</b> 잡는다</div></section>
+<section id="sc-trap" class="clip scene" data-start="112.580" data-duration="12.519" data-track-index="1"><div class="pill in">STEP 5 · 주의</div><h2 class="title in">alg: none 거부</h2><p class="desc in">헤더의 알고리즘을 <b>믿지 않는다</b></p><div class="tlabel in">verify 안 · HS256으로 고정</div><div class="code in"><div class="ln mk">  <span class="kw">if</span> (read(h).alg !== <span class="st">'HS256'</span>)</div><div class="ln mk">    <span class="kw">return</span> <span class="st">'알고리즘 거부'</span>;</div></div><div class="tlabel in">서명 없는 토큰</div><div class="code in"><div class="ln"><span class="kw">const</span> none = b64({</div><div class="ln mk">  alg: <span class="st">'none'</span>, typ: <span class="st">'JWT'</span> });</div><div class="ln">console.log(verify(</div><div class="ln">  `${none}.${fake}.`, NOW));</div></div><div class="term"><i>실행 결과</i><div class="ok">알고리즘 거부</div></div><div class="tlabel in">실무: 검증된 라이브러리에 정해 준다 (예: jsonwebtoken)</div><div class="code in"><div class="ln">jwt.verify(token, SECRET,</div><div class="ln mk">  { algorithms: [<span class="st">'HS256'</span>] });</div></div></section>
+<section id="sc-store" class="clip scene" data-start="125.099" data-duration="16.959" data-track-index="1"><div class="pill in">STEP 5 · 보관 위치</div><h2 class="title in">웹 스토리지 vs 쿠키</h2><p class="desc in"><b>XSS</b>: 끼워 넣은 스크립트가 내 페이지에서 실행</p><div class="vs pc in"><div class="card ng"><small>localStorage
+sessionStorage</small><p>JS가 언제든
+읽는다</p><p>XSS 한 번에
+토큰 유출</p></div><div class="card ok"><small>HttpOnly 쿠키
+(OWASP 권장)</small><p>JS가
+못 읽는다</p><p>Secure ·
+SameSite와 함께</p></div></div><div class="warn in">요청에 자동으로 실리니 <b>CSRF 대책</b>도<i>SameSite만으론 부족 · CSRF 토큰 등</i></div></section>
+<section id="sc-outro" class="clip scene" data-start="142.058" data-duration="16.412" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">JWT</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>JWT = 헤더.페이로드.서명</b></div><div class="row" id="ex2"><span class="no">2</span><b>페이로드는 누구나 읽는다
+→ 비밀은 넣지 않는다</b></div><div class="row" id="ex3"><span class="no">3</span><b>서명으로 위조를 알아내고,
+exp로 만료를 정한다</b></div><div class="row" id="ex4"><span class="no">4</span><b>알고리즘은 고정한다</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.220" data-track-index="2"><span>씨에스, 제이더블유티!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.470" data-duration="1.595" data-track-index="2"><span>제이슨 웹 토큰의 줄임말로,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.065" data-duration="1.772" data-track-index="2"><span>두 당사자가 주고받을 클레임을 짧은</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.838" data-duration="2.230" data-track-index="2"><span>문자열 하나에 담는 형식이에요.</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.067" data-duration="1.875" data-track-index="2"><span>2015년, 아이이티에프 알에프씨</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.942" data-duration="2.020" data-track-index="2"><span>칠오일구로 표준이 됐어요.</span></div>
+<div id="cap-parts-0" class="clip cap" data-start="12.337" data-duration="2.565" data-track-index="2"><span>로그인하면 서버가 이런 토큰을 줘요.</span></div>
+<div id="cap-parts-1" class="clip cap" data-start="14.902" data-duration="2.201" data-track-index="2"><span>점 두 개로 세 부분이 나뉘어요.</span></div>
+<div id="cap-parts-2" class="clip cap" data-start="17.104" data-duration="1.502" data-track-index="2"><span>헤더에는 서명 알고리즘이,</span></div>
+<div id="cap-parts-3" class="clip cap" data-start="18.606" data-duration="1.334" data-track-index="2"><span>페이로드에는 클레임,</span></div>
+<div id="cap-parts-4" class="clip cap" data-start="19.940" data-duration="1.847" data-track-index="2"><span>즉 토큰에 담긴 정보가 들어 있고,</span></div>
+<div id="cap-parts-5" class="clip cap" data-start="21.787" data-duration="1.686" data-track-index="2"><span>마지막이 서명이에요.</span></div>
+<div id="cap-decode-0" class="clip cap" data-start="23.848" data-duration="0.946" data-track-index="2"><span>가운데 페이로드를</span></div>
+<div id="cap-decode-1" class="clip cap" data-start="24.794" data-duration="1.819" data-track-index="2"><span>베이스64 유알엘로 되돌리면,</span></div>
+<div id="cap-decode-2" class="clip cap" data-start="26.613" data-duration="3.032" data-track-index="2"><span>토큰을 가진 누구나 비밀키 없이 서브 민지, 롤 유저,</span></div>
+<div id="cap-decode-3" class="clip cap" data-start="29.644" data-duration="2.208" data-track-index="2"><span>이엑스피까지 그대로 읽혀요.</span></div>
+<div id="cap-decode-4" class="clip cap" data-start="31.852" data-duration="2.938" data-track-index="2"><span>서명만 한 제이더블유티는 암호화가 아니에요.</span></div>
+<div id="cap-decode-5" class="clip cap" data-start="34.790" data-duration="2.666" data-track-index="2"><span>그래서 비밀번호 같은 값은 넣지 않아요.</span></div>
+<div id="cap-helpers-0" class="clip cap" data-start="37.831" data-duration="2.201" data-track-index="2"><span>서명을 직접 만들어 볼게요.</span></div>
+<div id="cap-helpers-1" class="clip cap" data-start="40.033" data-duration="1.800" data-track-index="2"><span>먼저 도구 두 개예요.</span></div>
+<div id="cap-helpers-2" class="clip cap" data-start="41.833" data-duration="2.313" data-track-index="2"><span>비64는 객체를 제이슨 문자열로 바꾼</span></div>
+<div id="cap-helpers-3" class="clip cap" data-start="44.146" data-duration="2.080" data-track-index="2"><span>뒤 베이스64 유알엘로 바꾸고,</span></div>
+<div id="cap-helpers-4" class="clip cap" data-start="46.227" data-duration="1.399" data-track-index="2"><span>에이치맥은 비밀키로 에이치맥</span></div>
+<div id="cap-helpers-5" class="clip cap" data-start="47.626" data-duration="1.959" data-track-index="2"><span>샤256을 계산해요.</span></div>
+<div id="cap-helpers-6" class="clip cap" data-start="49.585" data-duration="1.343" data-track-index="2"><span>헤더를 비64로 바꾸면</span></div>
+<div id="cap-helpers-7" class="clip cap" data-start="50.928" data-duration="2.215" data-track-index="2"><span>토큰의 첫 부분과 똑같아요.</span></div>
+<div id="cap-sign-0" class="clip cap" data-start="53.518" data-duration="2.401" data-track-index="2"><span>사인 함수는 헤더와 페이로드를 점으로 잇고,</span></div>
+<div id="cap-sign-1" class="clip cap" data-start="55.919" data-duration="2.310" data-track-index="2"><span>에이치맥으로 계산한 서명을 붙여요.</span></div>
+<div id="cap-sign-2" class="clip cap" data-start="58.229" data-duration="2.276" data-track-index="2"><span>이게 에이치에스 256이에요.</span></div>
+<div id="cap-sign-3" class="clip cap" data-start="60.505" data-duration="1.175" data-track-index="2"><span>나온 서명도 앞에서 본</span></div>
+<div id="cap-sign-4" class="clip cap" data-start="61.680" data-duration="1.940" data-track-index="2"><span>토큰의 서명과 똑같아요.</span></div>
+<div id="cap-sign-5" class="clip cap" data-start="63.621" data-duration="1.791" data-track-index="2"><span>실제 비밀키는 32바이트 이상의</span></div>
+<div id="cap-sign-6" class="clip cap" data-start="65.412" data-duration="1.203" data-track-index="2"><span>무작위 값을 쓰고,</span></div>
+<div id="cap-sign-7" class="clip cap" data-start="66.615" data-duration="1.996" data-track-index="2"><span>코드에 직접 적지 않아요.</span></div>
+<div id="cap-sign-8" class="clip cap" data-start="68.611" data-duration="2.451" data-track-index="2"><span>공개키로 검증하는 방식도 있어요.</span></div>
+<div id="cap-verify-0" class="clip cap" data-start="71.437" data-duration="1.347" data-track-index="2"><span>서버는 받은 토큰의 헤더와</span></div>
+<div id="cap-verify-1" class="clip cap" data-start="72.784" data-duration="1.828" data-track-index="2"><span>페이로드로 서명을 다시 계산해서,</span></div>
+<div id="cap-verify-2" class="clip cap" data-start="74.612" data-duration="1.900" data-track-index="2"><span>붙어 온 서명과 맞춰 봐요.</span></div>
+<div id="cap-verify-3" class="clip cap" data-start="76.512" data-duration="1.837" data-track-index="2"><span>원본 토큰은 통과예요.</span></div>
+<div id="cap-forge-0" class="clip cap" data-start="78.724" data-duration="2.317" data-track-index="2"><span>누군가 페이로드의 롤을 어드민으로 바꾸면,</span></div>
+<div id="cap-forge-1" class="clip cap" data-start="81.041" data-duration="2.276" data-track-index="2"><span>비밀키가 없어 서명을 새로 만들 수 없으니,</span></div>
+<div id="cap-forge-2" class="clip cap" data-start="83.317" data-duration="2.007" data-track-index="2"><span>서명 불일치로 거부돼요.</span></div>
+<div id="cap-exp-0" class="clip cap" data-start="85.699" data-duration="1.599" data-track-index="2"><span>이엑스피는 토큰이 끝나는 시각을</span></div>
+<div id="cap-exp-1" class="clip cap" data-start="87.297" data-duration="2.263" data-track-index="2"><span>초 단위로 적은 클레임이에요.</span></div>
+<div id="cap-exp-2" class="clip cap" data-start="89.561" data-duration="1.110" data-track-index="2"><span>같은 토큰도 그 시각이</span></div>
+<div id="cap-exp-3" class="clip cap" data-start="90.671" data-duration="1.968" data-track-index="2"><span>되면 만료로 거부돼요.</span></div>
+<div id="cap-exp-4" class="clip cap" data-start="92.639" data-duration="1.530" data-track-index="2"><span>예제는 시각을 고정했지만,</span></div>
+<div id="cap-exp-5" class="clip cap" data-start="94.169" data-duration="2.354" data-track-index="2"><span>실제로는 현재 시각과 비교해요.</span></div>
+<div id="cap-session-0" class="clip cap" data-start="96.898" data-duration="2.211" data-track-index="2"><span>세션 방식과 비교해 볼게요.</span></div>
+<div id="cap-session-1" class="clip cap" data-start="99.109" data-duration="1.399" data-track-index="2"><span>세션은 서버가 로그인 정보를</span></div>
+<div id="cap-session-2" class="clip cap" data-start="100.508" data-duration="2.267" data-track-index="2"><span>저장해 두고 요청마다 찾아요.</span></div>
+<div id="cap-session-3" class="clip cap" data-start="102.775" data-duration="1.642" data-track-index="2"><span>제이더블유티는 기본적으로 서버가</span></div>
+<div id="cap-session-4" class="clip cap" data-start="104.417" data-duration="1.567" data-track-index="2"><span>토큰을 따로 저장하지 않고,</span></div>
+<div id="cap-session-5" class="clip cap" data-start="105.984" data-duration="1.530" data-track-index="2"><span>서명만 확인해요.</span></div>
+<div id="cap-session-6" class="clip cap" data-start="107.514" data-duration="1.213" data-track-index="2"><span>대신 이미 준 토큰은 만료</span></div>
+<div id="cap-session-7" class="clip cap" data-start="108.726" data-duration="1.660" data-track-index="2"><span>전에 무효로 만들기 어려워서,</span></div>
+<div id="cap-session-8" class="clip cap" data-start="110.387" data-duration="1.943" data-track-index="2"><span>만료 시간을 짧게 잡아요.</span></div>
+<div id="cap-trap-0" class="clip cap" data-start="112.705" data-duration="1.959" data-track-index="2"><span>주의할 점 두 가지예요.</span></div>
+<div id="cap-trap-1" class="clip cap" data-start="114.664" data-duration="1.772" data-track-index="2"><span>먼저 알고리즘이에요.</span></div>
+<div id="cap-trap-2" class="clip cap" data-start="116.436" data-duration="1.968" data-track-index="2"><span>헤더를 알고리즘 논으로 바꾼 토큰은,</span></div>
+<div id="cap-trap-3" class="clip cap" data-start="118.405" data-duration="2.938" data-track-index="2"><span>에이치에스 256으로 고정해 둬서 거부돼요.</span></div>
+<div id="cap-trap-4" class="clip cap" data-start="121.343" data-duration="1.679" data-track-index="2"><span>실무에서는 검증된 라이브러리에</span></div>
+<div id="cap-trap-5" class="clip cap" data-start="123.022" data-duration="1.827" data-track-index="2"><span>알고리즘을 정해 줘요.</span></div>
+<div id="cap-store-0" class="clip cap" data-start="125.224" data-duration="1.978" data-track-index="2"><span>다음은 보관 위치예요.</span></div>
+<div id="cap-store-1" class="clip cap" data-start="127.202" data-duration="1.269" data-track-index="2"><span>토큰을 로컬 스토리지 같은</span></div>
+<div id="cap-store-2" class="clip cap" data-start="128.470" data-duration="1.147" data-track-index="2"><span>웹 스토리지에 두면,</span></div>
+<div id="cap-store-3" class="clip cap" data-start="129.618" data-duration="1.110" data-track-index="2"><span>끼워 넣은 스크립트,</span></div>
+<div id="cap-store-4" class="clip cap" data-start="130.728" data-duration="2.584" data-track-index="2"><span>즉 엑스에스에스가 그대로 읽어 가요.</span></div>
+<div id="cap-store-5" class="clip cap" data-start="133.312" data-duration="1.716" data-track-index="2"><span>그래서 오와스프는 자바스크립트가 못</span></div>
+<div id="cap-store-6" class="clip cap" data-start="135.028" data-duration="2.575" data-track-index="2"><span>읽는 에이치티티피 온리 쿠키를 권해요.</span></div>
+<div id="cap-store-7" class="clip cap" data-start="137.603" data-duration="1.763" data-track-index="2"><span>쿠키는 요청에 자동으로 실리니,</span></div>
+<div id="cap-store-8" class="clip cap" data-start="139.366" data-duration="2.442" data-track-index="2"><span>씨에스알에프 대책도 함께 챙겨요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="142.183" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="143.676" data-duration="1.828" data-track-index="2"><span>제이더블유티는 헤더, 페이로드,</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="145.504" data-duration="1.716" data-track-index="2"><span>서명 세 부분이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="147.220" data-duration="1.297" data-track-index="2"><span>페이로드는 누구나 읽으니</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="148.517" data-duration="1.623" data-track-index="2"><span>비밀을 넣지 않아요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="150.140" data-duration="1.446" data-track-index="2"><span>서명으로 위조를 알아내고,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="151.586" data-duration="1.996" data-track-index="2"><span>이엑스피로 만료를 정해요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="153.582" data-duration="1.772" data-track-index="2"><span>알고리즘은 고정해요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="155.355" data-duration="2.116" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="158.47" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 11.712);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-parts", 12.337, 11.136);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 12.212);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 12.212);
+enter("#sc-decode", 23.848, 13.608);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 23.723);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 23.723);
+enter("#sc-helpers", 37.831, 15.312);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 37.706);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 37.706);
+enter("#sc-sign", 53.518, 17.544);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 53.393);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 53.393);
+enter("#sc-verify", 71.437, 6.912);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 71.312);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 71.312);
+enter("#sc-forge", 78.724, 6.6);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 78.599);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 78.599);
+enter("#sc-exp", 85.699, 10.824);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 85.574);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 85.574);
+enter("#sc-session", 96.898, 15.432);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 96.773);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 96.773);
+enter("#sc-trap", 112.705, 12.144);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 112.58);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 112.58);
+enter("#sc-store", 125.224, 16.584);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 125.099);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 125.099);
+enter("#sc-outro", 142.183, 15.288);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 142.058);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 143.676);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 147.22);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 147.22);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 150.14);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 150.14);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 153.582);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 153.582);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 155.355 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 158.47, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

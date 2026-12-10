@@ -101,4 +101,4 @@ SQL 영상은 [docs/sql-helpers.md](docs/sql-helpers.md). 공통 화면 요소:
 
 ### Domain docs
 
-단일 컨텍스트: 루트 `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
+분야별 용어집: 루트 `GLOSSARY-MAP.md`가 `docs/glossary/<분야>.md`(자바·클로저·디자인 패턴·웹)를 가리킨다. 새 용어는 해당 분야 파일에 적는다. 결정 기록은 `docs/adr/`. See `docs/agents/domain.md`.

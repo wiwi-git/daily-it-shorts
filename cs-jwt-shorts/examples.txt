@@ -1,0 +1,248 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 누구나 읽는다] main.js → 출력:
+//   { sub: 'minji', role: 'user', exp: 1767229200 }
+const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtaW5qaSIsInJvbGUiOiJ1c2VyIiwiZXhwIjoxNzY3MjI5MjAwfQ.SCypSM7tb1lk7LFbM_92XxVlbujPS-c6FVqgitMljQE';
+const read = part => JSON.parse(
+  Buffer.from(part,
+    'base64url'));
+const [h, p, s] =
+  token.split('.');
+console.log(read(p));
+
+
+// [2. 서명 도구] main.js → 출력:
+//   eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+const crypto = require('crypto');
+const SECRET = 'my-secret';
+const NOW = 1767225600;
+const b64 = obj => Buffer
+  .from(JSON.stringify(obj))
+  .toString('base64url');
+const hmac = data => crypto
+  .createHmac('sha256', SECRET)
+  .update(data)
+  .digest('base64url');
+console.log(b64({
+  alg: 'HS256', typ: 'JWT' }));
+
+
+// [2. 서명] main.js → 출력:
+//   SCypSM7tb1lk7LFbM_92XxVlbujPS-c6FVqgitMljQE
+const crypto = require('crypto');
+const SECRET = 'my-secret';
+const NOW = 1767225600;
+const b64 = obj => Buffer
+  .from(JSON.stringify(obj))
+  .toString('base64url');
+const hmac = data => crypto
+  .createHmac('sha256', SECRET)
+  .update(data)
+  .digest('base64url');
+function sign(payload) {
+  const h = b64({
+    alg: 'HS256', typ: 'JWT' });
+  const p = b64(payload);
+  const s = hmac(`${h}.${p}`);
+  return `${h}.${p}.${s}`;
+}
+const token = sign({
+  sub: 'minji', role: 'user',
+  exp: NOW + 3600 });
+console.log(token.split('.')[2]);
+
+
+// [3. 검증] main.js → 출력:
+//   통과
+const crypto = require('crypto');
+const SECRET = 'my-secret';
+const NOW = 1767225600;
+const b64 = obj => Buffer
+  .from(JSON.stringify(obj))
+  .toString('base64url');
+const hmac = data => crypto
+  .createHmac('sha256', SECRET)
+  .update(data)
+  .digest('base64url');
+function sign(payload) {
+  const h = b64({
+    alg: 'HS256', typ: 'JWT' });
+  const p = b64(payload);
+  const s = hmac(`${h}.${p}`);
+  return `${h}.${p}.${s}`;
+}
+const token = sign({
+  sub: 'minji', role: 'user',
+  exp: NOW + 3600 });
+const read = part => JSON.parse(
+  Buffer.from(part,
+    'base64url'));
+const [h, p, s] =
+  token.split('.');
+function verify(token, now) {
+  const [h, p, s] =
+    token.split('.');
+  if (read(h).alg !== 'HS256')
+    return '알고리즘 거부';
+  if (hmac(`${h}.${p}`) !== s)
+    return '서명 불일치';
+  if (read(p).exp <= now)
+    return '만료';
+  return '통과';
+}
+console.log(verify(token, NOW));
+
+
+// [3. 위조] main.js → 출력:
+//   서명 불일치
+const crypto = require('crypto');
+const SECRET = 'my-secret';
+const NOW = 1767225600;
+const b64 = obj => Buffer
+  .from(JSON.stringify(obj))
+  .toString('base64url');
+const hmac = data => crypto
+  .createHmac('sha256', SECRET)
+  .update(data)
+  .digest('base64url');
+function sign(payload) {
+  const h = b64({
+    alg: 'HS256', typ: 'JWT' });
+  const p = b64(payload);
+  const s = hmac(`${h}.${p}`);
+  return `${h}.${p}.${s}`;
+}
+const token = sign({
+  sub: 'minji', role: 'user',
+  exp: NOW + 3600 });
+const read = part => JSON.parse(
+  Buffer.from(part,
+    'base64url'));
+const [h, p, s] =
+  token.split('.');
+function verify(token, now) {
+  const [h, p, s] =
+    token.split('.');
+  if (read(h).alg !== 'HS256')
+    return '알고리즘 거부';
+  if (hmac(`${h}.${p}`) !== s)
+    return '서명 불일치';
+  if (read(p).exp <= now)
+    return '만료';
+  return '통과';
+}
+const fake = b64({
+  sub: 'minji', role: 'admin',
+  exp: NOW + 3600 });
+console.log(verify(
+  `${h}.${fake}.${s}`, NOW));
+
+
+// [3. 만료] main.js → 실행하지 않음 (보여 주기 전용)
+  if (read(p).exp <= now)
+    return '만료';
+
+
+// [3. 만료] main.js → 출력:
+//   만료
+const crypto = require('crypto');
+const SECRET = 'my-secret';
+const NOW = 1767225600;
+const b64 = obj => Buffer
+  .from(JSON.stringify(obj))
+  .toString('base64url');
+const hmac = data => crypto
+  .createHmac('sha256', SECRET)
+  .update(data)
+  .digest('base64url');
+function sign(payload) {
+  const h = b64({
+    alg: 'HS256', typ: 'JWT' });
+  const p = b64(payload);
+  const s = hmac(`${h}.${p}`);
+  return `${h}.${p}.${s}`;
+}
+const token = sign({
+  sub: 'minji', role: 'user',
+  exp: NOW + 3600 });
+const read = part => JSON.parse(
+  Buffer.from(part,
+    'base64url'));
+const [h, p, s] =
+  token.split('.');
+function verify(token, now) {
+  const [h, p, s] =
+    token.split('.');
+  if (read(h).alg !== 'HS256')
+    return '알고리즘 거부';
+  if (hmac(`${h}.${p}`) !== s)
+    return '서명 불일치';
+  if (read(p).exp <= now)
+    return '만료';
+  return '통과';
+}
+// exp = NOW + 3600 (1시간 뒤)
+console.log(
+  verify(token, NOW + 3600));
+
+
+// [5. 주의] main.js → 실행하지 않음 (보여 주기 전용)
+  if (read(h).alg !== 'HS256')
+    return '알고리즘 거부';
+
+
+// [5. 주의] main.js → 출력:
+//   알고리즘 거부
+const crypto = require('crypto');
+const SECRET = 'my-secret';
+const NOW = 1767225600;
+const b64 = obj => Buffer
+  .from(JSON.stringify(obj))
+  .toString('base64url');
+const hmac = data => crypto
+  .createHmac('sha256', SECRET)
+  .update(data)
+  .digest('base64url');
+function sign(payload) {
+  const h = b64({
+    alg: 'HS256', typ: 'JWT' });
+  const p = b64(payload);
+  const s = hmac(`${h}.${p}`);
+  return `${h}.${p}.${s}`;
+}
+const token = sign({
+  sub: 'minji', role: 'user',
+  exp: NOW + 3600 });
+const read = part => JSON.parse(
+  Buffer.from(part,
+    'base64url'));
+const [h, p, s] =
+  token.split('.');
+function verify(token, now) {
+  const [h, p, s] =
+    token.split('.');
+  if (read(h).alg !== 'HS256')
+    return '알고리즘 거부';
+  if (hmac(`${h}.${p}`) !== s)
+    return '서명 불일치';
+  if (read(p).exp <= now)
+    return '만료';
+  return '통과';
+}
+const fake = b64({
+  sub: 'minji', role: 'admin',
+  exp: NOW + 3600 });
+const none = b64({
+  alg: 'none', typ: 'JWT' });
+console.log(verify(
+  `${none}.${fake}.`, NOW));
+
+
+// [5. 주의] main.js → 실행하지 않음 (보여 주기 전용)
+jwt.verify(token, SECRET,
+  { algorithms: ['HS256'] });
+

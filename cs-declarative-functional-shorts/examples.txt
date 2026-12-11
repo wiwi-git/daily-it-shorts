@@ -1,0 +1,104 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 명령형] main.js → 출력:
+//   24300
+const prices =
+  [3000, 12000, 8000, 15000];
+let total = 0;
+for (const p of prices) {
+  if (p >= 10000) {
+    total += p * 0.9;
+  }
+}
+console.log(total);
+
+
+// [1. 선언형] main.js → 출력:
+//   24300
+const prices =
+  [3000, 12000, 8000, 15000];
+const total = prices
+  .filter(p => p >= 10000)
+  .map(p => p * 0.9)
+  .reduce((s, p) => s + p, 0);
+console.log(total);
+
+
+// [2. 순수 함수] main.js → 출력:
+//   10800
+//   21600
+let total = 0;
+function addSale(p) {
+  total += p * 0.9;
+  return total;
+}
+console.log(addSale(12000));
+console.log(addSale(12000));
+
+
+// [2. 순수 함수] main.js → 출력:
+//   10800
+//   10800
+const sale = p => p * 0.9;
+console.log(sale(12000));
+console.log(sale(12000));
+
+
+// [3. 불변성] main.js → 출력:
+//   4
+//   5
+//   5
+const prices =
+  [3000, 12000, 8000, 15000];
+const added = [...prices, 20000];
+console.log(prices.length); // 4
+console.log(added.length);  // 5
+prices.push(20000);
+console.log(prices.length); // 5
+
+
+// [4. 고차 함수] main.js → 출력:
+//   true
+//   [ 12000, 15000 ]
+const prices =
+  [3000, 12000, 8000, 15000];
+const over = min =>
+  p => p >= min;
+const over10k = over(10000);
+console.log(over10k(12000));
+console.log(
+  prices.filter(over10k));
+
+
+// [4. 함수 조합] main.js → 출력:
+//   24300
+const prices =
+  [3000, 12000, 8000, 15000];
+const isBig = p => p >= 10000;
+const discount = p => p * 0.9;
+const sum = (s, p) => s + p;
+const total = prices
+  .filter(isBig)
+  .map(discount)
+  .reduce(sum, 0);
+console.log(total);
+
+
+// [5. 주의] main.js → 출력:
+//   [ 15000, 12000, 8000, 3000 ]
+//   [ 3000, 12000, 8000, 15000 ]
+//   [ 15000, 12000, 8000, 3000 ]
+const prices =
+  [3000, 12000, 8000, 15000];
+const desc = (a, b) => b - a;
+const sorted =
+  prices.toSorted(desc);
+console.log(sorted); // 새 배열
+console.log(prices); // 그대로
+prices.sort(desc);
+console.log(prices); // 바뀜
+

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .desc { font-weight: 800; }
+.hook .desc small { display: block; font-size: 40px; color: var(--mute); margin-top: 12px; }
+.hook .desc b { color: var(--orange); }
+.chips.four span { font-size: 44px; padding: 14px 30px; font-weight: 800; }
+.src { font-size: 32px; color: var(--mute); margin: 0; line-height: 1.4; }
+.c1 { color: var(--blue) !important; } .c2 { color: var(--green) !important; } .c3 { color: var(--violet) !important; }
+.c4 { color: var(--red) !important; }
+.term { font-size: 36px; line-height: 1.35; padding: 18px 28px 22px; }
+.term div { white-space: pre-wrap; }
+.term .ok { color: var(--green); }
+.warn, .note { font-size: 38px; padding: 20px 30px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.note b { color: var(--blue); } .warn b { color: var(--red); }
+.tlabel { font-size: 30px; margin: 0; }
+.note.tight { font-size: 32px; padding: 12px 24px; }
+#sc-encap .term { padding: 12px 24px 14px; }
+#sc-procedural, #sc-object, #sc-encap, #sc-abstract, #sc-abstract-use, #sc-inherit, #sc-poly, #sc-trap, #sc-trap-fix, #sc-trap-swap { gap: 14px; }
+.res span { font-family: var(--mono); color: var(--blue); }
+.vs.ab .card { gap: 10px; border-top: 10px solid; }
+.vs.ab .card small { font-size: 42px; font-weight: 800; }
+.vs.ab .card p { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.35; white-space: pre-wrap; }
+.vs.ab .card.en { border-color: var(--orange); } .vs.ab .card.en small { color: var(--orange); }
+.vs.ab .card.ab { border-color: var(--blue); } .vs.ab .card.ab small { color: var(--blue); }
+#sc-outro .row { font-size: 42px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="168.98" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>객체지향</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="20.924" data-track-index="1"><div class="hook"><div class="pill in">CS · 프로그래밍 패러다임</div><h1 class="big in"><em>객체지향</em><br/>프로그래밍</h1><p class="desc in"><b>데이터</b>와 <b>동작</b>을 객체로 묶는다<small>객체끼리 협력해 프로그램을 만든다</small></p><div class="chips four in"><span>캡슐화</span><span>추상화</span><span>상속</span><span>다형성</span></div><p class="src in">객체 · 클래스: Simula 67 (1967)<br/>이름 "객체지향": Alan Kay · Smalltalk</p></div></section>
+<section id="sc-procedural" class="clip scene" data-start="20.924" data-duration="13.815" data-track-index="1"><div class="pill in">STEP 1 · 절차형</div><h2 class="title in">데이터와 함수가 따로</h2><p class="desc in">잔액이 <b>바깥에 열려</b> 있다</p><div class="code in"><div class="ln"><span class="kw">let</span> balance = <span class="nu">10000</span>;</div><div class="ln"><span class="kw">function</span> withdraw(n) {</div><div class="ln">  <span class="kw">if</span> (n &gt; balance) <span class="kw">return</span>;</div><div class="ln">  balance -= n;</div><div class="ln">}</div><div class="ln">withdraw(<span class="nu">3000</span>);</div><div class="ln">console.log(balance);</div><div class="ln mk">balance = -<span class="nu">100</span>; <span class="cm">// 아무나 바꾼다</span></div><div class="ln">console.log(balance);</div></div><div class="term"><i>실행 결과</i><div class="ok">7000</div><div class="ok">-100</div></div></section>
+<section id="sc-object" class="clip scene" data-start="34.739" data-duration="14.631" data-track-index="1"><div class="pill in">STEP 1 · 클래스와 객체</div><h2 class="title in">틀은 하나, 상태는 따로</h2><p class="desc in"><b>클래스</b> = 틀 · <b>객체</b> = new로 찍어 낸 것</p><div class="code in"><div class="ln"><span class="kw">class</span> <span class="c1">Account</span> {</div><div class="ln">  constructor(money) {</div><div class="ln">    <span class="kw">this</span>.balance = money;</div><div class="ln">  }</div><div class="ln">  deposit(n) {</div><div class="ln">    <span class="kw">this</span>.balance += n;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln mk"><span class="kw">const</span> a = <span class="kw">new</span> <span class="c1">Account</span>(<span class="nu">10000</span>);</div><div class="ln mk"><span class="kw">const</span> b = <span class="kw">new</span> <span class="c1">Account</span>(<span class="nu">5000</span>);</div><div class="ln">a.deposit(<span class="nu">2000</span>);</div><div class="ln">console.log(a.balance);</div><div class="ln">console.log(b.balance);</div></div><div class="term"><i>실행 결과</i><div class="ok">12000</div><div class="ok">5000</div></div></section>
+<section id="sc-encap" class="clip scene" data-start="49.370" data-duration="18.039" data-track-index="1"><div class="pill in">STEP 2 · 캡슐화</div><h2 class="title in">숨기고 지킨다</h2><p class="desc in"><b>#</b> = 클래스 바깥에서 못 보는 비공개 필드</p><div class="code in sm"><div class="ln"><span class="kw">class</span> <span class="c1">Account</span> {</div><div class="ln mk">  #balance = <span class="nu">10000</span>;</div><div class="ln">  withdraw(n) {</div><div class="ln mk">    <span class="kw">if</span> (n &gt; <span class="kw">this</span>.#balance)</div><div class="ln">      <span class="kw">return</span>;</div><div class="ln">    <span class="kw">this</span>.#balance -= n;</div><div class="ln">  }</div><div class="ln">  getBalance() {</div><div class="ln">    <span class="kw">return</span> <span class="kw">this</span>.#balance;</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> a = <span class="kw">new</span> <span class="c1">Account</span>();</div><div class="ln">a.withdraw(<span class="nu">50000</span>); <span class="cm">// 거절</span></div><div class="ln">console.log(a.getBalance());</div><div class="ln">console.log(a.balance);</div></div><div class="term"><i>실행 결과</i><div class="ok">10000</div><div class="ok">undefined</div></div><div class="note tight in"><b>_balance</b>는 관례일 뿐 · 바깥에서 바뀐다</div></section>
+<section id="sc-abstract" class="clip scene" data-start="67.409" data-duration="8.727" data-track-index="1"><div class="pill in">STEP 3 · 추상화</div><h2 class="title in">안쪽 사정은 클래스 안에</h2><p class="desc in">거래 기록(<b>#log</b>)은 밖에서 몰라도 된다</p><div class="code in sm"><div class="ln"><span class="kw">class</span> <span class="c1">Account</span> {</div><div class="ln">  #balance;</div><div class="ln mk">  #log = [];</div><div class="ln">  constructor(money) {</div><div class="ln">    <span class="kw">this</span>.#balance = money;</div><div class="ln">  }</div><div class="ln">  deposit(n) {</div><div class="ln">    <span class="kw">this</span>.#balance += n;</div><div class="ln mk">    <span class="kw">this</span>.#log.push(`+${n}`);</div><div class="ln">  }</div><div class="ln">  withdraw(n) {</div><div class="ln">    <span class="kw">if</span> (n &gt; <span class="kw">this</span>.#balance)</div><div class="ln">      <span class="kw">return</span>;</div><div class="ln">    <span class="kw">this</span>.#balance -= n;</div><div class="ln mk">    <span class="kw">this</span>.#log.push(`-${n}`);</div><div class="ln">  }</div><div class="ln">  getBalance() {</div><div class="ln">    <span class="kw">return</span> <span class="kw">this</span>.#balance;</div><div class="ln">  }</div><div class="ln">}</div></div></section>
+<section id="sc-abstract-use" class="clip scene" data-start="76.136" data-duration="11.655" data-track-index="1"><div class="pill in">STEP 3 · 추상화</div><h2 class="title in">필요한 것만 드러낸다</h2><p class="desc in">쓰는 쪽은 메서드 <b>세 개</b>만 안다</p><div class="tlabel in">Account = 앞의 클래스</div><div class="code in"><div class="ln"><span class="kw">const</span> a = <span class="kw">new</span> <span class="c1">Account</span>(<span class="nu">10000</span>);</div><div class="ln mk">a.deposit(<span class="nu">3000</span>);</div><div class="ln mk">a.withdraw(<span class="nu">2000</span>);</div><div class="ln mk">console.log(a.getBalance());</div></div><div class="term"><i>실행 결과</i><div class="ok">11000</div></div><div class="res in"><span>deposit</span><span>withdraw</span><span>getBalance</span></div><div class="vs ab in"><div class="card en"><small>캡슐화</small><p>상태를
+숨기고 지킨다</p></div><div class="card ab"><small>추상화</small><p>필요한 것만
+드러낸다</p></div></div></section>
+<section id="sc-inherit" class="clip scene" data-start="87.791" data-duration="16.623" data-track-index="1"><div class="pill in">STEP 4 · 상속</div><h2 class="title in">부모를 이어받는다</h2><p class="desc in"><b>extends</b>로 잇고 <b>super</b>로 부모 생성자</p><div class="tlabel in">Account = 앞의 클래스</div><div class="code in sm"><div class="ln mk"><span class="kw">class</span> <span class="c2">Savings</span> extends <span class="c1">Account</span> {</div><div class="ln">  constructor(money, rate) {</div><div class="ln mk">    super(money);</div><div class="ln">    <span class="kw">this</span>.rate = rate;</div><div class="ln">  }</div><div class="ln">  addInterest() {</div><div class="ln">    <span class="kw">const</span> b = <span class="kw">this</span>.getBalance();</div><div class="ln">    <span class="kw">this</span>.deposit(b * <span class="kw">this</span>.rate);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> s =</div><div class="ln">  <span class="kw">new</span> <span class="c2">Savings</span>(<span class="nu">10000</span>, <span class="nu">0.01</span>);</div><div class="ln mk">s.withdraw(<span class="nu">2000</span>); <span class="cm">// 부모 것</span></div><div class="ln">s.addInterest();</div><div class="ln">console.log(s.getBalance());</div></div><div class="term"><i>실행 결과</i><div class="ok">8080</div></div></section>
+<section id="sc-poly" class="clip scene" data-start="104.414" data-duration="16.695" data-track-index="1"><div class="pill in">STEP 4 · 다형성</div><h2 class="title in">같은 호출, 다른 동작</h2><p class="desc in">부모 메서드를 다시 정의 = <b>오버라이딩</b></p><div class="tlabel in">Account = 앞의 클래스</div><div class="code in sm"><div class="ln"><span class="kw">class</span> <span class="c2">Savings</span> extends <span class="c1">Account</span> {</div><div class="ln mk">  withdraw(n) {</div><div class="ln">    console.log(<span class="st">'적금은 출금 불가'</span>);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> list = [</div><div class="ln">  <span class="kw">new</span> <span class="c1">Account</span>(<span class="nu">10000</span>),</div><div class="ln">  <span class="kw">new</span> <span class="c2">Savings</span>(<span class="nu">10000</span>),</div><div class="ln">];</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> a <span class="kw">of</span> list) {</div><div class="ln mk">  a.withdraw(<span class="nu">3000</span>);</div><div class="ln">  console.log(a.getBalance());</div><div class="ln">}</div></div><div class="term"><i>실행 결과</i><div class="ok">7000</div><div class="ok">적금은 출금 불가</div><div class="ok">10000</div></div></section>
+<section id="sc-trap" class="clip scene" data-start="121.109" data-duration="13.095" data-track-index="1"><div class="pill in">STEP 5 · 주의</div><h2 class="title in">계좌는 문자 발송기가 아니다</h2><p class="desc in">상속은 <b>자식이 부모의 한 종류</b>일 때만</p><div class="code in sm"><div class="ln"><span class="kw">class</span> <span class="c3">Sms</span> {</div><div class="ln">  send(text) {</div><div class="ln">    console.log(<span class="st">'[문자]'</span>, text);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln mk"><span class="kw">class</span> <span class="c1">Account</span> extends <span class="c3">Sms</span> {</div><div class="ln">  withdraw(n) {</div><div class="ln">    <span class="kw">this</span>.send(`${n}원 출금`);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> a = <span class="kw">new</span> <span class="c1">Account</span>();</div><div class="ln">a.withdraw(<span class="nu">3000</span>);</div><div class="ln mk">a.send(<span class="st">'아무 문자'</span>);</div><div class="ln mk">console.log(a instanceof <span class="c3">Sms</span>);</div></div><div class="term"><i>실행 결과</i><div class="ok">[문자] 3000원 출금</div><div class="ok">[문자] 아무 문자</div><div class="ok">true</div></div></section>
+<section id="sc-trap-fix" class="clip scene" data-start="134.204" data-duration="8.631" data-track-index="1"><div class="pill in">STEP 5 · 주의</div><h2 class="title in">상속 말고 조합</h2><p class="desc in">알림 객체를 <b>가지고</b> 일을 맡긴다</p><div class="tlabel in">Sms = 앞의 클래스</div><div class="code in"><div class="ln"><span class="kw">class</span> <span class="c1">Account</span> {</div><div class="ln mk">  #notifier;</div><div class="ln">  constructor(notifier) {</div><div class="ln">    <span class="kw">this</span>.#notifier = notifier;</div><div class="ln">  }</div><div class="ln">  withdraw(n) {</div><div class="ln">    <span class="kw">const</span> msg = `${n}원 출금`;</div><div class="ln mk">    <span class="kw">this</span>.#notifier.send(msg);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln mk"><span class="kw">const</span> a = <span class="kw">new</span> <span class="c1">Account</span>(<span class="kw">new</span> <span class="c3">Sms</span>());</div><div class="ln">a.withdraw(<span class="nu">3000</span>);</div></div><div class="term"><i>실행 결과</i><div class="ok">[문자] 3000원 출금</div></div></section>
+<section id="sc-trap-swap" class="clip scene" data-start="142.835" data-duration="8.175" data-track-index="1"><div class="pill in">STEP 5 · 주의</div><h2 class="title in">바꿔 끼운다</h2><p class="desc in">Account는 그대로 · 알림 객체만 <b>교체</b></p><div class="tlabel in">Account · Sms = 앞의 클래스</div><div class="code in"><div class="ln"><span class="kw">class</span> <span class="c3">Email</span> {</div><div class="ln">  send(text) {</div><div class="ln">    console.log(<span class="st">'[메일]'</span>, text);</div><div class="ln">  }</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> b =</div><div class="ln mk">  <span class="kw">new</span> <span class="c1">Account</span>(<span class="kw">new</span> <span class="c3">Email</span>());</div><div class="ln">b.withdraw(<span class="nu">3000</span>);</div></div><div class="term"><i>실행 결과</i><div class="ok">[메일] 3000원 출금</div></div><div class="vs ab in"><div class="card en"><small>상속 (is-a)</small><p>자식이 부모의
+한 종류</p></div><div class="card ab"><small>조합 (has-a)</small><p>다른 객체를
+가지고 맡긴다</p></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="151.010" data-duration="17.97" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">객체지향</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>객체지향 = 데이터 + 동작을 객체로</b></div><div class="row" id="ex2"><span class="no">2</span><b>캡슐화 = 숨기고 지키기
+추상화 = 필요한 것만 드러내기</b></div><div class="row" id="ex3"><span class="no">3</span><b>상속 = 부모를 이어받기</b></div><div class="row" id="ex4"><span class="no">4</span><b>다형성 = 같은 호출, 다른 동작</b></div><div class="row" id="ex5"><span class="no">5</span><b>한 종류가 아니면 상속 말고 조합</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.593" data-track-index="2"><span>씨에스, 객체지향 프로그래밍!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.843" data-duration="1.390" data-track-index="2"><span>객체지향은 데이터와,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.233" data-duration="0.830" data-track-index="2"><span>그 데이터를 다루는</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.063" data-duration="1.511" data-track-index="2"><span>동작을 객체 하나로 묶고,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="6.575" data-duration="2.547" data-track-index="2"><span>객체끼리 협력하게 만드는 방식이에요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.121" data-duration="1.315" data-track-index="2"><span>객체와 클래스라는 개념은</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="10.437" data-duration="1.623" data-track-index="2"><span>시뮬라 67에서 나왔고,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="12.060" data-duration="1.539" data-track-index="2"><span>객체지향이라는 이름은 스몰토크</span></div>
+<div id="cap-hook-8" class="clip cap" data-start="13.599" data-duration="2.491" data-track-index="2"><span>개발을 이끈 앨런 케이가 붙였어요.</span></div>
+<div id="cap-hook-9" class="clip cap" data-start="16.090" data-duration="2.276" data-track-index="2"><span>흔히 캡슐화, 추상화, 상속,</span></div>
+<div id="cap-hook-10" class="clip cap" data-start="18.366" data-duration="2.308" data-track-index="2"><span>다형성을 4대 특징으로 꼽아요.</span></div>
+<div id="cap-procedural-0" class="clip cap" data-start="21.049" data-duration="1.141" data-track-index="2"><span>먼저 데이터와 함수를</span></div>
+<div id="cap-procedural-1" class="clip cap" data-start="22.190" data-duration="1.788" data-track-index="2"><span>따로 두는 절차형이에요.</span></div>
+<div id="cap-procedural-2" class="clip cap" data-start="23.978" data-duration="1.185" data-track-index="2"><span>잔액 변수가 있고,</span></div>
+<div id="cap-procedural-3" class="clip cap" data-start="25.163" data-duration="2.603" data-track-index="2"><span>출금 함수가 잔액보다 큰 돈은 막아요.</span></div>
+<div id="cap-procedural-4" class="clip cap" data-start="27.765" data-duration="1.894" data-track-index="2"><span>삼천을 빼면 칠천.</span></div>
+<div id="cap-procedural-5" class="clip cap" data-start="29.659" data-duration="1.884" data-track-index="2"><span>그런데 잔액이 바깥에 열려 있어서,</span></div>
+<div id="cap-procedural-6" class="clip cap" data-start="31.543" data-duration="1.231" data-track-index="2"><span>아무 코드나 마이너스 백으로</span></div>
+<div id="cap-procedural-7" class="clip cap" data-start="32.775" data-duration="1.714" data-track-index="2"><span>바꿔 버릴 수 있어요.</span></div>
+<div id="cap-object-0" class="clip cap" data-start="34.864" data-duration="1.552" data-track-index="2"><span>객체지향은 잔액과 입금을</span></div>
+<div id="cap-object-1" class="clip cap" data-start="36.416" data-duration="2.217" data-track-index="2"><span>어카운트 클래스 하나로 묶어요.</span></div>
+<div id="cap-object-2" class="clip cap" data-start="38.633" data-duration="1.026" data-track-index="2"><span>클래스는 틀이고,</span></div>
+<div id="cap-object-3" class="clip cap" data-start="39.659" data-duration="1.968" data-track-index="2"><span>뉴로 찍어 낸 게 객체예요.</span></div>
+<div id="cap-object-4" class="clip cap" data-start="41.627" data-duration="3.424" data-track-index="2"><span>틀은 하나지만, 에이에 이천을 입금하면 에이는 만 이천,</span></div>
+<div id="cap-object-5" class="clip cap" data-start="45.051" data-duration="1.679" data-track-index="2"><span>비는 오천 그대로.</span></div>
+<div id="cap-object-6" class="clip cap" data-start="46.730" data-duration="2.390" data-track-index="2"><span>객체마다 자기 상태를 따로 가져요.</span></div>
+<div id="cap-encap-0" class="clip cap" data-start="49.495" data-duration="2.034" data-track-index="2"><span>첫째, 캡슐화예요.</span></div>
+<div id="cap-encap-1" class="clip cap" data-start="51.529" data-duration="1.679" data-track-index="2"><span>필드 이름 앞에 샵을 붙이면 클래스</span></div>
+<div id="cap-encap-2" class="clip cap" data-start="53.208" data-duration="2.621" data-track-index="2"><span>바깥에서는 못 보는 비공개 필드가 돼요.</span></div>
+<div id="cap-encap-3" class="clip cap" data-start="55.829" data-duration="2.202" data-track-index="2"><span>잔액은 출금 메서드로만 바꿀 수 있고,</span></div>
+<div id="cap-encap-4" class="clip cap" data-start="58.030" data-duration="2.584" data-track-index="2"><span>오만 원 출금은 거절돼서 만 원 그대로.</span></div>
+<div id="cap-encap-5" class="clip cap" data-start="60.614" data-duration="1.297" data-track-index="2"><span>바깥에서 에이 점 밸런스를</span></div>
+<div id="cap-encap-6" class="clip cap" data-start="61.911" data-duration="1.884" data-track-index="2"><span>읽으면 언디파인드예요.</span></div>
+<div id="cap-encap-7" class="clip cap" data-start="63.795" data-duration="1.297" data-track-index="2"><span>밑줄을 붙이는 건 관례일</span></div>
+<div id="cap-encap-8" class="clip cap" data-start="65.092" data-duration="2.067" data-track-index="2"><span>뿐이라 바깥에서 바뀌어요.</span></div>
+<div id="cap-abstract-0" class="clip cap" data-start="67.534" data-duration="2.024" data-track-index="2"><span>둘째, 추상화예요.</span></div>
+<div id="cap-abstract-1" class="clip cap" data-start="69.558" data-duration="1.698" data-track-index="2"><span>계좌 안에서는 비공개 로그에 거래</span></div>
+<div id="cap-abstract-2" class="clip cap" data-start="71.256" data-duration="2.024" data-track-index="2"><span>기록을 남기는 처리가 돌아요.</span></div>
+<div id="cap-abstract-3" class="clip cap" data-start="73.280" data-duration="2.606" data-track-index="2"><span>하지만 이건 클래스 안의 사정이에요.</span></div>
+<div id="cap-abstract-use-0" class="clip cap" data-start="76.261" data-duration="2.018" data-track-index="2"><span>쓰는 쪽은 디파짓, 위드드로우,</span></div>
+<div id="cap-abstract-use-1" class="clip cap" data-start="78.279" data-duration="2.151" data-track-index="2"><span>겟밸런스 세 개만 알면 돼요.</span></div>
+<div id="cap-abstract-use-2" class="clip cap" data-start="80.431" data-duration="2.220" data-track-index="2"><span>만 원에서 삼천을 넣고 이천을 빼면 만 천.</span></div>
+<div id="cap-abstract-use-3" class="clip cap" data-start="82.651" data-duration="1.996" data-track-index="2"><span>캡슐화가 상태를 숨기고 지키는 거라면,</span></div>
+<div id="cap-abstract-use-4" class="clip cap" data-start="84.647" data-duration="1.213" data-track-index="2"><span>추상화는 쓰는 쪽에 필요한</span></div>
+<div id="cap-abstract-use-5" class="clip cap" data-start="85.860" data-duration="1.681" data-track-index="2"><span>것만 드러내는 거예요.</span></div>
+<div id="cap-inherit-0" class="clip cap" data-start="87.916" data-duration="1.996" data-track-index="2"><span>셋째, 상속이에요.</span></div>
+<div id="cap-inherit-1" class="clip cap" data-start="89.912" data-duration="1.381" data-track-index="2"><span>적금 클래스가 익스텐즈로</span></div>
+<div id="cap-inherit-2" class="clip cap" data-start="91.293" data-duration="1.763" data-track-index="2"><span>어카운트를 이어받아요.</span></div>
+<div id="cap-inherit-3" class="clip cap" data-start="93.056" data-duration="1.250" data-track-index="2"><span>생성자에서 슈퍼로 부모</span></div>
+<div id="cap-inherit-4" class="clip cap" data-start="94.306" data-duration="1.315" data-track-index="2"><span>생성자를 먼저 부르고,</span></div>
+<div id="cap-inherit-5" class="clip cap" data-start="95.621" data-duration="1.483" data-track-index="2"><span>이자율을 더해요.</span></div>
+<div id="cap-inherit-6" class="clip cap" data-start="97.104" data-duration="1.866" data-track-index="2"><span>위드드로우는 부모 것을 그대로 쓰고,</span></div>
+<div id="cap-inherit-7" class="clip cap" data-start="98.970" data-duration="1.931" data-track-index="2"><span>이자만 새로 만들었어요.</span></div>
+<div id="cap-inherit-8" class="clip cap" data-start="100.901" data-duration="1.147" data-track-index="2"><span>이천을 빼고 1퍼센트</span></div>
+<div id="cap-inherit-9" class="clip cap" data-start="102.048" data-duration="2.116" data-track-index="2"><span>이자를 붙이면 팔천팔십.</span></div>
+<div id="cap-poly-0" class="clip cap" data-start="104.539" data-duration="2.090" data-track-index="2"><span>넷째, 다형성이에요.</span></div>
+<div id="cap-poly-1" class="clip cap" data-start="106.629" data-duration="2.948" data-track-index="2"><span>적금이 부모의 위드드로우를 다시 정의했어요.</span></div>
+<div id="cap-poly-2" class="clip cap" data-start="109.576" data-duration="2.024" data-track-index="2"><span>이걸 오버라이딩이라고 해요.</span></div>
+<div id="cap-poly-3" class="clip cap" data-start="111.601" data-duration="2.313" data-track-index="2"><span>두 계좌에 똑같이 위드드로우 삼천을 부르면,</span></div>
+<div id="cap-poly-4" class="clip cap" data-start="113.914" data-duration="1.539" data-track-index="2"><span>일반 계좌는 칠천이 남고,</span></div>
+<div id="cap-poly-5" class="clip cap" data-start="115.453" data-duration="2.463" data-track-index="2"><span>적금은 출금 불가라서 만 원 그대로.</span></div>
+<div id="cap-poly-6" class="clip cap" data-start="117.916" data-duration="2.943" data-track-index="2"><span>같은 호출인데 객체에 따라 다르게 동작해요.</span></div>
+<div id="cap-trap-0" class="clip cap" data-start="121.234" data-duration="1.604" data-track-index="2"><span>주의할 점이에요.</span></div>
+<div id="cap-trap-1" class="clip cap" data-start="122.838" data-duration="1.521" data-track-index="2"><span>문자를 보내려고 어카운트가</span></div>
+<div id="cap-trap-2" class="clip cap" data-start="124.359" data-duration="1.381" data-track-index="2"><span>에스엠에스를 상속하면,</span></div>
+<div id="cap-trap-3" class="clip cap" data-start="125.740" data-duration="1.744" data-track-index="2"><span>계좌로 아무 문자나 보낼 수 있고,</span></div>
+<div id="cap-trap-4" class="clip cap" data-start="127.484" data-duration="1.623" data-track-index="2"><span>인스턴스오브로 물어보면 계좌가</span></div>
+<div id="cap-trap-5" class="clip cap" data-start="129.107" data-duration="1.922" data-track-index="2"><span>문자 발송기라고 나와요.</span></div>
+<div id="cap-trap-6" class="clip cap" data-start="131.029" data-duration="2.925" data-track-index="2"><span>상속은 자식이 부모의 한 종류일 때만 써요.</span></div>
+<div id="cap-trap-fix-0" class="clip cap" data-start="134.329" data-duration="1.085" data-track-index="2"><span>이럴 땐 알림 객체를</span></div>
+<div id="cap-trap-fix-1" class="clip cap" data-start="135.414" data-duration="1.567" data-track-index="2"><span>생성자로 받아 필드에 두고,</span></div>
+<div id="cap-trap-fix-2" class="clip cap" data-start="136.982" data-duration="1.909" data-track-index="2"><span>일을 맡기는 조합을 써요.</span></div>
+<div id="cap-trap-fix-3" class="clip cap" data-start="138.891" data-duration="1.660" data-track-index="2"><span>계좌는 문자 발송기가 아니라,</span></div>
+<div id="cap-trap-fix-4" class="clip cap" data-start="140.551" data-duration="2.034" data-track-index="2"><span>알림 객체를 가질 뿐이에요.</span></div>
+<div id="cap-trap-swap-0" class="clip cap" data-start="142.960" data-duration="1.701" data-track-index="2"><span>그래서 어카운트는 그대로 두고,</span></div>
+<div id="cap-trap-swap-1" class="clip cap" data-start="144.661" data-duration="2.525" data-track-index="2"><span>이메일 객체를 넣으면 메일로 바뀌어요.</span></div>
+<div id="cap-trap-swap-2" class="clip cap" data-start="147.186" data-duration="1.418" data-track-index="2"><span>상속은 한 종류일 때,</span></div>
+<div id="cap-trap-swap-3" class="clip cap" data-start="148.604" data-duration="2.156" data-track-index="2"><span>조합은 가지고 맡길 때 써요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="151.135" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="152.628" data-duration="2.948" data-track-index="2"><span>객체지향은 데이터와 동작을 객체로 묶어요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="155.575" data-duration="1.511" data-track-index="2"><span>캡슐화는 숨기고 지키기,</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="157.087" data-duration="2.229" data-track-index="2"><span>추상화는 필요한 것만 드러내기.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="159.316" data-duration="1.586" data-track-index="2"><span>상속은 부모를 이어받고,</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="160.902" data-duration="2.509" data-track-index="2"><span>다형성은 같은 호출에 다른 동작.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="163.411" data-duration="2.603" data-track-index="2"><span>그리고 상속이 맞지 않으면 조합을 써요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="166.014" data-duration="1.969" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="168.98" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 20.424);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-procedural", 21.049, 13.44);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 20.924);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 20.924);
+enter("#sc-object", 34.864, 14.256);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 34.739);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 34.739);
+enter("#sc-encap", 49.495, 17.664);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 49.37);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 49.37);
+enter("#sc-abstract", 67.534, 8.352);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 67.409);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 67.409);
+enter("#sc-abstract-use", 76.261, 11.28);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 76.136);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 76.136);
+enter("#sc-inherit", 87.916, 16.248);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 87.791);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 87.791);
+enter("#sc-poly", 104.539, 16.32);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 104.414);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 104.414);
+enter("#sc-trap", 121.234, 12.72);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 121.109);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 121.109);
+enter("#sc-trap-fix", 134.329, 8.256);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 134.204);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 134.204);
+enter("#sc-trap-swap", 142.96, 7.8);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 142.835);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 142.835);
+enter("#sc-outro", 151.135, 16.848);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 151.01);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 152.628);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 155.575);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 155.575);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 159.316);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 159.316);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 160.902);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 160.902);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 164.68);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 164.68);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 166.014 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 168.98, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

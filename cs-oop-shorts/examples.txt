@@ -1,0 +1,254 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 절차형] main.js → 출력:
+//   7000
+//   -100
+let balance = 10000;
+function withdraw(n) {
+  if (n > balance) return;
+  balance -= n;
+}
+withdraw(3000);
+console.log(balance);
+balance = -100; // 아무나 바꾼다
+console.log(balance);
+
+
+// [1. 클래스와 객체] main.js → 출력:
+//   12000
+//   5000
+class Account {
+  constructor(money) {
+    this.balance = money;
+  }
+  deposit(n) {
+    this.balance += n;
+  }
+}
+const a = new Account(10000);
+const b = new Account(5000);
+a.deposit(2000);
+console.log(a.balance);
+console.log(b.balance);
+
+
+// [2. 캡슐화] main.js → 출력:
+//   10000
+//   undefined
+class Account {
+  #balance = 10000;
+  withdraw(n) {
+    if (n > this.#balance)
+      return;
+    this.#balance -= n;
+  }
+  getBalance() {
+    return this.#balance;
+  }
+}
+const a = new Account();
+a.withdraw(50000); // 거절
+console.log(a.getBalance());
+console.log(a.balance);
+
+
+// [3. 추상화] main.js → 출력 없음 (컴파일·실행 성공)
+class Account {
+  #balance;
+  #log = [];
+  constructor(money) {
+    this.#balance = money;
+  }
+  deposit(n) {
+    this.#balance += n;
+    this.#log.push(`+${n}`);
+  }
+  withdraw(n) {
+    if (n > this.#balance)
+      return;
+    this.#balance -= n;
+    this.#log.push(`-${n}`);
+  }
+  getBalance() {
+    return this.#balance;
+  }
+}
+
+
+// [3. 추상화] main.js → 출력:
+//   11000
+class Account {
+  #balance;
+  #log = [];
+  constructor(money) {
+    this.#balance = money;
+  }
+  deposit(n) {
+    this.#balance += n;
+    this.#log.push(`+${n}`);
+  }
+  withdraw(n) {
+    if (n > this.#balance)
+      return;
+    this.#balance -= n;
+    this.#log.push(`-${n}`);
+  }
+  getBalance() {
+    return this.#balance;
+  }
+}
+const a = new Account(10000);
+a.deposit(3000);
+a.withdraw(2000);
+console.log(a.getBalance());
+
+
+// [4. 상속] main.js → 출력:
+//   8080
+class Account {
+  #balance;
+  #log = [];
+  constructor(money) {
+    this.#balance = money;
+  }
+  deposit(n) {
+    this.#balance += n;
+    this.#log.push(`+${n}`);
+  }
+  withdraw(n) {
+    if (n > this.#balance)
+      return;
+    this.#balance -= n;
+    this.#log.push(`-${n}`);
+  }
+  getBalance() {
+    return this.#balance;
+  }
+}
+class Savings extends Account {
+  constructor(money, rate) {
+    super(money);
+    this.rate = rate;
+  }
+  addInterest() {
+    const b = this.getBalance();
+    this.deposit(b * this.rate);
+  }
+}
+const s =
+  new Savings(10000, 0.01);
+s.withdraw(2000); // 부모 것
+s.addInterest();
+console.log(s.getBalance());
+
+
+// [4. 다형성] main.js → 출력:
+//   7000
+//   적금은 출금 불가
+//   10000
+class Account {
+  #balance;
+  #log = [];
+  constructor(money) {
+    this.#balance = money;
+  }
+  deposit(n) {
+    this.#balance += n;
+    this.#log.push(`+${n}`);
+  }
+  withdraw(n) {
+    if (n > this.#balance)
+      return;
+    this.#balance -= n;
+    this.#log.push(`-${n}`);
+  }
+  getBalance() {
+    return this.#balance;
+  }
+}
+class Savings extends Account {
+  withdraw(n) {
+    console.log('적금은 출금 불가');
+  }
+}
+const list = [
+  new Account(10000),
+  new Savings(10000),
+];
+for (const a of list) {
+  a.withdraw(3000);
+  console.log(a.getBalance());
+}
+
+
+// [5. 주의] main.js → 출력:
+//   [문자] 3000원 출금
+//   [문자] 아무 문자
+//   true
+class Sms {
+  send(text) {
+    console.log('[문자]', text);
+  }
+}
+class Account extends Sms {
+  withdraw(n) {
+    this.send(`${n}원 출금`);
+  }
+}
+const a = new Account();
+a.withdraw(3000);
+a.send('아무 문자');
+console.log(a instanceof Sms);
+
+
+// [5. 주의] main.js → 출력:
+//   [문자] 3000원 출금
+class Sms {
+  send(text) {
+    console.log('[문자]', text);
+  }
+}
+class Account {
+  #notifier;
+  constructor(notifier) {
+    this.#notifier = notifier;
+  }
+  withdraw(n) {
+    const msg = `${n}원 출금`;
+    this.#notifier.send(msg);
+  }
+}
+const a = new Account(new Sms());
+a.withdraw(3000);
+
+
+// [5. 주의] main.js → 출력:
+//   [메일] 3000원 출금
+class Sms {
+  send(text) {
+    console.log('[문자]', text);
+  }
+}
+class Account {
+  #notifier;
+  constructor(notifier) {
+    this.#notifier = notifier;
+  }
+  withdraw(n) {
+    const msg = `${n}원 출금`;
+    this.#notifier.send(msg);
+  }
+}
+class Email {
+  send(text) {
+    console.log('[메일]', text);
+  }
+}
+const b =
+  new Account(new Email());
+b.withdraw(3000);
+

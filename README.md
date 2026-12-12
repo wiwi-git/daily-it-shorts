@@ -67,6 +67,8 @@
 | 2026-12-09 | CS: HttpOnly 쿠키 (JS로 읽히는 세션 쿠키 · XSS 탈취 · HttpOnly로 숨기기 · 요청에는 실림 · JS로 못 만듦 · XSS 자체는 못 막음 · OWASP 권장 조합 · localStorage와 비교) | 2:08 | [cs-httponly-shorts](cs-httponly-shorts) | [YouTube](https://youtube.com/shorts/PgXNYv1zZAw) |
 | 2026-12-10 | CS: JWT (헤더·페이로드·서명 · Base64url은 암호화 아님 · b64·hmac · HS256 서명 · 서명 검증 · role 위조 거부 · exp 만료 · 세션과 비교 · alg none 거부 · 보관 위치) | 2:38 | [cs-jwt-shorts](cs-jwt-shorts) | [YouTube](https://youtube.com/shorts/V6PQA2pkn8M) |
 | 2026-12-11 | CS: 선언형과 함수형 프로그래밍 (명령형 for · 선언형 filter·map·reduce · 명령형 vs 선언형 · 순수 함수와 부수 효과 · 불변성과 const · 고차 함수·일급 함수 · 함수 조합 · sort vs toSorted) | 2:48 | [cs-declarative-functional-shorts](cs-declarative-functional-shorts) | [YouTube](https://youtube.com/shorts/1esuj1ziAbg) |
+| 2026-12-12 | CS: 객체지향 프로그래밍 (절차형 함수와 데이터 · 클래스와 객체 · 캡슐화 #private · 추상화 공개 메서드 · 상속 extends·super · 다형성 · 상속 남용 함정 · 조합 has-a) | 2:49 | [cs-oop-shorts](cs-oop-shorts) | [YouTube](https://youtube.com/shorts/DfQN5Ksmws8) |
+| 2026-12-12 | CS: SOLID 원칙 (단일 책임 · 개방 폐쇄 if 분기 vs 새 클래스 · 리스코프 치환 직사각형·정사각형 · 인터페이스 분리 · 의존 역전 · 저장소 바꿔 끼우기 · 의존성 주입) | 2:42 | [cs-solid-shorts](cs-solid-shorts) | [YouTube](https://youtube.com/shorts/JeUFJCKR4iw) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

@@ -1,0 +1,225 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [S 단일 책임] main.js → 출력:
+//   18000
+//   저장
+//   메일
+class Order {
+  constructor(p) { this.p = p; }
+  total() {
+    return this.p
+      .reduce((s, x) => s + x);
+  }
+  save() { console.log('저장'); }
+  mail() { console.log('메일'); }
+}
+const o =
+  new Order([15000, 3000]);
+console.log(o.total());
+o.save();
+o.mail();
+
+
+// [S 단일 책임] main.js → 출력:
+//   저장
+//   메일
+class Order {
+  constructor(p) { this.p = p; }
+  total() {
+    return this.p
+      .reduce((s, x) => s + x);
+  }
+}
+class OrderRepo {
+  save(o) { console.log('저장'); }
+}
+class Mailer {
+  send(o) { console.log('메일'); }
+}
+const o =
+  new Order([15000, 3000]);
+new OrderRepo().save(o);
+new Mailer().send(o);
+
+
+// [O 개방 폐쇄] main.js → 출력:
+//   카드 18000원
+//   undefined
+function pay(amount, method) {
+  if (method === 'card') {
+    return `카드 ${amount}원`;
+  } else if (method === 'bank') {
+    return `이체 ${amount}원`;
+  }
+  // 새 수단 → 여기를 고친다
+}
+console.log(pay(18000, 'card'));
+console.log(pay(18000, 'point'));
+
+
+// [O 개방 폐쇄] main.js → 출력:
+//   카드 18000원
+//   포인트 18000원
+// 약속: pay(n)
+class Card {
+  pay(n) { return `카드 ${n}원`; }
+}
+class Bank {
+  pay(n) { return `이체 ${n}원`; }
+}
+class Point {
+  pay(n) { return `포인트 ${n}원`; }
+}
+function checkout(n, method) {
+  return method.pay(n);
+}
+const c = new Card();
+const p = new Point();
+console.log(checkout(18000, c));
+console.log(checkout(18000, p));
+
+
+// [L 리스코프 치환] main.js → 출력:
+//   20
+class Rectangle {
+  setWidth(w) { this.w = w; }
+  setHeight(h) { this.h = h; }
+  area() {
+    return this.w * this.h;
+  }
+}
+const r = new Rectangle();
+r.setWidth(5);
+r.setHeight(4);
+console.log(r.area());
+
+
+// [L 리스코프 치환] main.js → 출력:
+//   16
+class Rectangle {
+  setWidth(w) { this.w = w; }
+  setHeight(h) { this.h = h; }
+  area() {
+    return this.w * this.h;
+  }
+}
+class Square extends Rectangle {
+  setHeight(h) { // 너비도 같이
+    this.w = this.h = h;
+  }
+}
+const r = new Square();
+r.setWidth(5);
+r.setHeight(4);
+console.log(r.area()); // 20 기대
+
+
+// [I 인터페이스 분리] main.js → 출력:
+//   포인트 18000원
+//   지원 안 함
+// 약속: pay, refund, subscribe
+class Point {
+  pay(n) { return `포인트 ${n}원`; }
+  refund(n) { return `환불 ${n}`; }
+  subscribe() {
+    throw new Error('지원 안 함');
+  }
+}
+const p = new Point();
+console.log(p.pay(18000));
+try {
+  p.subscribe();
+} catch (e) {
+  console.log(e.message);
+}
+
+
+// [I 인터페이스 분리] main.js → 출력:
+//   포인트 18000원
+//   매달 결제
+// 약속 1 결제: pay, refund
+// 약속 2 정기결제: subscribe
+class Point { // 약속 1
+  pay(n) { return `포인트 ${n}원`; }
+  refund(n) { return `환불 ${n}`; }
+}
+class Card { // 약속 1 + 2
+  pay(n) { return `카드 ${n}원`; }
+  refund(n) { return `환불 ${n}`; }
+  subscribe() { return '매달 결제'; }
+}
+const p = new Point();
+const c = new Card();
+console.log(p.pay(18000));
+console.log(c.subscribe());
+
+
+// [D 의존 역전] main.js → 출력:
+//   MySQL에 저장
+class MySQLRepo {
+  save(order) {
+    return 'MySQL에 저장';
+  }
+}
+class OrderService {
+  constructor() {
+    this.repo = new MySQLRepo();
+  }
+  place(order) {
+    return this.repo.save(order);
+  }
+}
+const s = new OrderService();
+console.log(s.place({}));
+
+
+// [D 의존 역전] main.js → 출력:
+//   MySQL에 저장
+class MySQLRepo {
+  save(order) {
+    return 'MySQL에 저장';
+  }
+}
+// 약속: save(order)
+class OrderService {
+  constructor(repo) {
+    this.repo = repo;
+  }
+  place(order) {
+    return this.repo.save(order);
+  }
+}
+const a = new OrderService(
+  new MySQLRepo());
+console.log(a.place({}));
+
+
+// [D 의존 역전] main.js → 출력:
+//   메모리에 저장
+class MySQLRepo {
+  save(order) {
+    return 'MySQL에 저장';
+  }
+}
+// 약속: save(order)
+class OrderService {
+  constructor(repo) {
+    this.repo = repo;
+  }
+  place(order) {
+    return this.repo.save(order);
+  }
+}
+class MemoryRepo {
+  save(order) {
+    return '메모리에 저장';
+  }
+}
+const b = new OrderService(
+  new MemoryRepo());
+console.log(b.place({}));
+

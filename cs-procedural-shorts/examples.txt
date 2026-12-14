@@ -1,0 +1,166 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 명령형] main.js → 출력:
+//   56100
+const cart = [
+  { price: 35000, qty: 1 },
+  { price: 12000, qty: 2 },
+];
+let sum = 0;
+for (const it of cart) {
+  sum += it.price * it.qty;
+}
+if (sum >= 50000) {
+  sum = sum * 0.9;
+}
+if (sum < 60000) {
+  sum = sum + 3000;
+}
+console.log(sum);
+
+
+// [1. 절차형] main.js → 출력 없음 (컴파일·실행 성공)
+const cart = [
+  { price: 35000, qty: 1 },
+  { price: 12000, qty: 2 },
+];
+function subtotal(cart) {
+  let sum = 0;
+  for (const it of cart)
+    sum += it.price * it.qty;
+  return sum;
+}
+function discount(sum) {
+  if (sum >= 50000)
+    return sum * 0.9;
+  return sum;
+}
+function shipping(sum) {
+  if (sum < 60000)
+    return sum + 3000;
+  return sum;
+}
+
+
+// [2. 프로시저 호출] main.js → 출력:
+//   59000
+//   53100
+//   56100
+const cart = [
+  { price: 35000, qty: 1 },
+  { price: 12000, qty: 2 },
+];
+function subtotal(cart) {
+  let sum = 0;
+  for (const it of cart)
+    sum += it.price * it.qty;
+  return sum;
+}
+function discount(sum) {
+  if (sum >= 50000)
+    return sum * 0.9;
+  return sum;
+}
+function shipping(sum) {
+  if (sum < 60000)
+    return sum + 3000;
+  return sum;
+}
+function main() {
+  const sum = subtotal(cart);
+  console.log(sum);
+  const pay = discount(sum);
+  console.log(pay);
+  const total = shipping(pay);
+  console.log(total);
+}
+main();
+
+
+// [3. 순차·선택·반복] main.js → 실행하지 않음 (보여 주기 전용)
+const pay = discount(sum);
+if (sum >= 50000)
+for (const it of cart)
+
+
+// [4. 하향식 설계] main.js → 실행하지 않음 (보여 주기 전용)
+function main() {
+  const sum = subtotal(cart);
+  const pay = discount(sum);
+  const total = shipping(pay);
+}
+
+
+// [5. 변수 범위] main.js → 출력:
+//   53100
+//   ReferenceError
+let rate = 0.1; // 전역 변수
+function discount(sum) {
+  const off = sum * rate; // 지역
+  return sum - off;
+}
+console.log(discount(59000));
+try {
+  console.log(off);
+} catch (e) {
+  console.log(e.name);
+}
+
+
+// [6. 주의] main.js → 출력:
+//   56100
+//   32500
+function shipping(sum) {
+  if (sum < 60000)
+    return sum + 3000;
+  return sum;
+}
+let rate = 0.1;
+function discount(sum) {
+  return sum - sum * rate;
+}
+function useCoupon() {
+  rate = 0.5; // 전역을 바꾼다
+}
+let pay = discount(59000);
+console.log(shipping(pay));
+useCoupon();
+pay = discount(59000);
+console.log(shipping(pay));
+
+
+// [6. 주의] main.js → 출력:
+//   56100
+//   32500
+function shipping(sum) {
+  if (sum < 60000)
+    return sum + 3000;
+  return sum;
+}
+function discount(sum, rate) {
+  return sum - sum * rate;
+}
+const pay = discount(59000, 0.1);
+console.log(shipping(pay));
+const cp = discount(59000, 0.5);
+console.log(shipping(cp));
+
+
+// [6. 주의] main.js → 출력:
+//   NaN
+function subtotal(cart) {
+  let sum = 0;
+  for (const it of cart)
+    sum += it.price * it.qty;
+  return sum;
+}
+const cart = [
+  { unitPrice: 35000, qty: 1 },
+  { unitPrice: 12000, qty: 2 },
+];
+console.log(subtotal(cart));
+

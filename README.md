@@ -70,6 +70,7 @@
 | 2026-12-12 | CS: 객체지향 프로그래밍 (절차형 함수와 데이터 · 클래스와 객체 · 캡슐화 #private · 추상화 공개 메서드 · 상속 extends·super · 다형성 · 상속 남용 함정 · 조합 has-a) | 2:49 | [cs-oop-shorts](cs-oop-shorts) | [YouTube](https://youtube.com/shorts/DfQN5Ksmws8) |
 | 2026-12-12 | CS: SOLID 원칙 (단일 책임 · 개방 폐쇄 if 분기 vs 새 클래스 · 리스코프 치환 직사각형·정사각형 · 인터페이스 분리 · 의존 역전 · 저장소 바꿔 끼우기 · 의존성 주입) | 2:42 | [cs-solid-shorts](cs-solid-shorts) | [YouTube](https://youtube.com/shorts/JeUFJCKR4iw) |
 | 2026-12-14 | CS: 절차형 프로그래밍 (한 덩어리 명령형 vs 프로시저로 나누기 · main의 차례대로 호출 · 순차·선택·반복과 구조적 프로그래밍 · 하향식 설계 · 전역 변수와 지역 변수 · 전역 변수 함정과 인자로 넘기기 · 데이터와 함수가 따로인 한계) | 2:55 | [cs-procedural-shorts](cs-procedural-shorts) | [YouTube](https://youtube.com/shorts/rNrk9V841X0) |
+| 2026-12-15 | CS: 스프링 시큐리티 (인증과 인가 · 401과 403 · 스타터 기본 동작 · 보안 필터 체인 · URL 규칙 SecurityFilterChain · 처음 맞은 규칙 하나만 · hasRole과 ROLE_ · @PreAuthorize 선언적 인가 · #파라미터 본인만 · @EnableMethodSecurity 주의) | 2:59 | [cs-spring-security-shorts](cs-spring-security-shorts) | [YouTube](https://youtube.com/shorts/o_YRTzkxDcw) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

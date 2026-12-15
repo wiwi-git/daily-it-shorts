@@ -119,6 +119,20 @@ HELLO = ["public class Main {",
 # What main declares (e.g. "IOException" for file code); set it to "" around an example that must show
 # what happens without it.
 MAIN_THROWS = ""
+# Jar folder under tools/lib the examples compile and run against (e.g. "spring", filled by
+# tools/fetch-spring-jars.sh), compiled with -parameters like a Spring Boot build (SpEL `#name` needs it);
+# None (default) = plain JDK, exactly as before.
+CLASSPATH = None
+
+def cp_args(extra=()):
+    """["-cp", …] for javac/java: `extra` entries plus the CLASSPATH jars; [] when there is nothing to add."""
+    parts = list(extra)
+    if CLASSPATH:
+        lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib", CLASSPATH)
+        if not os.path.isdir(lib) or not any(f.endswith(".jar") for f in os.listdir(lib)):
+            raise FileNotFoundError(f"no jars in {lib}: run tools/fetch-{CLASSPATH}-jars.sh first")
+        parts.append(os.path.join(lib, "*"))
+    return ["-cp", os.pathsep.join(parts)] if parts else []
 
 def wrap(lines, top=(), members=()):
     """Statements shown alone run inside main of a Main.java; `top` (e.g. a class) goes above class Main,
@@ -139,7 +153,7 @@ def compile_(src, fname="Main.java"):
     """(temp folder holding the compiled program, javac's first error or None)."""
     d = tempfile.mkdtemp(dir=TMP)
     open(os.path.join(d, fname), "w").write(src)
-    c = subprocess.run(["javac", "-g", "-J-Duser.language=en", "-encoding", "UTF-8", fname], cwd=d, capture_output=True, text=True)
+    c = subprocess.run(["javac", "-g", "-J-Duser.language=en", "-encoding", "UTF-8", *(["-parameters"] if CLASSPATH else []), *cp_args(), fname], cwd=d, capture_output=True, text=True)
     if c.returncode:
         LAST["ce2"] = [l.strip() for l in c.stderr.split("\n")[1:]]
         return d, re.search(r"error: (.*)", c.stderr).group(1)
@@ -150,7 +164,7 @@ def exec_(d, timeout=None):
     scores.txt ends up in LAST["file"]. With `timeout` (seconds) a program still running then is killed
     and subprocess.TimeoutExpired is raised; the default None waits for it however long it takes."""
     LAST["file"] = None
-    r = subprocess.run(["java", "-Duser.language=en", "-Dfile.encoding=UTF-8", "-cp", ".", "Main"], cwd=d,
+    r = subprocess.run(["java", "-Duser.language=en", "-Dfile.encoding=UTF-8", *cp_args(["."]), "Main"], cwd=d,
                        capture_output=True, text=True, timeout=timeout)
     p = os.path.join(d, FILE) if FILE else None
     if p and os.path.exists(p):

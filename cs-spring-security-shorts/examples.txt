@@ -1,0 +1,778 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 각 예제를 Main.java로 저장한 뒤 (Spring Security 7.2.0 jar: ../tools/fetch-spring-jars.sh):
+// javac -parameters -cp '../tools/lib/spring/*' Main.java && java -cp '.:../tools/lib/spring/*' Main
+// 웹 예제는 실제 FilterChainProxy에 가짜 요청(MockHttpServletRequest)을, 메서드 예제는 실제 스프링 프록시를 호출한다
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [2. URL 규칙] Main.java → 출력 없음 (컴파일·실행 성공)
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain chain(
+      HttpSecurity http)
+      throws Exception {
+    http.authorizeHttpRequests(
+      a -> a
+      .requestMatchers("/posts/**")
+        .permitAll()
+      .requestMatchers("/admin/**")
+        .hasRole("ADMIN")
+      .anyRequest()
+        .authenticated())
+    .httpBasic(withDefaults());
+    return http.build();
+  }
+
+  @Bean
+  UserDetailsService users() {
+    var minji = User
+      .withUsername("minji")
+      .password("{noop}1234")
+      .roles("USER").build();
+    var admin = User
+      .withUsername("admin")
+      .password("{noop}1234")
+      .roles("ADMIN").build();
+    return new
+      InMemoryUserDetailsManager(
+        minji, admin);
+  }
+}
+class Http {
+  static Filter chain;
+  static void start(Class<?> config) {
+    var ctx = new AnnotationConfigWebApplicationContext();
+    ctx.setServletContext(new MockServletContext());
+    ctx.register(config);
+    ctx.refresh();
+    chain = ctx.getBean("springSecurityFilterChain", Filter.class);
+  }
+  // who = null: no login; otherwise HTTP Basic with that user
+  static void get(String who, String path) throws Exception {
+    var req = new MockHttpServletRequest("GET", path);
+    req.setServletPath(path);
+    if (who != null)
+      req.addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((who + ":1234").getBytes()));
+    var res = new MockHttpServletResponse();
+    chain.doFilter(req, res, new MockFilterChain());
+    System.out.println((who == null ? "익명" : who) + " " + path + " → " + res.getStatus());
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    Http.start(SecurityConfig.class);
+  }
+}
+
+
+// [2. 사용자 등록] Main.java → 출력 없음 (컴파일·실행 성공)
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain chain(
+      HttpSecurity http)
+      throws Exception {
+    http.authorizeHttpRequests(
+      a -> a
+      .requestMatchers("/posts/**")
+        .permitAll()
+      .requestMatchers("/admin/**")
+        .hasRole("ADMIN")
+      .anyRequest()
+        .authenticated())
+    .httpBasic(withDefaults());
+    return http.build();
+  }
+
+  @Bean
+  UserDetailsService users() {
+    var minji = User
+      .withUsername("minji")
+      .password("{noop}1234")
+      .roles("USER").build();
+    var admin = User
+      .withUsername("admin")
+      .password("{noop}1234")
+      .roles("ADMIN").build();
+    return new
+      InMemoryUserDetailsManager(
+        minji, admin);
+  }
+}
+class Http {
+  static Filter chain;
+  static void start(Class<?> config) {
+    var ctx = new AnnotationConfigWebApplicationContext();
+    ctx.setServletContext(new MockServletContext());
+    ctx.register(config);
+    ctx.refresh();
+    chain = ctx.getBean("springSecurityFilterChain", Filter.class);
+  }
+  // who = null: no login; otherwise HTTP Basic with that user
+  static void get(String who, String path) throws Exception {
+    var req = new MockHttpServletRequest("GET", path);
+    req.setServletPath(path);
+    if (who != null)
+      req.addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((who + ":1234").getBytes()));
+    var res = new MockHttpServletResponse();
+    chain.doFilter(req, res, new MockFilterChain());
+    System.out.println((who == null ? "익명" : who) + " " + path + " → " + res.getStatus());
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    Http.start(SecurityConfig.class);
+  }
+}
+
+
+// [2. 요청 결과] Main.java → 출력:
+//   익명 /posts/1 → 200
+//   익명 /admin/users → 401
+//   minji /admin/users → 403
+//   admin /admin/users → 200
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain chain(
+      HttpSecurity http)
+      throws Exception {
+    http.authorizeHttpRequests(
+      a -> a
+      .requestMatchers("/posts/**")
+        .permitAll()
+      .requestMatchers("/admin/**")
+        .hasRole("ADMIN")
+      .anyRequest()
+        .authenticated())
+    .httpBasic(withDefaults());
+    return http.build();
+  }
+
+  @Bean
+  UserDetailsService users() {
+    var minji = User
+      .withUsername("minji")
+      .password("{noop}1234")
+      .roles("USER").build();
+    var admin = User
+      .withUsername("admin")
+      .password("{noop}1234")
+      .roles("ADMIN").build();
+    return new
+      InMemoryUserDetailsManager(
+        minji, admin);
+  }
+}
+class Http {
+  static Filter chain;
+  static void start(Class<?> config) {
+    var ctx = new AnnotationConfigWebApplicationContext();
+    ctx.setServletContext(new MockServletContext());
+    ctx.register(config);
+    ctx.refresh();
+    chain = ctx.getBean("springSecurityFilterChain", Filter.class);
+  }
+  // who = null: no login; otherwise HTTP Basic with that user
+  static void get(String who, String path) throws Exception {
+    var req = new MockHttpServletRequest("GET", path);
+    req.setServletPath(path);
+    if (who != null)
+      req.addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((who + ":1234").getBytes()));
+    var res = new MockHttpServletResponse();
+    chain.doFilter(req, res, new MockFilterChain());
+    System.out.println((who == null ? "익명" : who) + " " + path + " → " + res.getStatus());
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    Http.start(SecurityConfig.class);
+    Http.get(null, "/posts/1");
+    Http.get(null, "/admin/users");
+    Http.get("minji", "/admin/users");
+    Http.get("admin", "/admin/users");
+  }
+}
+
+
+// [3. 규칙 순서] Main.java → 출력:
+//   minji /admin/users → 200
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain chain(
+      HttpSecurity http)
+      throws Exception {
+    http.authorizeHttpRequests(
+      a -> a
+      .requestMatchers("/**")
+        .authenticated()
+      .requestMatchers("/admin/**")
+        .hasRole("ADMIN"))
+    .httpBasic(withDefaults());
+    return http.build();
+  }
+
+  @Bean
+  UserDetailsService users() {
+    var minji = User
+      .withUsername("minji")
+      .password("{noop}1234")
+      .roles("USER").build();
+    var admin = User
+      .withUsername("admin")
+      .password("{noop}1234")
+      .roles("ADMIN").build();
+    return new
+      InMemoryUserDetailsManager(
+        minji, admin);
+  }
+}
+class Http {
+  static Filter chain;
+  static void start(Class<?> config) {
+    var ctx = new AnnotationConfigWebApplicationContext();
+    ctx.setServletContext(new MockServletContext());
+    ctx.register(config);
+    ctx.refresh();
+    chain = ctx.getBean("springSecurityFilterChain", Filter.class);
+  }
+  // who = null: no login; otherwise HTTP Basic with that user
+  static void get(String who, String path) throws Exception {
+    var req = new MockHttpServletRequest("GET", path);
+    req.setServletPath(path);
+    if (who != null)
+      req.addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((who + ":1234").getBytes()));
+    var res = new MockHttpServletResponse();
+    chain.doFilter(req, res, new MockFilterChain());
+    System.out.println((who == null ? "익명" : who) + " " + path + " → " + res.getStatus());
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    Http.start(SecurityConfig.class);
+    Http.get("minji", "/admin/users");
+  }
+}
+
+
+// [3. 규칙 순서] Main.java → 출력:
+//   minji /admin/users → 403
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain chain(
+      HttpSecurity http)
+      throws Exception {
+    http.authorizeHttpRequests(
+      a -> a
+      .requestMatchers("/posts/**")
+        .permitAll()
+      .requestMatchers("/admin/**")
+        .hasRole("ADMIN")
+      .anyRequest()
+        .authenticated())
+    .httpBasic(withDefaults());
+    return http.build();
+  }
+
+  @Bean
+  UserDetailsService users() {
+    var minji = User
+      .withUsername("minji")
+      .password("{noop}1234")
+      .roles("USER").build();
+    var admin = User
+      .withUsername("admin")
+      .password("{noop}1234")
+      .roles("ADMIN").build();
+    return new
+      InMemoryUserDetailsManager(
+        minji, admin);
+  }
+}
+class Http {
+  static Filter chain;
+  static void start(Class<?> config) {
+    var ctx = new AnnotationConfigWebApplicationContext();
+    ctx.setServletContext(new MockServletContext());
+    ctx.register(config);
+    ctx.refresh();
+    chain = ctx.getBean("springSecurityFilterChain", Filter.class);
+  }
+  // who = null: no login; otherwise HTTP Basic with that user
+  static void get(String who, String path) throws Exception {
+    var req = new MockHttpServletRequest("GET", path);
+    req.setServletPath(path);
+    if (who != null)
+      req.addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((who + ":1234").getBytes()));
+    var res = new MockHttpServletResponse();
+    chain.doFilter(req, res, new MockFilterChain());
+    System.out.println((who == null ? "익명" : who) + " " + path + " → " + res.getStatus());
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    Http.start(SecurityConfig.class);
+    Http.get("minji", "/admin/users");
+  }
+}
+
+
+// [3. 해즈 롤] Main.java → 출력:
+//   admin /admin/users → 403
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain chain(
+      HttpSecurity http)
+      throws Exception {
+    http.authorizeHttpRequests(
+      a -> a
+      .requestMatchers("/posts/**")
+        .permitAll()
+      .requestMatchers("/admin/**")
+        .hasAuthority("ADMIN")
+      .anyRequest()
+        .authenticated())
+    .httpBasic(withDefaults());
+    return http.build();
+  }
+
+  @Bean
+  UserDetailsService users() {
+    var minji = User
+      .withUsername("minji")
+      .password("{noop}1234")
+      .roles("USER").build();
+    var admin = User
+      .withUsername("admin")
+      .password("{noop}1234")
+      .roles("ADMIN").build();
+    return new
+      InMemoryUserDetailsManager(
+        minji, admin);
+  }
+}
+class Http {
+  static Filter chain;
+  static void start(Class<?> config) {
+    var ctx = new AnnotationConfigWebApplicationContext();
+    ctx.setServletContext(new MockServletContext());
+    ctx.register(config);
+    ctx.refresh();
+    chain = ctx.getBean("springSecurityFilterChain", Filter.class);
+  }
+  // who = null: no login; otherwise HTTP Basic with that user
+  static void get(String who, String path) throws Exception {
+    var req = new MockHttpServletRequest("GET", path);
+    req.setServletPath(path);
+    if (who != null)
+      req.addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((who + ":1234").getBytes()));
+    var res = new MockHttpServletResponse();
+    chain.doFilter(req, res, new MockFilterChain());
+    System.out.println((who == null ? "익명" : who) + " " + path + " → " + res.getStatus());
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    Http.start(SecurityConfig.class);
+    Http.get("admin", "/admin/users");
+  }
+}
+
+
+// [4. 직접 검사] Main.java → 출력:
+//   minji → 거부
+//   admin → 글 1 삭제
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableMethodSecurity
+class MethodConfig {}
+
+@Service
+class PostService {
+  void deletePost(long id) {
+    var a = SecurityContextHolder
+      .getContext()
+      .getAuthentication();
+    boolean admin = a
+      .getAuthorities().stream()
+      .anyMatch(g -> g
+        .getAuthority()
+        .equals("ROLE_ADMIN"));
+    if (!admin) throw new
+      AccessDeniedException(
+        "관리자만");
+    System.out.println(
+      "글 " + id + " 삭제");
+  }
+}
+class As {
+  // runs r as `name` with ROLE_<role>; a denied call prints 거부
+  static void run(String name, String role, Runnable r) {
+    System.out.print(name + " → ");
+    SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken
+        .authenticated(name, null, AuthorityUtils.createAuthorityList("ROLE_" + role)));
+    try { r.run(); }
+    catch (AccessDeniedException e) { System.out.println("거부"); }
+    finally { SecurityContextHolder.clearContext(); }
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    var ctx = new AnnotationConfigApplicationContext(
+        MethodConfig.class, PostService.class);
+    var svc = ctx.getBean(PostService.class);
+    As.run("minji", "USER", () -> svc.deletePost(1));
+    As.run("admin", "ADMIN", () -> svc.deletePost(1));
+  }
+}
+
+
+// [4. 선언적 인가] Main.java → 출력:
+//   minji → 거부
+//   admin → 글 1 삭제
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableMethodSecurity
+class MethodConfig {}
+
+@Service
+class PostService {
+  @PreAuthorize(
+    "hasRole('ADMIN')")
+  void deletePost(long id) {
+    System.out.println(
+      "글 " + id + " 삭제");
+  }
+}
+class As {
+  // runs r as `name` with ROLE_<role>; a denied call prints 거부
+  static void run(String name, String role, Runnable r) {
+    System.out.print(name + " → ");
+    SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken
+        .authenticated(name, null, AuthorityUtils.createAuthorityList("ROLE_" + role)));
+    try { r.run(); }
+    catch (AccessDeniedException e) { System.out.println("거부"); }
+    finally { SecurityContextHolder.clearContext(); }
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    var ctx = new AnnotationConfigApplicationContext(
+        MethodConfig.class, PostService.class);
+    var svc = ctx.getBean(PostService.class);
+    As.run("minji", "USER", () -> svc.deletePost(1));
+    As.run("admin", "ADMIN", () -> svc.deletePost(1));
+  }
+}
+
+
+// [4. 본인만] Main.java → 출력:
+//   minji → minji 프로필 수정
+//   minji → 거부
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableMethodSecurity
+class MethodConfig {}
+
+@Service
+class PostService {
+  @PreAuthorize(
+    "#id == authentication.name")
+  void updateProfile(String id) {
+    System.out.println(
+      id + " 프로필 수정");
+  }
+}
+class As {
+  // runs r as `name` with ROLE_<role>; a denied call prints 거부
+  static void run(String name, String role, Runnable r) {
+    System.out.print(name + " → ");
+    SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken
+        .authenticated(name, null, AuthorityUtils.createAuthorityList("ROLE_" + role)));
+    try { r.run(); }
+    catch (AccessDeniedException e) { System.out.println("거부"); }
+    finally { SecurityContextHolder.clearContext(); }
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    var ctx = new AnnotationConfigApplicationContext(
+        MethodConfig.class, PostService.class);
+    var svc = ctx.getBean(PostService.class);
+    As.run("minji", "USER", () -> svc.updateProfile("minji"));
+    As.run("minji", "USER", () -> svc.updateProfile("admin"));
+  }
+}
+
+
+// [5. 401과 403] Main.java → 출력:
+//   익명 /admin/users → 401
+//   minji /admin/users → 403
+import jakarta.servlet.Filter;
+import java.util.Base64;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.mock.web.*;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain chain(
+      HttpSecurity http)
+      throws Exception {
+    http.authorizeHttpRequests(
+      a -> a
+      .requestMatchers("/posts/**")
+        .permitAll()
+      .requestMatchers("/admin/**")
+        .hasRole("ADMIN")
+      .anyRequest()
+        .authenticated())
+    .httpBasic(withDefaults());
+    return http.build();
+  }
+
+  @Bean
+  UserDetailsService users() {
+    var minji = User
+      .withUsername("minji")
+      .password("{noop}1234")
+      .roles("USER").build();
+    var admin = User
+      .withUsername("admin")
+      .password("{noop}1234")
+      .roles("ADMIN").build();
+    return new
+      InMemoryUserDetailsManager(
+        minji, admin);
+  }
+}
+class Http {
+  static Filter chain;
+  static void start(Class<?> config) {
+    var ctx = new AnnotationConfigWebApplicationContext();
+    ctx.setServletContext(new MockServletContext());
+    ctx.register(config);
+    ctx.refresh();
+    chain = ctx.getBean("springSecurityFilterChain", Filter.class);
+  }
+  // who = null: no login; otherwise HTTP Basic with that user
+  static void get(String who, String path) throws Exception {
+    var req = new MockHttpServletRequest("GET", path);
+    req.setServletPath(path);
+    if (who != null)
+      req.addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((who + ":1234").getBytes()));
+    var res = new MockHttpServletResponse();
+    chain.doFilter(req, res, new MockFilterChain());
+    System.out.println((who == null ? "익명" : who) + " " + path + " → " + res.getStatus());
+  }
+}
+
+public class Main {
+  public static void main(String[] args) throws Exception {
+    Http.start(SecurityConfig.class);
+    Http.get(null, "/admin/users");
+    Http.get("minji", "/admin/users");
+  }
+}
+

@@ -15,6 +15,8 @@ scenes = {"hook": ..., ...}; PROG = {"write": 1, ...}   # PROG: 장면 id → �
 J.build(scenes, PROG, BRAND, CSS, outro=(EXEC, EXEC_SAID, EXEC_END))
 ```
 
+`J.CLASSPATH = "spring"`: 예제를 `tools/lib/spring/`의 jar(Spring Security 7.2.0 + Spring Framework 7.1.0, 부트 제외)와 함께 컴파일·실행한다. jar는 `tools/fetch-spring-jars.sh`로 받으며(버전 고정, Maven Central `.sha1` 확인) git에 올리지 않는다. jar가 없으면 빌드가 그 스크립트를 실행하라며 멈춘다. 이 설정을 켜면 스프링 부트 빌드처럼 `-parameters`로 컴파일한다(SpEL `#파라미터` 이름에 필요). 기본값 `None`이면 JDK만 쓴다(기존 영상 그대로).
+
 장면 도중 설정을 바꿀 때는 `J.MAIN_THROWS = ""`처럼 모듈을 거친다(`*`로 가져온 이름을 바꾸면 반영되지 않는다).
 
 ## 예제 실행·대조

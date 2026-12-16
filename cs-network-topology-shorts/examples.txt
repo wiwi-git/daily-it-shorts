@@ -1,0 +1,199 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(main.js): node main.js  (확인한 Node.js: v24.11.1)
+// 여러 파일 예제: 같은 폴더에 각 파일과 package.json({ "type": "module" })을 두고 node main.js
+// 자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 처리량] main.js → 출력:
+//   80 Mbps
+const bytes = 100 * 1_000_000;
+const bits = bytes * 8;
+const sec = 10;
+console.log(bits / sec
+  / 1_000_000, 'Mbps');
+
+
+// [1. 지연 시간] main.js → 출력:
+//   편도 10ms
+//   왕복 20ms
+const delays = [2, 5, 3]; // ms
+const sum = delays.reduce(
+  (a, d) => a + d);
+console.log(`편도 ${sum}ms`);
+console.log(`왕복 ${sum * 2}ms`);
+
+
+// [2. 표현 방법] main.js → 실행하지 않음 (보여 주기 전용)
+function canReach(links, failed,
+    from, to) {
+  const seen = [from];
+  for (const n of seen) {
+    if (n === to) return true;
+    for (const l of links) {
+      if (l === failed) continue;
+      const [a, b] =
+        l.split(/[->]/);
+      const next = a === n ? b
+        : l.includes('-') &&
+          b === n ? a : null;
+      if (next && next !== failed
+        && !seen.includes(next))
+        seen.push(next);
+    }
+  }
+  return false;
+}
+
+
+// [3. 버스형] main.js → 출력:
+//   정상 true
+//   B-C false
+function canReach(links, failed,
+    from, to) {
+  const seen = [from];
+  for (const n of seen) {
+    if (n === to) return true;
+    for (const l of links) {
+      if (l === failed) continue;
+      const [a, b] =
+        l.split(/[->]/);
+      const next = a === n ? b
+        : l.includes('-') &&
+          b === n ? a : null;
+      if (next && next !== failed
+        && !seen.includes(next))
+        seen.push(next);
+    }
+  }
+  return false;
+}
+const bus = ['A-B', 'B-C',
+  'C-D', 'D-E'];
+for (const f of [null, 'B-C'])
+  console.log(f ?? '정상',
+    canReach(bus, f, 'A', 'E'));
+
+
+// [3. 스타형] main.js → 출력:
+//   A true
+//   S false
+function canReach(links, failed,
+    from, to) {
+  const seen = [from];
+  for (const n of seen) {
+    if (n === to) return true;
+    for (const l of links) {
+      if (l === failed) continue;
+      const [a, b] =
+        l.split(/[->]/);
+      const next = a === n ? b
+        : l.includes('-') &&
+          b === n ? a : null;
+      if (next && next !== failed
+        && !seen.includes(next))
+        seen.push(next);
+    }
+  }
+  return false;
+}
+const star = ['S-A', 'S-B',
+  'S-C', 'S-D', 'S-E'];
+for (const f of ['A', 'S'])
+  console.log(f ?? '정상',
+    canReach(star, f, 'B', 'E'));
+
+
+// [3. 트리형] main.js → 출력:
+//   정상 true
+//   B false
+function canReach(links, failed,
+    from, to) {
+  const seen = [from];
+  for (const n of seen) {
+    if (n === to) return true;
+    for (const l of links) {
+      if (l === failed) continue;
+      const [a, b] =
+        l.split(/[->]/);
+      const next = a === n ? b
+        : l.includes('-') &&
+          b === n ? a : null;
+      if (next && next !== failed
+        && !seen.includes(next))
+        seen.push(next);
+    }
+  }
+  return false;
+}
+const tree = ['A-B', 'A-C',
+  'B-D', 'B-E'];
+for (const f of [null, 'B'])
+  console.log(f ?? '정상',
+    canReach(tree, f, 'A', 'D'));
+
+
+// [3. 링형] main.js → 출력:
+//   정상 true
+//   C false
+function canReach(links, failed,
+    from, to) {
+  const seen = [from];
+  for (const n of seen) {
+    if (n === to) return true;
+    for (const l of links) {
+      if (l === failed) continue;
+      const [a, b] =
+        l.split(/[->]/);
+      const next = a === n ? b
+        : l.includes('-') &&
+          b === n ? a : null;
+      if (next && next !== failed
+        && !seen.includes(next))
+        seen.push(next);
+    }
+  }
+  return false;
+}
+const ring = ['A>B', 'B>C',
+  'C>D', 'D>E', 'E>A'];
+for (const f of [null, 'C'])
+  console.log(f ?? '정상',
+    canReach(ring, f, 'B', 'D'));
+
+
+// [3. 메시형] main.js → 출력:
+//   true
+//   10
+function canReach(links, failed,
+    from, to) {
+  const seen = [from];
+  for (const n of seen) {
+    if (n === to) return true;
+    for (const l of links) {
+      if (l === failed) continue;
+      const [a, b] =
+        l.split(/[->]/);
+      const next = a === n ? b
+        : l.includes('-') &&
+          b === n ? a : null;
+      if (next && next !== failed
+        && !seen.includes(next))
+        seen.push(next);
+    }
+  }
+  return false;
+}
+const mesh = ['A-B', 'A-C',
+  'A-D', 'A-E', 'B-C', 'B-D',
+  'B-E', 'C-D', 'C-E', 'D-E'];
+console.log(canReach(
+  mesh, 'C', 'B', 'D'));
+console.log(mesh.length);
+
+
+// [5. 병목] main.js → 출력:
+//   100 Mbps
+const bw = [1000, 100, 1000];
+console.log(
+  Math.min(...bw), 'Mbps');
+

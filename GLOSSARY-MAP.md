@@ -9,5 +9,6 @@ IT·기술 정보성 유튜브 쇼츠 시리즈의 용어집은 분야별 파일
 | 디자인 패턴 | [docs/glossary/patterns.md](docs/glossary/patterns.md) | `cs-<패턴>-shorts` |
 | 웹 | [docs/glossary/web.md](docs/glossary/web.md) | `cs-cookie`·`cs-xss`·`cs-httponly`·`cs-jwt` 등 웹·웹 보안 편 |
 | 프로그래밍 패러다임 | [docs/glossary/paradigm.md](docs/glossary/paradigm.md) | `cs-declarative-functional-shorts` 등 명령형·선언형·함수형·객체지향·SOLID 편 |
+| 네트워크 | [docs/glossary/network.md](docs/glossary/network.md) | `cs-network-topology-shorts` 등 네트워크 편 |
 
 새 분야(예: SQL)의 용어가 처음 생기면 `docs/glossary/<분야>.md`를 만들고 이 표에 한 줄 추가한다.

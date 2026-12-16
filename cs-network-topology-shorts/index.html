@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 34px; }
+.hook .desc b { color: var(--orange); }
+.hook .chips em { color: var(--orange); }
+.topo { display: block; overflow: visible; }
+.topo .lk { stroke: #9aa6bd; stroke-width: 6; }
+.topo .lk.dead { stroke: #5b6782; stroke-dasharray: 12 10; }
+.topo .ah { fill: #c9d2e3; } .topo .ah.dead { fill: #5b6782; }
+.topo .cross.big { font-size: 72px; }
+.topo .bus { stroke: #9aa6bd; stroke-width: 16; stroke-linecap: round; }
+.topo .bus.dead { stroke: var(--red); stroke-dasharray: 18 14; }
+.topo .term-r { fill: #9aa6bd; }
+.topo .nd circle, .topo .nd rect { fill: var(--panel); stroke: #3b4a66; stroke-width: 5; }
+.topo .nd text { fill: var(--ink); font-family: var(--mono); font-size: 52px; font-weight: 800; text-anchor: middle; }
+.topo .nd text.sv { font-family: var(--font); font-size: 40px; }
+.topo .nd.hub circle, .topo .nd.hub rect { stroke: var(--blue); }
+.topo .nd.hub text { fill: var(--blue); }
+.topo .nd.end circle { stroke: var(--green); }
+.topo .nd.end text { fill: var(--green); }
+.topo .nd.x circle { stroke: var(--red); fill: rgba(255,93,93,.16); }
+.topo .nd.x text { fill: var(--red); }
+.topo .cross { fill: var(--red); font-size: 50px; font-weight: 900; text-anchor: middle; }
+.topo .seg { fill: var(--orange); font-family: var(--mono); font-size: 46px; font-weight: 800; text-anchor: middle; }
+.topo .seg.bad { fill: var(--red); }
+.topo .lk.pth { stroke-width: 10; }
+.topo .lk.pth.bad { stroke: var(--red); stroke-width: 14; stroke-dasharray: 20 12; }
+.topo .unit { fill: var(--mute); font-size: 32px; font-weight: 700; text-anchor: middle; }
+.term { font-size: 38px; line-height: 1.35; padding: 16px 28px 20px; }
+.term .t { color: var(--green); } .term .f { color: var(--red); }
+.vs.bw .card { gap: 8px; }
+.vs.bw .card small { font-size: 36px; font-weight: 800; color: var(--blue); }
+.vs.bw .card b { font-size: 54px; color: var(--ink); }
+.vs.bw .card span { font-family: var(--font); font-size: 34px; color: var(--mute); font-weight: 700; }
+.vs.bw .card.on small, .vs.bw .card.on b { color: var(--orange); }
+.chips.sm span { font-size: 36px; padding: 12px 24px; }
+.chips.lk2 span { font-size: 38px; padding: 12px 26px; }
+.chips.lk2 code { font-weight: 800; }
+.code.sm { line-height: 1.3; font-size: 36px; padding: 18px 26px; }
+.warn, .note { font-size: 38px; padding: 18px 30px; }
+.note b { color: var(--blue); }
+.tlabel { font-size: 32px; margin: 0; }
+.duo { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: stretch; }
+.warn i, .note i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+#sc-throughput, #sc-latency, #sc-model, #sc-bus, #sc-star, #sc-tree, #sc-ring, #sc-mesh, #sc-bottleneck { gap: 16px; }
+.cmp table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 22px; overflow: hidden; }
+.cmp th { color: var(--blue); font-size: 34px; padding: 16px 16px; background: #1a2640; text-align: left; }
+.cmp td, .cmp tr th:first-child { padding: 22px 16px; border-top: 1px solid #26324a; font-size: 42px; font-weight: 700;
+  line-height: 1.3; white-space: pre-line; vertical-align: middle; }
+.cmp tr th:first-child { font-size: 44px; color: var(--ink); white-space: nowrap; }
+.cmp td.n { font-family: var(--mono); font-size: 54px; font-weight: 800; color: var(--orange); text-align: center; }
+.cmp td:nth-child(3) { color: var(--mute); }
+.cmp tr.best th:first-child { color: var(--green); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+#sc-outro .row { font-size: 44px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="174.72" data-width="1080" data-height="1920">
+  <div class="brand"><b>네트워크 <em>토폴로지</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="14.996" data-track-index="1"><div class="hook"><div class="pill in">CS · 네트워크</div><h1 class="big in">네트워크<br/><em>토폴로지</em></h1><p class="desc in">노드와 링크가 이어진 <b>모양</b></p><svg class="topo in" viewBox="0 0 940 350" width="940" height="350"><line class="lk " x1="517" y1="65" x2="813" y2="139"/><line class="lk " x1="826" y1="183" x2="744" y2="263"/><line class="lk " x1="662" y1="296" x2="278" y2="296"/><line class="lk " x1="196" y1="263" x2="114" y2="183"/><line class="lk " x1="127" y1="139" x2="423" y2="65"/><line class="lk " x1="504" y1="88" x2="676" y2="262"/><line class="lk " x1="436" y1="88" x2="264" y2="262"/><g class="nd "><circle cx="470" cy="54" r="48"/><text x="470" y="72">A</text></g><g class="nd "><circle cx="860" cy="150" r="48"/><text x="860" y="168">B</text></g><g class="nd "><circle cx="710" cy="296" r="48"/><text x="710" y="314">C</text></g><g class="nd "><circle cx="230" cy="296" r="48"/><text x="230" y="314">D</text></g><g class="nd "><circle cx="80" cy="150" r="48"/><text x="80" y="168">E</text></g></svg><div class="chips in"><span>처리량</span><span>지연 시간</span><span><em>토폴로지</em></span><span>병목</span></div></div></section>
+<section id="sc-throughput" class="clip scene" data-start="14.996" data-duration="18.135" data-track-index="1"><div class="pill in">STEP 1 · 처리량</div><h2 class="title in">처리량</h2><p class="desc in">단위 시간에 <b>실제로 보낸</b> 데이터 양 (bps)</p><div class="tlabel in">100MB 파일을 10초에 보냈다</div><div class="code in"><div class="ln"><span class="kw">const</span> bytes = <span class="nu">100</span> * <span class="nu">1_000_000</span>;</div><div class="ln mk"><span class="kw">const</span> bits = bytes * <span class="nu">8</span>;</div><div class="ln"><span class="kw">const</span> sec = <span class="nu">10</span>;</div><div class="ln mk">console.log(bits / sec</div><div class="ln mk">  / <span class="nu">1_000_000</span>, <span class="st">'Mbps'</span>);</div></div><div class="term in"><i>실행 결과</i><div>80 Mbps</div></div><div class="vs bw in"><div class="card"><small>대역폭</small><b>100 Mbps</b><span>링크의 최대치</span></div><div class="card on"><small>처리량</small><b>80 Mbps</b><span>실제로 보낸 양</span></div></div></section>
+<section id="sc-latency" class="clip scene" data-start="33.131" data-duration="18.807" data-track-index="1"><div class="pill in">STEP 1 · 지연 시간</div><h2 class="title in">지연 시간</h2><p class="desc in">데이터가 한쪽에서 다른 쪽까지 <b>가는 데 걸리는 시간</b></p><svg class="topo in" viewBox="0 0 940 184" width="940" height="184"><line class="lk pth" x1="156" y1="120" x2="264" y2="120"/><text class="seg" x="210" y="66">2 ms</text><line class="lk pth" x1="416" y1="120" x2="524" y2="120"/><text class="seg" x="470" y="66">5 ms</text><line class="lk pth" x1="676" y1="120" x2="784" y2="120"/><text class="seg" x="730" y="66">3 ms</text><g class="nd box"><rect x="4" y="72" width="152" height="96" rx="20"/><text x="80" y="137" class="">A</text></g><g class="nd box hub"><rect x="264" y="72" width="152" height="96" rx="20"/><text x="340" y="137" class="">S</text></g><g class="nd box"><rect x="524" y="72" width="152" height="96" rx="20"/><text x="600" y="137" class="">R</text></g><g class="nd box"><rect x="784" y="72" width="152" height="96" rx="20"/><text x="860" y="133" class="sv">서버</text></g></svg><div class="code in"><div class="ln"><span class="kw">const</span> delays = [<span class="nu">2</span>, <span class="nu">5</span>, <span class="nu">3</span>]; <span class="cm">// ms</span></div><div class="ln mk"><span class="kw">const</span> sum = delays.reduce(</div><div class="ln mk">  (a, d) <span class="ar">=&gt;</span> a + d);</div><div class="ln">console.log(`편도 ${sum}ms`);</div><div class="ln">console.log(`왕복 ${sum * <span class="nu">2</span>}ms`);</div></div><div class="term in"><i>실행 결과</i><div>편도 10ms</div><div>왕복 20ms</div></div><div class="chips sm in"><span>매체·거리</span><span>패킷 크기</span><span>라우터 처리</span><span>혼잡 대기</span></div></section>
+<section id="sc-model" class="clip scene" data-start="51.938" data-duration="14.727" data-track-index="1"><div class="pill in">STEP 2 · 표현 방법</div><h2 class="title in">링크 = 문자열</h2><p class="desc in">고장 난 것을 빼고 <b>도착 노드에 닿는지</b></p><div class="chips lk2 in"><span><code>'A-B'</code> 양방향</span><span><code>'A&gt;B'</code> 한 방향</span></div><div class="code in sm"><div class="ln"><span class="kw">function</span> canReach(links, failed,</div><div class="ln">    <span class="kw">from</span>, to) {</div><div class="ln">  <span class="kw">const</span> seen = [<span class="kw">from</span>];</div><div class="ln">  <span class="kw">for</span> (<span class="kw">const</span> n <span class="kw">of</span> seen) {</div><div class="ln">    <span class="kw">if</span> (n === to) <span class="kw">return</span> <span class="kw">true</span>;</div><div class="ln">    <span class="kw">for</span> (<span class="kw">const</span> l <span class="kw">of</span> links) {</div><div class="ln mk">      <span class="kw">if</span> (l === failed) continue;</div><div class="ln">      <span class="kw">const</span> [a, b] =</div><div class="ln">        l.split(/[<span class="ar">-&gt;</span>]/);</div><div class="ln mk">      <span class="kw">const</span> next = a === n ? b</div><div class="ln mk">        : l.includes(<span class="st">'-'</span>) &amp;&amp;</div><div class="ln mk">          b === n ? a : <span class="kw">null</span>;</div><div class="ln mk">      <span class="kw">if</span> (next &amp;&amp; next !== failed</div><div class="ln mk">        &amp;&amp; !seen.includes(next))</div><div class="ln">        seen.push(next);</div><div class="ln">    }</div><div class="ln">  }</div><div class="ln">  <span class="kw">return</span> <span class="kw">false</span>;</div><div class="ln">}</div></div></section>
+<section id="sc-bus" class="clip scene" data-start="66.665" data-duration="14.823" data-track-index="1"><div class="pill in">STEP 3 · 버스형</div><h2 class="title in">버스형</h2><p class="desc in">회선 하나를 <b>함께 쓴다</b> · 동시에 보내면 충돌</p><svg class="topo in" viewBox="0 0 940 310" width="940" height="310"><rect class="term-r" x="30" y="232" width="16" height="36" rx="4"/><rect class="term-r" x="894" y="232" width="16" height="36" rx="4"/><line class="bus" x1="46" y1="250" x2="100" y2="250"/><line class="bus" x1="100" y1="250" x2="285" y2="250"/><line class="bus dead" x1="285" y1="250" x2="470" y2="250"/><line class="bus" x1="470" y1="250" x2="655" y2="250"/><line class="bus" x1="655" y1="250" x2="840" y2="250"/><line class="bus" x1="840" y1="250" x2="894" y2="250"/><text class="cross big" x="377" y="272">✕</text><line class="lk" x1="100" y1="138" x2="100" y2="250"/><g class="nd end"><circle cx="100" cy="90" r="48"/><text x="100" y="108">A</text></g><line class="lk" x1="285" y1="138" x2="285" y2="250"/><g class="nd "><circle cx="285" cy="90" r="48"/><text x="285" y="108">B</text></g><line class="lk" x1="470" y1="138" x2="470" y2="250"/><g class="nd "><circle cx="470" cy="90" r="48"/><text x="470" y="108">C</text></g><line class="lk" x1="655" y1="138" x2="655" y2="250"/><g class="nd "><circle cx="655" cy="90" r="48"/><text x="655" y="108">D</text></g><line class="lk" x1="840" y1="138" x2="840" y2="250"/><g class="nd end"><circle cx="840" cy="90" r="48"/><text x="840" y="108">E</text></g></svg><div class="code in"><div class="ln"><span class="kw">const</span> bus = [<span class="st">'A-B'</span>, <span class="st">'B-C'</span>,</div><div class="ln">  <span class="st">'C-D'</span>, <span class="st">'D-E'</span>];</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> f <span class="kw">of</span> [<span class="kw">null</span>, <span class="st">'B-C'</span>])</div><div class="ln">  console.log(f ?? <span class="st">'정상'</span>,</div><div class="ln mk">    canReach(bus, f, <span class="st">'A'</span>, <span class="st">'E'</span>));</div></div><div class="term in"><i>실행 결과</i><div>정상 <b class="t">true</b></div><div>B-C <b class="f">false</b></div></div></section>
+<section id="sc-star" class="clip scene" data-start="81.488" data-duration="10.599" data-track-index="1"><div class="pill in">STEP 3 · 스타형</div><h2 class="title in">스타형</h2><p class="desc in">모든 노드가 가운데 <b>스위치 S</b>에 연결</p><svg class="topo in" viewBox="0 0 940 350" width="940" height="350"><line class="lk dead" x1="424" y1="178" x2="156" y2="108"/><line class="lk dead" x1="470" y1="142" x2="470" y2="96"/><line class="lk dead" x1="516" y1="178" x2="784" y2="108"/><line class="lk dead" x1="427" y1="211" x2="293" y2="275"/><line class="lk dead" x1="513" y1="211" x2="647" y2="275"/><g class="nd "><circle cx="110" cy="96" r="48"/><text x="110" y="114">A</text></g><g class="nd end"><circle cx="470" cy="48" r="48"/><text x="470" y="66">B</text></g><g class="nd "><circle cx="830" cy="96" r="48"/><text x="830" y="114">C</text></g><g class="nd "><circle cx="250" cy="296" r="48"/><text x="250" y="314">D</text></g><g class="nd end"><circle cx="690" cy="296" r="48"/><text x="690" y="314">E</text></g><g class="nd x"><circle cx="470" cy="190" r="48"/><text x="470" y="208">S</text></g><text class="cross" x="514" y="164">✕</text></svg><div class="code in"><div class="ln"><span class="kw">const</span> star = [<span class="st">'S-A'</span>, <span class="st">'S-B'</span>,</div><div class="ln">  <span class="st">'S-C'</span>, <span class="st">'S-D'</span>, <span class="st">'S-E'</span>];</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> f <span class="kw">of</span> [<span class="st">'A'</span>, <span class="st">'S'</span>])</div><div class="ln">  console.log(f ?? <span class="st">'정상'</span>,</div><div class="ln mk">    canReach(star, f, <span class="st">'B'</span>, <span class="st">'E'</span>));</div></div><div class="term in"><i>실행 결과</i><div>A <b class="t">true</b></div><div>S <b class="f">false</b></div></div><div class="note in">A 고장은 괜찮지만 <b>S 고장은 전체</b></div></section>
+<section id="sc-tree" class="clip scene" data-start="92.087" data-duration="11.127" data-track-index="1"><div class="pill in">STEP 3 · 트리형</div><h2 class="title in">트리형</h2><p class="desc in">위아래로 <b>가지</b>를 친다</p><svg class="topo in" viewBox="0 0 940 350" width="940" height="350"><line class="lk dead" x1="428" y1="77" x2="292" y2="153"/><line class="lk " x1="512" y1="77" x2="648" y2="153"/><line class="lk dead" x1="214" y1="207" x2="146" y2="265"/><line class="lk dead" x1="286" y1="207" x2="354" y2="265"/><g class="nd end"><circle cx="470" cy="54" r="48"/><text x="470" y="72">A</text></g><g class="nd x"><circle cx="250" cy="176" r="48"/><text x="250" y="194">B</text></g><text class="cross" x="294" y="150">✕</text><g class="nd "><circle cx="690" cy="176" r="48"/><text x="690" y="194">C</text></g><g class="nd end"><circle cx="110" cy="296" r="48"/><text x="110" y="314">D</text></g><g class="nd "><circle cx="390" cy="296" r="48"/><text x="390" y="314">E</text></g></svg><div class="code in"><div class="ln"><span class="kw">const</span> tree = [<span class="st">'A-B'</span>, <span class="st">'A-C'</span>,</div><div class="ln">  <span class="st">'B-D'</span>, <span class="st">'B-E'</span>];</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> f <span class="kw">of</span> [<span class="kw">null</span>, <span class="st">'B'</span>])</div><div class="ln">  console.log(f ?? <span class="st">'정상'</span>,</div><div class="ln mk">    canReach(tree, f, <span class="st">'A'</span>, <span class="st">'D'</span>));</div></div><div class="term in"><i>실행 결과</i><div>정상 <b class="t">true</b></div><div>B <b class="f">false</b></div></div></section>
+<section id="sc-ring" class="clip scene" data-start="103.214" data-duration="13.215" data-track-index="1"><div class="pill in">STEP 3 · 링형</div><h2 class="title in">링형</h2><p class="desc in">원을 이루고 기본적으로 <b>한 방향</b>으로 돈다</p><svg class="topo in" viewBox="0 0 940 350" width="940" height="350"><line class="lk " x1="517" y1="65" x2="784" y2="131"/><polygon class="ah " points="813,139 780,147 788,116"/><line class="lk dead" x1="826" y1="183" x2="766" y2="242"/><polygon class="ah dead" points="744,263 755,230 777,253"/><line class="lk dead" x1="662" y1="296" x2="308" y2="296"/><polygon class="ah dead" points="278,296 308,280 308,312"/><line class="lk " x1="196" y1="263" x2="136" y2="204"/><polygon class="ah " points="114,183 147,193 125,216"/><line class="lk " x1="127" y1="139" x2="394" y2="73"/><polygon class="ah " points="423,65 398,88 390,57"/><g class="nd "><circle cx="470" cy="54" r="48"/><text x="470" y="72">A</text></g><g class="nd end"><circle cx="860" cy="150" r="48"/><text x="860" y="168">B</text></g><g class="nd x"><circle cx="710" cy="296" r="48"/><text x="710" y="314">C</text></g><text class="cross" x="754" y="270">✕</text><g class="nd end"><circle cx="230" cy="296" r="48"/><text x="230" y="314">D</text></g><g class="nd "><circle cx="80" cy="150" r="48"/><text x="80" y="168">E</text></g></svg><div class="code in"><div class="ln"><span class="kw">const</span> ring = [<span class="st">'A&gt;B'</span>, <span class="st">'B&gt;C'</span>,</div><div class="ln">  <span class="st">'C&gt;D'</span>, <span class="st">'D&gt;E'</span>, <span class="st">'E&gt;A'</span>];</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> f <span class="kw">of</span> [<span class="kw">null</span>, <span class="st">'C'</span>])</div><div class="ln">  console.log(f ?? <span class="st">'정상'</span>,</div><div class="ln mk">    canReach(ring, f, <span class="st">'B'</span>, <span class="st">'D'</span>));</div></div><div class="term in"><i>실행 결과</i><div>정상 <b class="t">true</b></div><div>C <b class="f">false</b></div></div><div class="note in"><b>이중 링</b>이면 반대 방향으로 돌아간다</div></section>
+<section id="sc-mesh" class="clip scene" data-start="116.429" data-duration="14.175" data-track-index="1"><div class="pill in">STEP 3 · 메시형</div><h2 class="title in">메시형</h2><p class="desc in">모든 노드가 <b>서로 직접</b> 연결</p><svg class="topo in" viewBox="0 0 940 350" width="940" height="350"><line class="lk " x1="517" y1="65" x2="813" y2="139"/><line class="lk dead" x1="504" y1="88" x2="676" y2="262"/><line class="lk " x1="436" y1="88" x2="264" y2="262"/><line class="lk " x1="423" y1="65" x2="127" y2="139"/><line class="lk dead" x1="826" y1="183" x2="744" y2="263"/><line class="lk " x1="813" y1="161" x2="277" y2="285"/><line class="lk " x1="812" y1="150" x2="128" y2="150"/><line class="lk dead" x1="662" y1="296" x2="278" y2="296"/><line class="lk dead" x1="663" y1="285" x2="127" y2="161"/><line class="lk " x1="196" y1="263" x2="114" y2="183"/><g class="nd "><circle cx="470" cy="54" r="48"/><text x="470" y="72">A</text></g><g class="nd end"><circle cx="860" cy="150" r="48"/><text x="860" y="168">B</text></g><g class="nd x"><circle cx="710" cy="296" r="48"/><text x="710" y="314">C</text></g><text class="cross" x="754" y="270">✕</text><g class="nd end"><circle cx="230" cy="296" r="48"/><text x="230" y="314">D</text></g><g class="nd "><circle cx="80" cy="150" r="48"/><text x="80" y="168">E</text></g></svg><div class="code in"><div class="ln"><span class="kw">const</span> mesh = [<span class="st">'A-B'</span>, <span class="st">'A-C'</span>,</div><div class="ln">  <span class="st">'A-D'</span>, <span class="st">'A-E'</span>, <span class="st">'B-C'</span>, <span class="st">'B-D'</span>,</div><div class="ln">  <span class="st">'B-E'</span>, <span class="st">'C-D'</span>, <span class="st">'C-E'</span>, <span class="st">'D-E'</span>];</div><div class="ln">console.log(canReach(</div><div class="ln mk">  mesh, <span class="st">'C'</span>, <span class="st">'B'</span>, <span class="st">'D'</span>));</div><div class="ln">console.log(mesh.length);</div></div><div class="duo in"><div class="term"><i>실행 결과</i><div><b class="t">true</b></div><div>10</div></div><div class="warn">n(n−1)/2<br/>= <b>10개</b><i>비용이 크다</i></div></div></section>
+<section id="sc-compare" class="clip scene" data-start="130.604" data-duration="11.607" data-track-index="1"><div class="pill in">STEP 4 · 비교</div><h2 class="title in">한 표로 비교</h2><p class="desc in">노드 5개 · 링크가 많을수록 <b>비싸지만 강하다</b></p><div class="cmp in"><table><tr><th></th><th>링크</th><th>고장 영향</th><th>장점</th></tr><tr class=""><th>버스형</th><td class="n">4</td><td>회선이 끊기면
+통신이 끊김</td><td>설치가 쉽다</td></tr><tr class=""><th>스타형</th><td class="n">5</td><td>중앙 고장 →
+전체가 끊김</td><td>끝 노드 고장에
+영향 없음</td></tr><tr class=""><th>트리형</th><td class="n">4</td><td>상위 고장 →
+아래 가지가 끊김</td><td>계층으로
+늘리기 쉽다</td></tr><tr class=""><th>링형</th><td class="n">5</td><td>노드 하나 고장 →
+끊김 (한 방향)</td><td>순서대로 돌아
+충돌이 적다</td></tr><tr class="best"><th>메시형</th><td class="n">10</td><td>우회해서
+계속 통함</td><td>고장에 강하다</td></tr></table></div></section>
+<section id="sc-bottleneck" class="clip scene" data-start="142.211" data-duration="14.607" data-track-index="1"><div class="pill in">STEP 5 · 병목</div><h2 class="title in">병목</h2><p class="desc in">경로에서 <b>가장 좁은 구간</b></p><svg class="topo in" viewBox="0 0 940 236" width="940" height="236"><line class="lk pth" x1="156" y1="120" x2="264" y2="120"/><text class="seg" x="210" y="66">1000</text><line class="lk pth bad" x1="416" y1="120" x2="524" y2="120"/><text class="seg bad" x="470" y="66">100</text><line class="lk pth" x1="676" y1="120" x2="784" y2="120"/><text class="seg" x="730" y="66">1000</text><g class="nd box"><rect x="4" y="72" width="152" height="96" rx="20"/><text x="80" y="137" class="">A</text></g><g class="nd box hub"><rect x="264" y="72" width="152" height="96" rx="20"/><text x="340" y="137" class="">S</text></g><g class="nd box"><rect x="524" y="72" width="152" height="96" rx="20"/><text x="600" y="137" class="">R</text></g><g class="nd box"><rect x="784" y="72" width="152" height="96" rx="20"/><text x="860" y="133" class="sv">서버</text></g><text class="unit" x="470" y="222">구간별 대역폭 (Mbps)</text></svg><div class="code in"><div class="ln"><span class="kw">const</span> bw = [<span class="nu">1000</span>, <span class="nu">100</span>, <span class="nu">1000</span>];</div><div class="ln">console.log(</div><div class="ln mk">  Math.min(...bw), <span class="st">'Mbps'</span>);</div></div><div class="term in"><i>실행 결과</i><div>100 Mbps</div></div><div class="warn in">경로 전체 처리량은<br/><b>병목을 넘지 못한다</b></div><div class="note in">토폴로지를 알아야 <b>병목을 찾는다</b></div></section>
+<section id="sc-outro" class="clip scene" data-start="156.818" data-duration="17.902" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">네트워크 토폴로지</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>처리량 = 실제로 보낸 양
+대역폭 = 최대치</b></div><div class="row" id="ex2"><span class="no">2</span><b>지연 시간 = 데이터가
+가는 데 걸리는 시간</b></div><div class="row" id="ex3"><span class="no">3</span><b>토폴로지 = 연결 모양
+링크가 많을수록 고장에 강함</b></div><div class="row" id="ex4"><span class="no">4</span><b>병목 = 가장 좁은 구간</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.416" data-track-index="2"><span>씨에스, 네트워크 토폴로지!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.666" data-duration="1.586" data-track-index="2"><span>네트워크는 컴퓨터 같은 노드들이</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.252" data-duration="1.688" data-track-index="2"><span>링크로 이어진 거예요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.940" data-duration="1.353" data-track-index="2"><span>노드와 링크가 어떤 모양으로</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.293" data-duration="2.220" data-track-index="2"><span>이어졌는지를 토폴로지라고 해요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.513" data-duration="2.229" data-track-index="2"><span>오늘은 성능을 재는 처리량과 지연 시간,</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="11.743" data-duration="1.203" data-track-index="2"><span>다섯 가지 토폴로지,</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="12.946" data-duration="1.800" data-track-index="2"><span>그리고 병목을 볼게요.</span></div>
+<div id="cap-throughput-0" class="clip cap" data-start="15.121" data-duration="1.735" data-track-index="2"><span>먼저 처리량이에요.</span></div>
+<div id="cap-throughput-1" class="clip cap" data-start="16.856" data-duration="2.873" data-track-index="2"><span>단위 시간에 실제로 보낸 데이터 양이고, 초당 비트,</span></div>
+<div id="cap-throughput-2" class="clip cap" data-start="19.729" data-duration="1.595" data-track-index="2"><span>비피에스로 재요.</span></div>
+<div id="cap-throughput-3" class="clip cap" data-start="21.324" data-duration="2.117" data-track-index="2"><span>백 메가바이트 파일을 십 초에 보냈다면,</span></div>
+<div id="cap-throughput-4" class="clip cap" data-start="23.442" data-duration="0.877" data-track-index="2"><span>비트로 바꿔 십으로</span></div>
+<div id="cap-throughput-5" class="clip cap" data-start="24.319" data-duration="2.090" data-track-index="2"><span>나눠서 팔십 메가비피에스.</span></div>
+<div id="cap-throughput-6" class="clip cap" data-start="26.408" data-duration="1.269" data-track-index="2"><span>회선이 낼 수 있는 최대치는</span></div>
+<div id="cap-throughput-7" class="clip cap" data-start="27.677" data-duration="1.567" data-track-index="2"><span>대역폭이라고 해요.</span></div>
+<div id="cap-throughput-8" class="clip cap" data-start="29.244" data-duration="1.147" data-track-index="2"><span>대역폭이 백이어도,</span></div>
+<div id="cap-throughput-9" class="clip cap" data-start="30.392" data-duration="2.489" data-track-index="2"><span>실제 처리량은 팔십일 수 있어요.</span></div>
+<div id="cap-latency-0" class="clip cap" data-start="33.256" data-duration="1.922" data-track-index="2"><span>다음은 지연 시간이에요.</span></div>
+<div id="cap-latency-1" class="clip cap" data-start="35.178" data-duration="1.483" data-track-index="2"><span>데이터가 한쪽에서 다른 쪽까지</span></div>
+<div id="cap-latency-2" class="clip cap" data-start="36.661" data-duration="1.912" data-track-index="2"><span>가는 데 걸리는 시간이에요.</span></div>
+<div id="cap-latency-3" class="clip cap" data-start="38.573" data-duration="2.332" data-track-index="2"><span>에이에서 스위치와 라우터를 거쳐 서버까지,</span></div>
+<div id="cap-latency-4" class="clip cap" data-start="40.905" data-duration="2.332" data-track-index="2"><span>구간별 지연을 더하면 편도 십 밀리초,</span></div>
+<div id="cap-latency-5" class="clip cap" data-start="43.237" data-duration="1.922" data-track-index="2"><span>갔다 오면 이십 밀리초.</span></div>
+<div id="cap-latency-6" class="clip cap" data-start="45.159" data-duration="1.866" data-track-index="2"><span>매체와 거리, 패킷 크기,</span></div>
+<div id="cap-latency-7" class="clip cap" data-start="47.025" data-duration="1.231" data-track-index="2"><span>라우터의 처리 시간,</span></div>
+<div id="cap-latency-8" class="clip cap" data-start="48.256" data-duration="1.185" data-track-index="2"><span>그리고 혼잡할 때 줄 서서</span></div>
+<div id="cap-latency-9" class="clip cap" data-start="49.441" data-duration="2.247" data-track-index="2"><span>기다리는 시간이 지연을 늘려요.</span></div>
+<div id="cap-model-0" class="clip cap" data-start="52.063" data-duration="2.649" data-track-index="2"><span>이제 토폴로지를 코드로 실험해 볼게요.</span></div>
+<div id="cap-model-1" class="clip cap" data-start="54.712" data-duration="2.276" data-track-index="2"><span>링크는 에이 하이픈 비처럼 문자열로 쓰고,</span></div>
+<div id="cap-model-2" class="clip cap" data-start="56.988" data-duration="0.998" data-track-index="2"><span>하이픈 대신 부등호를</span></div>
+<div id="cap-model-3" class="clip cap" data-start="57.986" data-duration="1.894" data-track-index="2"><span>쓰면 한 방향 링크예요.</span></div>
+<div id="cap-model-4" class="clip cap" data-start="59.880" data-duration="1.157" data-track-index="2"><span>캔 리치 함수는 고장</span></div>
+<div id="cap-model-5" class="clip cap" data-start="61.037" data-duration="1.381" data-track-index="2"><span>난 노드나 링크를 빼고,</span></div>
+<div id="cap-model-6" class="clip cap" data-start="62.417" data-duration="1.856" data-track-index="2"><span>출발 노드에서 이웃을 차례로 따라가며</span></div>
+<div id="cap-model-7" class="clip cap" data-start="64.274" data-duration="2.141" data-track-index="2"><span>도착 노드에 닿는지 확인해요.</span></div>
+<div id="cap-bus-0" class="clip cap" data-start="66.790" data-duration="2.024" data-track-index="2"><span>첫째, 버스형이에요.</span></div>
+<div id="cap-bus-1" class="clip cap" data-start="68.814" data-duration="1.194" data-track-index="2"><span>회선 하나에 모든 노드가</span></div>
+<div id="cap-bus-2" class="clip cap" data-start="70.008" data-duration="2.202" data-track-index="2"><span>매달려 있어서 설치가 쉬워요.</span></div>
+<div id="cap-bus-3" class="clip cap" data-start="72.210" data-duration="1.726" data-track-index="2"><span>하지만 회선을 함께 쓰니 기본적으로</span></div>
+<div id="cap-bus-4" class="clip cap" data-start="73.936" data-duration="1.502" data-track-index="2"><span>한 번에 하나만 보낼 수 있고,</span></div>
+<div id="cap-bus-5" class="clip cap" data-start="75.437" data-duration="2.146" data-track-index="2"><span>동시에 보내면 충돌이 생겨요.</span></div>
+<div id="cap-bus-6" class="clip cap" data-start="77.583" data-duration="1.614" data-track-index="2"><span>비와 씨 사이 회선이 끊기면,</span></div>
+<div id="cap-bus-7" class="clip cap" data-start="79.197" data-duration="2.041" data-track-index="2"><span>에이에서 이까지 닿지 않아요.</span></div>
+<div id="cap-star-0" class="clip cap" data-start="81.613" data-duration="2.043" data-track-index="2"><span>둘째, 스타형이에요.</span></div>
+<div id="cap-star-1" class="clip cap" data-start="83.656" data-duration="2.957" data-track-index="2"><span>모든 노드가 가운데 스위치 에스에 연결돼요.</span></div>
+<div id="cap-star-2" class="clip cap" data-start="86.613" data-duration="1.091" data-track-index="2"><span>에이가 고장 나도 비에서</span></div>
+<div id="cap-star-3" class="clip cap" data-start="87.704" data-duration="1.446" data-track-index="2"><span>이까지는 그대로 통하지만,</span></div>
+<div id="cap-star-4" class="clip cap" data-start="89.150" data-duration="2.687" data-track-index="2"><span>가운데 에스가 고장 나면 전부 끊겨요.</span></div>
+<div id="cap-tree-0" class="clip cap" data-start="92.212" data-duration="2.006" data-track-index="2"><span>셋째, 트리형이에요.</span></div>
+<div id="cap-tree-1" class="clip cap" data-start="94.218" data-duration="1.119" data-track-index="2"><span>에이 아래 비와 씨,</span></div>
+<div id="cap-tree-2" class="clip cap" data-start="95.337" data-duration="2.360" data-track-index="2"><span>비 아래 디와 이가 가지를 쳐요.</span></div>
+<div id="cap-tree-3" class="clip cap" data-start="97.697" data-duration="1.782" data-track-index="2"><span>평소엔 에이에서 디까지 닿지만,</span></div>
+<div id="cap-tree-4" class="clip cap" data-start="99.479" data-duration="1.502" data-track-index="2"><span>비가 고장 나면 그 아래 디와</span></div>
+<div id="cap-tree-5" class="clip cap" data-start="100.981" data-duration="1.983" data-track-index="2"><span>이 가지가 통째로 끊겨요.</span></div>
+<div id="cap-ring-0" class="clip cap" data-start="103.339" data-duration="2.034" data-track-index="2"><span>넷째, 링형이에요.</span></div>
+<div id="cap-ring-1" class="clip cap" data-start="105.373" data-duration="1.129" data-track-index="2"><span>노드가 원을 이루고,</span></div>
+<div id="cap-ring-2" class="clip cap" data-start="106.501" data-duration="2.463" data-track-index="2"><span>기본적으로 데이터는 한 방향으로 돌아요.</span></div>
+<div id="cap-ring-3" class="clip cap" data-start="108.964" data-duration="1.437" data-track-index="2"><span>씨가 고장 나면 비에서 디로</span></div>
+<div id="cap-ring-4" class="clip cap" data-start="110.401" data-duration="1.810" data-track-index="2"><span>갈 길이 없어서 끊겨요.</span></div>
+<div id="cap-ring-5" class="clip cap" data-start="112.210" data-duration="1.576" data-track-index="2"><span>링을 두 겹으로 만든 이중 링이라면</span></div>
+<div id="cap-ring-6" class="clip cap" data-start="113.787" data-duration="2.392" data-track-index="2"><span>반대 방향으로 돌아갈 수 있어요.</span></div>
+<div id="cap-mesh-0" class="clip cap" data-start="116.554" data-duration="2.146" data-track-index="2"><span>다섯째, 메시형이에요.</span></div>
+<div id="cap-mesh-1" class="clip cap" data-start="118.700" data-duration="2.481" data-track-index="2"><span>모든 노드가 서로 직접 연결돼요.</span></div>
+<div id="cap-mesh-2" class="clip cap" data-start="121.181" data-duration="1.362" data-track-index="2"><span>씨가 고장 나도 비에서 디로</span></div>
+<div id="cap-mesh-3" class="clip cap" data-start="122.543" data-duration="1.875" data-track-index="2"><span>바로 가니 그대로 통해요.</span></div>
+<div id="cap-mesh-4" class="clip cap" data-start="124.418" data-duration="2.024" data-track-index="2"><span>대신 노드 다섯 개에 링크가 열 개,</span></div>
+<div id="cap-mesh-5" class="clip cap" data-start="126.442" data-duration="1.306" data-track-index="2"><span>엔 곱하기 엔 빼기 일,</span></div>
+<div id="cap-mesh-6" class="clip cap" data-start="127.748" data-duration="2.606" data-track-index="2"><span>나누기 이만큼 필요해서 비용이 커요.</span></div>
+<div id="cap-compare-0" class="clip cap" data-start="130.729" data-duration="1.903" data-track-index="2"><span>한 표로 비교해 볼게요.</span></div>
+<div id="cap-compare-1" class="clip cap" data-start="132.632" data-duration="3.237" data-track-index="2"><span>링크 수는 버스 넷, 스타 다섯, 트리 넷, 링 다섯,</span></div>
+<div id="cap-compare-2" class="clip cap" data-start="135.869" data-duration="1.129" data-track-index="2"><span>메시 열.</span></div>
+<div id="cap-compare-3" class="clip cap" data-start="136.998" data-duration="1.026" data-track-index="2"><span>대체로 링크가 적으면 싸지만</span></div>
+<div id="cap-compare-4" class="clip cap" data-start="138.024" data-duration="1.567" data-track-index="2"><span>한 곳의 고장이 크게 번지고,</span></div>
+<div id="cap-compare-5" class="clip cap" data-start="139.591" data-duration="2.370" data-track-index="2"><span>많으면 비싸지만 고장에 강해요.</span></div>
+<div id="cap-bottleneck-0" class="clip cap" data-start="142.336" data-duration="1.903" data-track-index="2"><span>마지막으로 병목이에요.</span></div>
+<div id="cap-bottleneck-1" class="clip cap" data-start="144.239" data-duration="2.519" data-track-index="2"><span>아까 그 경로의 구간별 대역폭이 천, 백,</span></div>
+<div id="cap-bottleneck-2" class="clip cap" data-start="146.758" data-duration="1.325" data-track-index="2"><span>천 메가비피에스라면,</span></div>
+<div id="cap-bottleneck-3" class="clip cap" data-start="148.082" data-duration="1.493" data-track-index="2"><span>경로 전체의 처리량은 가장</span></div>
+<div id="cap-bottleneck-4" class="clip cap" data-start="149.575" data-duration="1.819" data-track-index="2"><span>좁은 백을 넘지 못해요.</span></div>
+<div id="cap-bottleneck-5" class="clip cap" data-start="151.394" data-duration="1.838" data-track-index="2"><span>이 구간이 병목이에요.</span></div>
+<div id="cap-bottleneck-6" class="clip cap" data-start="153.232" data-duration="1.315" data-track-index="2"><span>토폴로지를 알아야 어디가</span></div>
+<div id="cap-bottleneck-7" class="clip cap" data-start="154.547" data-duration="2.021" data-track-index="2"><span>병목인지 찾을 수 있어요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="156.943" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="158.436" data-duration="1.604" data-track-index="2"><span>처리량은 실제로 보낸 양,</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="160.040" data-duration="1.828" data-track-index="2"><span>대역폭은 최대치예요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="161.868" data-duration="1.306" data-track-index="2"><span>지연 시간은 데이터가 가는</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="163.174" data-duration="1.698" data-track-index="2"><span>데 걸리는 시간이에요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="164.872" data-duration="2.323" data-track-index="2"><span>토폴로지는 노드와 링크의 연결 모양이고,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="167.195" data-duration="2.295" data-track-index="2"><span>링크가 많을수록 고장에 강해요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="169.490" data-duration="2.239" data-track-index="2"><span>병목은 가장 좁은 구간이에요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="171.728" data-duration="1.991" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="174.72" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 14.496);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-throughput", 15.121, 17.76);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 14.996);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 14.996);
+enter("#sc-latency", 33.256, 18.432);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 33.131);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 33.131);
+enter("#sc-model", 52.063, 14.352);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 51.938);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 51.938);
+enter("#sc-bus", 66.79, 14.448);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 66.665);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 66.665);
+enter("#sc-star", 81.613, 10.224);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 81.488);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 81.488);
+enter("#sc-tree", 92.212, 10.752);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 92.087);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 92.087);
+enter("#sc-ring", 103.339, 12.84);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 103.214);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 103.214);
+enter("#sc-mesh", 116.554, 13.8);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 116.429);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 116.429);
+enter("#sc-compare", 130.729, 11.232);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 130.604);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 130.604);
+enter("#sc-bottleneck", 142.336, 14.232);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 142.211);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 142.211);
+enter("#sc-outro", 156.943, 16.776);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 156.818);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 158.436);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 161.868);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 161.868);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 164.872);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 164.872);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 169.49);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 169.49);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 171.728 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 174.72, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

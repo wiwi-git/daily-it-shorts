@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 44px; }
+.hook .big { font-size: 150px; }
+.hook .desc { font-weight: 800; font-size: 54px; color: var(--ink); }
+.hook .desc small { display: block; font-size: 40px; color: var(--mute); margin-top: 14px; }
+.hook .desc b { color: var(--orange); }
+.hook .chips span { font-size: 40px; font-weight: 800; }
+.cU { color: var(--orange) !important; font-weight: 800; } .cP { color: var(--blue) !important; }
+.cC { color: var(--green) !important; } .cR { color: var(--red) !important; }
+.code .st .cU, .code .st .cC { font-weight: 700; }
+.term { font-size: 36px; line-height: 1.35; padding: 18px 28px 22px; }
+.term div { white-space: pre; }
+.term .ok { color: var(--green); } .term .z { color: var(--mute); } .term .bad { color: var(--red); }
+.warn, .note { font-size: 40px; padding: 20px 30px; }
+.note i, .warn i { display: block; font-style: normal; font-size: 30px; font-weight: 800; opacity: .8; }
+.warn small { display: block; font-size: 36px; }
+.tlabel { font-size: 30px; margin: 0; }
+.crumb { font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--mute); margin-bottom: -8px; }
+#sc-problem, #sc-schema, #sc-generate, #sc-use, #sc-effect, #sc-caution, #sc-now { gap: 18px; }
+.vs.pc .card { gap: 10px; border-top: 10px solid; }
+.vs.pc .card small { font-size: 36px; font-weight: 800; white-space: pre-wrap; line-height: 1.2; font-family: var(--font); }
+.vs.pc .card p { margin: 0; font-size: 38px; font-weight: 700; line-height: 1.35; white-space: pre-wrap; }
+.vs.pc .card.ok { border-color: var(--green); } .vs.pc .card.ok small { color: var(--green); font-family: var(--mono); }
+.vs.pc .card.ng { border-color: var(--red); } .vs.pc .card.ng small { color: var(--red); }
+#sc-now .vs.pc .card.ng small { font-family: var(--mono); }
+.vs.pc .card b { font-size: inherit; color: var(--orange); }
+.row > span:last-child { font-weight: 800; } .row small { display: block; font-size: 38px; color: var(--mute); font-weight: 700; }
+.res i { font-size: 34px; }
+#sc-outro .row { font-size: 42px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="122.53" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>openapi-typescript</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="15.02" data-track-index="1"><div class="hook"><div class="pill in">CS · 개발 도구</div><h1 class="big in"><em>openapi-</em><br/><em>typescript</em></h1><p class="desc in">OpenAPI 3.0·3.1 스키마<br/>→ <b>TypeScript 타입</b><small>타입만 만든다 · 실행 코드는 만들지 않는다</small></p><div class="chips in"><span>2018년 시작</span><span>하루 700만 다운로드 (2026.9)</span></div></div></section>
+<section id="sc-problem" class="clip scene" data-start="15.020" data-duration="10.455" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">응답 타입을 손으로 적는다</h2><p class="desc in">서버 응답 모양을 <b>직접</b> 옮겨 적은 타입</p><div class="jsfile in"><div class="fn">user.ts</div><div class="code"><div class="ln mk"><span class="kw">interface</span> <span class="cU">User</span> {</div><div class="ln">  id: <span class="kw">number</span>;</div><div class="ln">  name: <span class="kw">string</span>;</div><div class="ln">  email?: <span class="kw">string</span>;</div><div class="ln">}</div><div class="ln"><span class="kw">const</span> res =</div><div class="ln">  <span class="kw">await</span> fetch(<span class="st">"/users/1"</span>);</div><div class="ln"><span class="kw">const</span> user: <span class="cU">User</span> =</div><div class="ln">  <span class="kw">await</span> res.json();</div></div></div><div class="warn in"><i>문제</i>서버가 필드 이름을 바꿔도 이 타입은 <b>그대로</b><small>화면이 깨질 때까지 어긋난 걸 모른다</small></div></section>
+<section id="sc-schema" class="clip scene" data-start="25.475" data-duration="12.519" data-track-index="1"><div class="pill in">STEP 1 · 스키마</div><h2 class="title in">OpenAPI 문서</h2><p class="desc in">흔히 <b>스웨거</b>라고 부르는 API 명세</p><div class="tlabel in">openapi.json 중 두 부분</div><div class="crumb in"><span class="cP">paths</span> › "/users/{id}" › get › 200 응답</div><div class="code in sm"><div class="ln"><span class="st">"schema"</span>: {</div><div class="ln mk">  <span class="st">"$ref"</span>:</div><div class="ln mk">    <span class="st">"#/<span class="cC">components</span>/schemas/<span class="cU">User</span>"</span></div><div class="ln">}</div></div><div class="crumb in"><span class="cC">components</span> › schemas</div><div class="code in sm"><div class="ln"><span class="st">"<span class="cU">User</span>"</span>: {</div><div class="ln">  <span class="st">"type"</span>: <span class="st">"object"</span>,</div><div class="ln mk">  <span class="st">"required"</span>: [<span class="st">"id"</span>, <span class="st">"name"</span>],</div><div class="ln">  <span class="st">"properties"</span>: {</div><div class="ln">    <span class="st">"id"</span>: {<span class="st">"type"</span>: <span class="st">"integer"</span>},</div><div class="ln">    <span class="st">"name"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>},</div><div class="ln mk">    <span class="st">"email"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>}</div><div class="ln">  }</div><div class="ln">}</div></div></section>
+<section id="sc-generate" class="clip scene" data-start="37.994" data-duration="11.823" data-track-index="1"><div class="pill in">STEP 2 · 생성</div><h2 class="title in">명령 한 줄로 타입 파일</h2><p class="desc in">필수가 아닌 <b>email</b>에는 <b>?</b></p><div class="term in"><i>터미널</i><div class="cmd">$ npx openapi-typescript@7.13.0 \</div><div class="cmd">    openapi.json -o schema.d.ts</div></div><div class="jsfile in"><div class="fn">schema.d.ts</div><div class="code sm"><div class="ln"><span class="kw">export</span> <span class="kw">interface</span> <span class="cC">components</span> {</div><div class="ln">  schemas: {</div><div class="ln">    <span class="cU">User</span>: {</div><div class="ln">      id: <span class="kw">number</span>;</div><div class="ln">      name: <span class="kw">string</span>;</div><div class="ln mk">      email?: <span class="kw">string</span>;</div><div class="ln">    };</div><div class="ln">  };</div><div class="ln">  …</div><div class="ln">}</div></div></div><div class="crumb in"><span class="cP">paths</span> › "/users/{id}" › get › 200 › content</div><div class="code in sm"><div class="ln"><span class="st">"application/json"</span>:</div><div class="ln mk">  <span class="cC">components</span>[<span class="st">"schemas"</span>][<span class="st">"<span class="cU">User</span>"</span>];</div></div></section>
+<section id="sc-use" class="clip scene" data-start="49.817" data-duration="7.863" data-track-index="1"><div class="pill in">STEP 2 · 사용</div><h2 class="title in">User 타입을 꺼내 쓴다</h2><p class="desc in"><b>import type</b> → 타입만 가져온다</p><div class="jsfile in"><div class="fn">use.ts</div><div class="code"><div class="ln mk"><span class="kw">import</span> <span class="kw">type</span> { <span class="cC">components</span> }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./schema"</span>;</div><div class="ln mk"><span class="kw">type</span> <span class="cU">User</span> =</div><div class="ln mk">  <span class="cC">components</span>[<span class="st">"schemas"</span>][<span class="st">"<span class="cU">User</span>"</span>];</div><div class="ln"><span class="kw">const</span> user: <span class="cU">User</span> = {</div><div class="ln">  id: <span class="nu">1</span>, name: <span class="st">"Minji"</span> };</div><div class="ln">console.log(user.name);</div></div></div><div class="term in"><i>실행 결과</i><div class="cmd">$ npx -p typescript@5.9.3 tsc</div><div class="z">(출력 없음 · 검사 통과)</div><div class="cmd">$ node use.ts</div><div class="ok">Minji</div></div></section>
+<section id="sc-effect" class="clip scene" data-start="57.680" data-duration="8.751" data-track-index="1"><div class="pill in">STEP 3 · 효과</div><h2 class="title in">서버가 바뀌면</h2><p class="desc in"><b>name</b> → <b class="cR">displayName</b> · 컴파일 단계에서 오류</p><div class="jsfile in"><div class="fn">바뀐 openapi.json · User 중</div><div class="code sm"><div class="ln"><span class="st">"required"</span>:</div><div class="ln mk">  [<span class="st">"id"</span>, <span class="st">"<span class="cR">displayName</span>"</span>],</div><div class="ln">…</div><div class="ln mk"><span class="st">"<span class="cR">displayName</span>"</span>:</div><div class="ln">  {<span class="st">"type"</span>: <span class="st">"string"</span>},</div></div></div><div class="jsfile in"><div class="fn">use.ts (그대로) 6~7행</div><div class="code sm"><div class="ln">  id: <span class="nu">1</span>, <span class="cR">name</span>: <span class="st">"Minji"</span> };</div><div class="ln">console.log(user.<span class="cR">name</span>);</div></div></div><div class="term in"><i>타입 다시 생성 → tsc · 오류 일부 (종료 코드 2)</i><div class="cmd">$ npx -p typescript@5.9.3 tsc</div><div class="bad">use.ts(6,10): error TS2353: …</div><div class="bad">  &#x27;name&#x27; does not exist in type …</div><div class="bad">use.ts(7,18): error TS2339: Property</div><div class="bad">  &#x27;name&#x27; does not exist on type &#x27;{ id:</div><div class="bad">  number; displayName: string; …</div></div></section>
+<section id="sc-caution" class="clip scene" data-start="66.431" data-duration="7.383" data-track-index="1"><div class="pill in">STEP 3 · 주의</div><h2 class="title in">만들어진 건 타입뿐</h2><p class="desc in">실행 중 검사는 <b>없다</b></p><div class="crumb in">바뀐 스키마 기준 · <span class="cU">User</span>에는 <span class="cR">displayName</span></div><div class="jsfile in"><div class="fn">parse.ts</div><div class="code sm"><div class="ln"><span class="kw">import</span> <span class="kw">type</span> { <span class="cC">components</span> }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./schema"</span>;</div><div class="ln"><span class="kw">type</span> <span class="cU">User</span> =</div><div class="ln">  <span class="cC">components</span>[<span class="st">"schemas"</span>][<span class="st">"<span class="cU">User</span>"</span>];</div><div class="ln mk"><span class="kw">const</span> user: <span class="cU">User</span> = JSON.parse(</div><div class="ln mk">  <span class="st">'{"id":1,"name":"Minji"}'</span>);</div><div class="ln mk">console.log(user.<span class="cR">displayName</span>);</div></div></div><div class="term in"><i>실행 결과</i><div class="cmd">$ npx -p typescript@5.9.3 tsc</div><div class="z">(출력 없음 · 검사 통과)</div><div class="cmd">$ node parse.ts</div><div class="bad">undefined</div></div></section>
+<section id="sc-stopped" class="clip scene" data-start="73.814" data-duration="10.791" data-track-index="1"><div class="pill in">STEP 4 · 업데이트 중단</div><h2 class="title in">2026-09-19 공지</h2><p class="desc in">업데이트 중단 · <b>보안 패치도 없음</b></p><div class="note in"><i>공지 제목 (이슈 #2874)</i>openapi-typescript in <b>maintenance mode</b></div><div class="jsfile in"><div class="fn">openapi-typescript 7.13.0 · package.json 중</div><div class="code"><div class="ln"><span class="st">"peerDependencies"</span>: {</div><div class="ln mk">  <span class="st">"typescript"</span>: <span class="st">"^5.x"</span></div><div class="ln">}</div></div></div><div class="res in"><i>TypeScript는 이미</i><span>7.0.2</span><i>→ 공식 지원 범위는 5.x</i></div></section>
+<section id="sc-why" class="clip scene" data-start="84.605" data-duration="6.783" data-track-index="1"><div class="pill in">STEP 4 · 왜 멈췄나</div><h2 class="title in">돈이 아니라 시간</h2><p class="desc in"><b>메인테이너</b>: 프로젝트를 이끌고 관리하는 사람</p><div class="list in"><div class="row"><span class="no">1</span><span>건강 문제와 삶의 변화<small>→ 쓸 수 있는 시간이 줄었다</small></span></div></div><div class="note in"><i>공지</i>a matter of <b>time</b>, not money</div></section>
+<section id="sc-now" class="clip scene" data-start="91.388" data-duration="10.527" data-track-index="1"><div class="pill in">STEP 5 · 지금 쓴다면</div><h2 class="title in">버전 고정</h2><p class="desc in"><b>^</b> 없이 정확한 버전 + <b>npm ci</b></p><div class="jsfile in"><div class="fn">package.json</div><div class="code"><div class="ln"><span class="st">"devDependencies"</span>: {</div><div class="ln mk">  <span class="st">"openapi-typescript"</span>: <span class="st">"7.13.0"</span></div><div class="ln">}</div></div></div><div class="vs pc in"><div class="card ng"><small>"^7.13.0"</small><p>7.x 안의 새 버전도
+설치될 수 있다</p></div><div class="card ok"><small>"7.13.0"</small><p>이 버전만
+설치된다</p></div></div><div class="term in"><i>터미널</i><div class="cmd">$ npm ci</div></div><div class="res in"><i>락파일(package-lock.json)에 적힌 그대로 설치<br/>package.json과 맞지 않으면 설치하지 않고 멈춘다</i></div><div class="note in"><i>공지</i>"Please migrate to another project" → <b>대안 검토</b></div></section>
+<section id="sc-outro" class="clip scene" data-start="101.915" data-duration="20.615" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">openapi-typescript</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>OpenAPI 스키마로 타입을 만든다</b></div><div class="row" id="ex2"><span class="no">2</span><b>서버가 바뀌면 컴파일 단계에서 드러난다</b></div><div class="row" id="ex3"><span class="no">3</span><b>실행 중 검사는 없다</b></div><div class="row" id="ex4"><span class="no">4</span><b>2026년 9월 업데이트 중단
+이유는 메인테이너의 시간 부족</b></div><div class="row" id="ex5"><span class="no">5</span><b>버전 고정 + npm ci로 설치</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.817" data-track-index="2"><span>씨에스, 오픈에이피아이 타입스크립트!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="3.067" data-duration="1.670" data-track-index="2"><span>오픈에이피아이 스키마를 타입스크립트</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.737" data-duration="2.043" data-track-index="2"><span>타입으로 바꿔 주는 도구예요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.780" data-duration="3.069" data-track-index="2"><span>타입만 만들고, 실행 코드는 만들지 않아요.</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="9.849" data-duration="1.287" data-track-index="2"><span>2018년에 시작해,</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="11.136" data-duration="1.315" data-track-index="2"><span>2026년 9월엔 하루</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="12.451" data-duration="2.319" data-track-index="2"><span>칠백만 번이나 다운로드됐어요.</span></div>
+<div id="cap-problem-0" class="clip cap" data-start="15.145" data-duration="1.776" data-track-index="2"><span>프론트엔드에서는 에이피아이 응답</span></div>
+<div id="cap-problem-1" class="clip cap" data-start="16.921" data-duration="2.114" data-track-index="2"><span>타입을 이렇게 손으로 적곤 해요.</span></div>
+<div id="cap-problem-2" class="clip cap" data-start="19.035" data-duration="1.866" data-track-index="2"><span>그런데 서버가 필드 이름을 바꿔도,</span></div>
+<div id="cap-problem-3" class="clip cap" data-start="20.901" data-duration="1.782" data-track-index="2"><span>이 타입은 그대로예요.</span></div>
+<div id="cap-problem-4" class="clip cap" data-start="22.682" data-duration="2.543" data-track-index="2"><span>화면이 깨질 때까지 어긋난 걸 몰라요.</span></div>
+<div id="cap-schema-0" class="clip cap" data-start="25.600" data-duration="1.682" data-track-index="2"><span>서버에는 흔히 스웨거라고 부르는</span></div>
+<div id="cap-schema-1" class="clip cap" data-start="27.282" data-duration="2.189" data-track-index="2"><span>오픈에이피아이 문서가 있어요.</span></div>
+<div id="cap-schema-2" class="clip cap" data-start="29.471" data-duration="1.875" data-track-index="2"><span>패스에는 유저 경로와 그 응답이,</span></div>
+<div id="cap-schema-3" class="clip cap" data-start="31.346" data-duration="1.157" data-track-index="2"><span>컴포넌츠 스키마스에는</span></div>
+<div id="cap-schema-4" class="clip cap" data-start="32.503" data-duration="2.034" data-track-index="2"><span>유저의 모양이 적혀 있어요.</span></div>
+<div id="cap-schema-5" class="clip cap" data-start="34.537" data-duration="1.465" data-track-index="2"><span>아이디와 네임은 필수,</span></div>
+<div id="cap-schema-6" class="clip cap" data-start="36.001" data-duration="1.743" data-track-index="2"><span>이메일은 선택이에요.</span></div>
+<div id="cap-generate-0" class="clip cap" data-start="38.119" data-duration="1.543" data-track-index="2"><span>명령 한 줄로 이 문서에서</span></div>
+<div id="cap-generate-1" class="clip cap" data-start="39.662" data-duration="1.732" data-track-index="2"><span>타입 파일을 만들어요.</span></div>
+<div id="cap-generate-2" class="clip cap" data-start="41.393" data-duration="1.343" data-track-index="2"><span>유저는 아이디가 넘버,</span></div>
+<div id="cap-generate-3" class="clip cap" data-start="42.737" data-duration="1.007" data-track-index="2"><span>네임이 스트링이고,</span></div>
+<div id="cap-generate-4" class="clip cap" data-start="43.744" data-duration="2.724" data-track-index="2"><span>필수가 아닌 이메일에는 물음표가 붙어요.</span></div>
+<div id="cap-generate-5" class="clip cap" data-start="46.468" data-duration="1.399" data-track-index="2"><span>패스의 200 응답은 바로</span></div>
+<div id="cap-generate-6" class="clip cap" data-start="47.867" data-duration="1.700" data-track-index="2"><span>이 유저를 가리켜요.</span></div>
+<div id="cap-use-0" class="clip cap" data-start="49.942" data-duration="2.065" data-track-index="2"><span>임포트 타입으로 컴포넌츠를 가져와,</span></div>
+<div id="cap-use-1" class="clip cap" data-start="52.007" data-duration="1.825" data-track-index="2"><span>유저 타입을 꺼내 써요.</span></div>
+<div id="cap-use-2" class="clip cap" data-start="53.832" data-duration="1.614" data-track-index="2"><span>티에스씨 검사를 통과하고,</span></div>
+<div id="cap-use-3" class="clip cap" data-start="55.446" data-duration="1.984" data-track-index="2"><span>실행하면 민지가 나와요.</span></div>
+<div id="cap-effect-0" class="clip cap" data-start="57.805" data-duration="1.636" data-track-index="2"><span>서버가 네임을 디스플레이네임으로</span></div>
+<div id="cap-effect-1" class="clip cap" data-start="59.441" data-duration="1.595" data-track-index="2"><span>바꾸고 타입을 다시 만들면,</span></div>
+<div id="cap-effect-2" class="clip cap" data-start="61.036" data-duration="2.543" data-track-index="2"><span>같은 코드에서 티에스씨가 오류를 내요.</span></div>
+<div id="cap-effect-3" class="clip cap" data-start="63.579" data-duration="2.602" data-track-index="2"><span>컴파일 단계에서 어긋남을 알게 돼요.</span></div>
+<div id="cap-caution-0" class="clip cap" data-start="66.556" data-duration="2.799" data-track-index="2"><span>다만 타입뿐이라 실행 중 검사는 없어요.</span></div>
+<div id="cap-caution-1" class="clip cap" data-start="69.355" data-duration="2.146" data-track-index="2"><span>제이슨 파스 결과는 컴파일을 통과해도,</span></div>
+<div id="cap-caution-2" class="clip cap" data-start="71.500" data-duration="2.064" data-track-index="2"><span>실행하면 언디파인드예요.</span></div>
+<div id="cap-stopped-0" class="clip cap" data-start="73.939" data-duration="2.037" data-track-index="2"><span>이 도구가 2026년 9월 십구일에</span></div>
+<div id="cap-stopped-1" class="clip cap" data-start="75.976" data-duration="2.403" data-track-index="2"><span>업데이트 중단을 발표했어요.</span></div>
+<div id="cap-stopped-2" class="clip cap" data-start="78.379" data-duration="1.782" data-track-index="2"><span>보안 패치도 없어요.</span></div>
+<div id="cap-stopped-3" class="clip cap" data-start="80.161" data-duration="1.856" data-track-index="2"><span>타입스크립트는 7까지 나왔지만,</span></div>
+<div id="cap-stopped-4" class="clip cap" data-start="82.017" data-duration="2.338" data-track-index="2"><span>지원 범위는 5에 머물러 있어요.</span></div>
+<div id="cap-why-0" class="clip cap" data-start="84.730" data-duration="1.841" data-track-index="2"><span>이유는 메인테이너의 건강 문제와</span></div>
+<div id="cap-why-1" class="clip cap" data-start="86.571" data-duration="2.198" data-track-index="2"><span>삶의 변화로 시간이 줄어서예요.</span></div>
+<div id="cap-why-2" class="clip cap" data-start="88.769" data-duration="2.369" data-track-index="2"><span>돈이 아니라 시간의 문제라고 했어요.</span></div>
+<div id="cap-now-0" class="clip cap" data-start="91.513" data-duration="1.141" data-track-index="2"><span>지금 쓰고 있다면,</span></div>
+<div id="cap-now-1" class="clip cap" data-start="92.654" data-duration="1.315" data-track-index="2"><span>패키지 제이슨에 캐럿 없이</span></div>
+<div id="cap-now-2" class="clip cap" data-start="93.970" data-duration="1.259" data-track-index="2"><span>정확한 버전을 적고,</span></div>
+<div id="cap-now-3" class="clip cap" data-start="95.229" data-duration="1.157" data-track-index="2"><span>엔피엠 씨아이로 락파일에</span></div>
+<div id="cap-now-4" class="clip cap" data-start="96.386" data-duration="1.918" data-track-index="2"><span>적힌 그대로 설치하세요.</span></div>
+<div id="cap-now-5" class="clip cap" data-start="98.304" data-duration="1.315" data-track-index="2"><span>그리고 공지가 권하듯,</span></div>
+<div id="cap-now-6" class="clip cap" data-start="99.619" data-duration="2.046" data-track-index="2"><span>옮겨 갈 대안을 검토하세요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="102.040" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="103.533" data-duration="1.409" data-track-index="2"><span>오픈에이피아이 타입스크립트는</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="104.941" data-duration="1.959" data-track-index="2"><span>스키마로 타입을 만들어요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="106.900" data-duration="2.407" data-track-index="2"><span>서버가 바뀌면 컴파일 단계에서 드러나지만,</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="109.307" data-duration="1.894" data-track-index="2"><span>실행 중 검사는 없어요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="111.200" data-duration="2.183" data-track-index="2"><span>2026년 9월 업데이트를 멈췄고,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="113.383" data-duration="2.425" data-track-index="2"><span>이유는 메인테이너의 시간 부족이에요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="115.809" data-duration="1.670" data-track-index="2"><span>쓰고 있다면 버전을 고정하고</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="117.478" data-duration="2.071" data-track-index="2"><span>엔피엠 씨아이로 설치하세요.</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="119.549" data-duration="1.979" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="122.53" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 14.52);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-problem", 15.145, 10.08);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 15.02);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 15.02);
+enter("#sc-schema", 25.6, 12.144);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 25.475);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 25.475);
+enter("#sc-generate", 38.119, 11.448);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 37.994);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 37.994);
+enter("#sc-use", 49.942, 7.488);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 49.817);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 49.817);
+enter("#sc-effect", 57.805, 8.376);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 57.68);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 57.68);
+enter("#sc-caution", 66.556, 7.008);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 66.431);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 66.431);
+enter("#sc-stopped", 73.939, 10.416);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 73.814);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 73.814);
+enter("#sc-why", 84.73, 6.408);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 84.605);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 84.605);
+enter("#sc-now", 91.513, 10.152);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 91.388);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 91.388);
+enter("#sc-outro", 102.04, 19.488);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 101.915);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 103.533);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 106.9);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 106.9);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 109.307);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 109.307);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 111.2);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 111.2);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 115.809);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 115.809);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 119.549 + 0.6);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 122.53, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

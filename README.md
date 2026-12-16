@@ -72,6 +72,7 @@
 | 2026-12-14 | CS: 절차형 프로그래밍 (한 덩어리 명령형 vs 프로시저로 나누기 · main의 차례대로 호출 · 순차·선택·반복과 구조적 프로그래밍 · 하향식 설계 · 전역 변수와 지역 변수 · 전역 변수 함정과 인자로 넘기기 · 데이터와 함수가 따로인 한계) | 2:55 | [cs-procedural-shorts](cs-procedural-shorts) | [YouTube](https://youtube.com/shorts/rNrk9V841X0) |
 | 2026-12-15 | CS: 스프링 시큐리티 (인증과 인가 · 401과 403 · 스타터 기본 동작 · 보안 필터 체인 · URL 규칙 SecurityFilterChain · 처음 맞은 규칙 하나만 · hasRole과 ROLE_ · @PreAuthorize 선언적 인가 · #파라미터 본인만 · @EnableMethodSecurity 주의) | 2:59 | [cs-spring-security-shorts](cs-spring-security-shorts) | [YouTube](https://youtube.com/shorts/o_YRTzkxDcw) |
 | 2026-12-16 | CS: 네트워크 토폴로지 (처리량과 대역폭 · 지연 시간 편도·왕복 · 노드와 링크 · 버스형 · 스타형 · 트리형 · 링형 한 방향 · 메시형 n(n−1)/2 · 토폴로지 비교 · 병목은 가장 좁은 링크) | 2:55 | [cs-network-topology-shorts](cs-network-topology-shorts) | [YouTube](https://youtube.com/shorts/cPleAAtrSyM) |
+| 2026-12-16 | CS: openapi-typescript (스웨거 스키마로 타입 생성 · paths · components · 생성된 타입 사용 · 실행 중 검사 없음 · 업데이트 중단) | 2:03 | [cs-openapi-typescript-shorts](cs-openapi-typescript-shorts) | [YouTube](https://youtube.com/shorts/mKlR97eaXMY) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

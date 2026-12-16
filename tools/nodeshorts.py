@@ -7,7 +7,7 @@ design never exists twice. Java examples in a JS video (a comparison card) still
 A video's build.py:
     import nodeshorts as N
     N.load()                  # vo.json → timing + assets/narration.mp3 (run gen_vo.py first)
-    from nodeshorts import *  # javashorts' helpers + jsrun, jsfiles, jsshow, NODE
+    from nodeshorts import *  # javashorts' helpers + jsrun, jsfiles, jsshow, npxrun, npx_step, npx_write, NODE
     scenes = {...}; PROG = {...}
     N.build(scenes, PROG, BRAND, CSS, outro=(EXEC, EXEC_SAID, EXEC_END))
 
@@ -129,6 +129,110 @@ def webrun(sid, files, expect, path="/", show=None, mark=None, pre=None, hidden=
     return "".join(f'<div class="jsfile in"><div class="fn">{html.escape(n)}</div>{b}</div>'
                    for n, b in blocks.items())
 
+# Tools that only run through npx, at exact versions (never @latest or a ^ range), so the repo holds no
+# package.json / node_modules. typescript is pinned to 5.x because openapi-typescript 7.13.0's
+# peerDependencies ask for `typescript: ^5.x`.
+OPENAPI_TS = "7.13.0"
+TYPESCRIPT = "5.9.3"
+NPX_TIMEOUT = 300  # seconds; npx's first run downloads the packages (TIMEOUT is for node itself)
+
+def openapi_ts(*args):
+    """Command line for openapi-typescript at the pinned versions, e.g. openapi_ts("openapi.json", "-o", "schema.d.ts")."""
+    return ["npx", "-y", "-p", f"typescript@{TYPESCRIPT}", "-p", f"openapi-typescript@{OPENAPI_TS}", "openapi-typescript", *args]
+
+def tsc(*args):
+    """Command line for tsc at the pinned version, e.g. tsc("-p", ".")."""
+    return ["npx", "-y", "-p", f"typescript@{TYPESCRIPT}", "tsc", *args]
+
+def typed(cmd):
+    """The words a viewer types for a command line the build runs (openapi_ts()/tsc() or a plain one),
+    for a scene to draw: no -y (npx asks once before downloading), and openapi-typescript as
+    `npx openapi-typescript@OPENAPI_TS …` — npx then installs its typescript peer itself (the newest
+    ^5.x: 5.9.3 on 2026-12-15, writing the same file; the build keeps -p typescript@TYPESCRIPT so a new
+    5.x release can't change its output). tsc stays `npx -p typescript@TYPESCRIPT tsc`: a bare
+    `npx tsc` in a folder without typescript fetches the npm package named tsc (a deprecated TypeScript 2.0 release)."""
+    words = [w for w in cmd if w != "-y"]
+    gen = openapi_ts()[:1] + openapi_ts()[2:]
+    if words[:len(gen)] == gen:
+        return ["npx", f"openapi-typescript@{OPENAPI_TS}", *words[len(gen):]]
+    return words
+
+def npx_step(cmd, out=None, exit=0, err=None, files=None):
+    """One npxrun() step: run `cmd`; it must end with exit code `exit`. `out`/`err`: the exact standard
+    output / error (None: not checked, e.g. openapi-typescript's timing line). `files`: {name: content}
+    the folder must hold afterwards (a generated file)."""
+    return {"cmd": list(cmd), "out": out, "exit": exit, "err": err, "files": files or {}}
+
+def npx_write(files):
+    """npxrun() step that (over)writes files between commands, e.g. a changed schema."""
+    return {"write": files}
+
+class NpxResult:
+    """What npxrun() ran: `outs` (standard output of each npx_step(), in order) and `files` (every file
+    in the folder at the end, generated ones included) — slice them to draw only what a scene needs."""
+    def __init__(self, outs, files):
+        self.outs, self.files = outs, files
+
+def _src(content):
+    return content if isinstance(content, str) else _join(content)
+
+def npxrun(sid, files, steps):
+    """`files` ({name: text or lines}) are written to a fresh temp folder, then `steps` (npx_step()/npx_write())
+    run there in order. Any step whose exit code, checked output or checked file differs stops the build,
+    so an expected failure (tsc exiting 2) is checked as exactly that failure. Draws nothing; returns an
+    NpxResult and leaves the last run's output for term()."""
+    d = tempfile.mkdtemp(dir=J.TMP)
+    def put(fs):
+        for name, content in fs.items():
+            os.makedirs(os.path.dirname(os.path.join(d, name)), exist_ok=True)
+            open(os.path.join(d, name), "w").write(_src(content))
+    put(files)
+    rec = "".join(f"// ----- {n} -----\n{_src(s)}" for n, s in files.items())
+    log, outs = [], []
+    for st in steps:
+        if "write" in st:
+            put(st["write"])
+            log.append("파일 바꿈: " + ", ".join(st["write"]))
+            rec += "".join(f"// ----- {n} (바꾼 뒤) -----\n{_src(s)}" for n, s in st["write"].items())
+            continue
+        cmd, line = st["cmd"], " ".join(st["cmd"])
+        limit = NPX_TIMEOUT if cmd[0] == "npx" else TIMEOUT
+        try:
+            r = subprocess.run(cmd, cwd=d, capture_output=True, text=True, timeout=limit)
+        except subprocess.TimeoutExpired:
+            raise ValueError(f"{sid}: `{line}` did not finish within {limit}s")
+        if r.returncode != st["exit"]:
+            raise ValueError(f"{sid}: `{line}` exits {r.returncode}, but the script expects {st['exit']} "
+                             f"(stdout {r.stdout[:400]!r}, stderr {r.stderr[:400]!r})")
+        for what, got, want in (("prints", r.stdout, st["out"]), ("writes to stderr", r.stderr, st["err"])):
+            if want is not None and got != want:
+                raise ValueError(f"{sid}: `{line}` {what} {got!r}, but the script expects {want!r}")
+        for name, want in st["files"].items():
+            p = os.path.join(d, name)
+            got = open(p).read() if os.path.exists(p) else None
+            if got is None:
+                raise ValueError(f"{sid}: after `{line}`, {name} is missing")
+            if got != _src(want):
+                g, w = got.split("\n"), _src(want).split("\n")
+                i = next((i for i, (a, b) in enumerate(zip(g, w)) if a != b), min(len(g), len(w)))
+                raise ValueError(f"{sid}: after `{line}`, {name} line {i + 1} is "
+                                 f"{g[i] if i < len(g) else '(end of file)'!r}, but the script expects "
+                                 f"{w[i] if i < len(w) else '(end of file)'!r}")
+        outs.append(r.stdout)
+        # only checked output is logged: unchecked output (openapi-typescript's "[14ms]") would change examples.txt every build
+        shown = "" if st["out"] is None else st["out"] or "(출력 없음)"
+        log.append(f"$ {line}  → 종료 코드 {r.returncode}" + "".join(f"\n{l}" for l in shown.rstrip("\n").split("\n") if shown))
+        log += [f"{n} (대조함):\n{_src(w).rstrip()}" for n, w in st["files"].items()]
+    J.LAST["out"], J.LAST["label"] = (outs[-1] if outs else ""), None
+    final = {}
+    for root, _, names in os.walk(d):
+        for n in names:
+            p = os.path.join(root, n)
+            final[os.path.relpath(p, d)] = open(p).read()
+    J.EXAMPLES.append((sid, " · ".join(files) + " (npx: openapi-typescript·tsc 등을 차례로 실행)", rec,
+                       "\n".join(log) + "\n", None, None, "실행 기록:"))
+    return NpxResult(outs, final)
+
 def jsshow(sid, lines, mark=(), sm=False, fname="main.js"):
     """JavaScript drawn without running (33 chars, JS colours); kept in examples.txt as not run."""
     J.EXAMPLES.append((sid, fname, _join(lines), "", "실행하지 않음 (보여 주기 전용)", None))
@@ -150,4 +254,7 @@ def build(scenes, PROG, BRAND, css="", outro=None, examples_header=None):
         "자바(Main.java): javac -g -encoding UTF-8 Main.java && java Main"]
     if any("Chrome으로" in e[1] for e in J.EXAMPLES):
         hdr.append(f"브라우저 예제: node server.js 후 Chrome에서 http://localhost:3000 을 열고 개발자 도구 콘솔 확인 (확인한 브라우저: {CHROME_VER}, 헤드리스)")
+    if any("(npx:" in e[1] for e in J.EXAMPLES):
+        hdr.append(f"npx 예제: 같은 폴더에 각 파일을 두고 실행 기록의 명령을 차례로 실행 "
+                   f"(고정한 버전: openapi-typescript {OPENAPI_TS}, typescript {TYPESCRIPT})")
     J.build(scenes, PROG, BRAND, NODE_CSS + css, outro, hdr)

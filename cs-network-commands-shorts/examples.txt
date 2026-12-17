@@ -1,0 +1,50 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 자바스크립트(server.mjs): node server.mjs  (확인한 Node.js: v24.11.1)
+// ping · nslookup · traceroute: capture.py로 2026-12-17 macOS에서 한 번 실행한 captures/*.txt (공인 주소는 ●●●로 가림)
+// netstat: 빌드가 server.mjs를 띄우고 nc로 접속해 실제로 실행
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [2. ping] captures/ping.txt (캡처 대조 · 2026-12-17 macOS) → 캡처 원본에 그대로 있음을 확인한 화면 출력:
+//   PING example.com (104.20.23.154): 56 data bytes
+//   64 bytes from 104.20.23.154: icmp_seq=0 ttl=57 time=13.767 ms
+//   64 bytes from 104.20.23.154: icmp_seq=1 ttl=57 time=14.979 ms
+//   64 bytes from 104.20.23.154: icmp_seq=2 ttl=57 time=15.228 ms
+//   --- example.com ping statistics ---
+//   3 packets transmitted, 3 packets received, 0.0% packet loss
+//   round-trip min/avg/max/stddev = 13.767/14.658/15.228/0.638 ms
+$ ping -c 3 example.com
+
+
+// [3. netstat] server.mjs (node server.mjs 후 netstat → nc 127.0.0.1 3000으로 접속한 뒤 netstat) → 실제 출력 (임시 포트 번호는 실행마다 달라 가림):
+//   tcp4       0      0  127.0.0.1.3000         *.*                    LISTEN
+//   
+//   (nc 접속 뒤)
+//   tcp4       0      0  127.0.0.1.3000         127.0.0.1.<임시 포트>        ESTABLISHED
+//   tcp4       0      0  127.0.0.1.<임시 포트>        127.0.0.1.3000         ESTABLISHED
+//   tcp4       0      0  127.0.0.1.3000         *.*                    LISTEN
+import net from 'node:net';
+net.createServer()
+  .listen(3000, '127.0.0.1');
+
+$ netstat -an -p tcp | grep 127.0.0.1.3000
+
+
+// [4. nslookup] captures/nslookup.txt (캡처 대조 · 2026-12-17 macOS · Name · Address 줄만) → 캡처 원본에 그대로 있음을 확인한 화면 출력:
+//   Name:	example.com
+//   Address: 172.66.147.243
+//   Name:	example.com
+//   Address: 104.20.23.154
+$ nslookup example.com
+
+
+// [5. traceroute] captures/traceroute.txt (캡처 대조 · 2026-12-17 macOS · 공인 주소는 ●●●로 가림) → 캡처 원본에 그대로 있음을 확인한 화면 출력:
+//    1  192.168.0.1  2.175 ms
+//    2  *
+//    3  ●●●  7.382 ms
+//    4  ●●●  4.323 ms
+//    5  ●●●  10.110 ms
+//    6  ●●●  10.976 ms
+//    7  ●●●  14.383 ms
+//    8  104.20.23.154  14.641 ms
+$ traceroute -n -q 1 -w 1 -m 15 example.com
+

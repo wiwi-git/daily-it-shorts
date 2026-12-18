@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 34px; }
+.hook .big { font-size: 150px; }
+.hook .desc b { color: var(--orange); }
+#sc-layers, #sc-app, #sc-transport, #sc-internet, #sc-link, #sc-encap, #sc-decap, #sc-pdu { gap: 22px; }
+.lt { opacity: 0; }
+/* layer colours: the same in every picture */
+.app { --c: var(--blue); } .tr { --c: var(--green); } .inet { --c: var(--violet); } .ln { --c: var(--orange); }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack .lay { position: relative; display: flex; flex-direction: column; gap: 4px; background: var(--panel);
+  border-left: 14px solid var(--c); border-radius: 22px; padding: 20px 30px; }
+.stack .lay > b { font-size: 54px; font-weight: 800; color: var(--c); }
+.stack .lay .role { font-size: 38px; font-weight: 700; color: var(--ink); }
+.stack .same, .stack .swap { position: absolute; right: 30px; top: 26px; font-size: 38px; font-weight: 800; }
+.stack .same { color: var(--green); }
+.stack .swap { width: 220px; height: 60px; }
+.stack .swap i { position: absolute; right: 0; top: 0; font-style: normal; padding: 6px 20px; border-radius: 14px;
+  background: rgba(242,145,17,.16); color: var(--orange); white-space: nowrap; }
+.stack .swap .b { opacity: 0; }
+.chips.proto span { font-size: 40px; color: var(--mute); }
+.chips.proto b { color: var(--ink); font-family: var(--mono); margin-right: 8px; }
+.msg { background: #0e1626; border: 3px solid var(--blue); border-radius: 22px; padding: 22px 32px; display: flex; flex-direction: column; gap: 6px; }
+.msg i { font-style: normal; font-size: 32px; color: var(--blue); font-weight: 700; }
+.msg div { font-family: var(--mono); font-size: 46px; color: var(--ink); }
+.msg b { align-self: flex-end; font-size: 44px; color: var(--orange); }
+.port { display: flex; align-items: center; gap: 22px; font-size: 44px; font-weight: 800; }
+.port span { background: var(--panel); border-radius: 18px; padding: 16px 28px; }
+.port code { font-family: var(--mono); color: var(--green); }
+.port small { font-size: 32px; color: var(--mute); }
+.port i { font-style: normal; color: var(--green); }
+.vs.tu .card b { font-size: 60px; }
+.vs.tu .tcp b { color: var(--green); } .vs.tu .udp b { color: var(--blue); }
+.vs.tu .card p { font-size: 42px; font-weight: 700; line-height: 1.35; }
+.path { display: block; overflow: visible; }
+.path .seg { stroke: #26324a; stroke-width: 12; stroke-linecap: round; }
+.path .seg.on.inet { stroke: var(--violet); }
+.path .seg.on.ln { stroke: var(--orange); stroke-width: 16; }
+.path .nd { fill: var(--panel); stroke: var(--mute); stroke-width: 5; }
+.path .nd.pc, .path .nd.sv { stroke: var(--ink); }
+.path .nm { fill: var(--ink); font-family: var(--font); font-size: 38px; font-weight: 700; text-anchor: middle; }
+.path .span { fill: none; stroke: var(--violet); stroke-width: 6; stroke-dasharray: 16 12; }
+.path .tag { font-family: var(--font); font-size: 38px; font-weight: 800; text-anchor: middle; }
+.path .tag.inet { fill: var(--violet); } .path .tag.ln { fill: var(--orange); }
+.addr { display: flex; flex-direction: column; gap: 12px; }
+.addr span { background: var(--panel); border-radius: 18px; padding: 16px 28px; font-size: 38px; font-weight: 700; color: var(--mute); }
+.addr code { font-family: var(--mono); font-size: 42px; color: var(--violet); margin-left: 12px; }
+.addr.ln code { color: var(--orange); }
+.warn, .note { font-size: 36px; padding: 16px 28px; }
+.frames { display: flex; flex-direction: column; gap: 14px; }
+.frames .dir { font-style: normal; font-size: 34px; font-weight: 800; color: var(--mute); }
+.frames.down .dir { order: 9; } .frames.up .dir { order: -1; }
+.frow { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 14px;
+  background: var(--panel); border-left: 12px solid var(--c); border-radius: 20px; padding: 14px 18px; }
+.frow .ly { font-size: 34px; font-weight: 800; color: var(--c); line-height: 1.1; word-break: keep-all; }
+.frow .blks { display: flex; gap: 6px; justify-content: flex-end; }
+.blk { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px;
+  padding: 8px 10px; background: #1d2a44; min-width: 96px; }
+.blk b { font-size: 30px; font-weight: 800; white-space: nowrap; }
+.blk small { font-family: var(--mono); font-size: 34px; font-weight: 700; color: var(--mute); }
+.blk.data { background: rgba(63,167,214,.18); min-width: 120px; } .blk.data b { color: var(--blue); }
+.blk.tcp b { color: var(--green); } .blk.ip b { color: var(--violet); } .blk.eth b, .blk.fcs b { color: var(--orange); }
+.blk.new { box-shadow: inset 0 0 0 4px var(--orange); }
+.frow .sz { font-family: var(--mono); font-size: 46px; font-weight: 800; color: var(--orange); min-width: 76px; text-align: right; }
+.frow .ck { font-size: 34px; font-weight: 800; color: var(--green); white-space: nowrap; }
+.frames.up .frow { grid-template-columns: 170px 1fr; }
+.frames.up .frow .ck { grid-column: 1 / -1; justify-self: end; margin-top: -4px; }
+.frames.up .blk.new { box-shadow: inset 0 0 0 4px var(--green); }
+.frames.up .frow.app { order: 0; } .frames.up .frow.tr { order: 1; } .frames.up .frow.inet { order: 2; } .frames.up .frow.ln { order: 3; }
+.cmp table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 22px; overflow: hidden; }
+.cmp th { color: var(--blue); font-size: 34px; padding: 14px 18px; background: #1a2640; text-align: left; }
+.cmp td, .cmp tr th:first-child { padding: 20px 18px; border-top: 1px solid #26324a; font-size: 40px; font-weight: 700;
+  line-height: 1.3; white-space: pre-line; vertical-align: middle; }
+.cmp tr th:first-child { font-size: 38px; white-space: nowrap; background: none; }
+.cmp th.app, .cmp th.tr, .cmp th.inet, .cmp th.ln { color: var(--c); }
+.cmp td.num { font-family: var(--mono); color: var(--orange); font-size: 44px; text-align: right; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+#sc-outro .row { font-size: 44px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="142.72" data-width="1080" data-height="1920">
+  <div class="brand"><b>TCP/IP <em>4계층</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="17.228" data-track-index="1"><div class="hook"><div class="pill in">CS · 네트워크</div><h1 class="big in">TCP/IP<br/><em>4계층</em></h1><p class="desc in">RFC 1122 · 인터넷 통신을 <b>네 계층</b>으로</p><div class="chips in"><span>4계층</span><span>프로토콜</span><span>캡슐화</span><span>데이터 단위</span></div></div></section>
+<section id="sc-layers" class="clip scene" data-start="17.228" data-duration="15.423" data-track-index="1"><div class="pill in">STEP 1 · 계층 구조</div><h2 class="title in">네 계층</h2><p class="desc in">각 계층은 <b>바로 아래 계층</b>의 기능을 쓴다</p><div class="stack"><div class="lay app in"><b>애플리케이션</b><span class="role">사용자에게 서비스</span><span class="same lt">그대로 ✓</span></div><div class="lay tr in"><b>전송</b><span class="role">포트로 프로그램까지</span><span class="same lt">그대로 ✓</span></div><div class="lay inet in"><b>인터넷</b><span class="role">IP 주소로 목적지 컴퓨터까지</span><span class="same lt">그대로 ✓</span></div><div class="lay ln in"><b>링크</b><span class="role">바로 옆 장비까지</span><span class="swap"><i class="a">와이파이</i><i class="b">유선</i></span></div></div><div class="note in">한 계층을 바꿔도 <b>나머지는 그대로</b></div></section>
+<section id="sc-app" class="clip scene" data-start="32.651" data-duration="15.471" data-track-index="1"><div class="pill in">STEP 2 · 애플리케이션</div><h2 class="title in">애플리케이션 계층</h2><p class="desc in">사용자에게 <b>서비스</b>를 제공</p><div class="chips proto in"><span><b>HTTP</b> 웹</span><span><b>DNS</b> 도메인 → 주소</span><span><b>SSH</b> 원격 접속</span><span><b>FTP</b> 파일 전송</span><span><b>SMTP</b> 메일</span></div><div class="msg in"><i>보낼 데이터 · HTTP 메시지</i><div>GET / HTTP/1.1</div><div>Host: example.com</div><b>37바이트</b></div></section>
+<section id="sc-transport" class="clip scene" data-start="48.122" data-duration="9.423" data-track-index="1"><div class="pill in">STEP 2 · 전송</div><h2 class="title in">전송 계층</h2><p class="desc in"><b>포트 번호</b>로 받을 프로그램까지</p><div class="port in"><span>포트 <code>51000</code></span><i>→</i><span>포트 <code>80</code> <small>웹 서버</small></span></div><div class="vs tu in"><div class="card tcp"><b>TCP</b><p>연결을 맺고</p><p>순서 · 도착 보장</p></div><div class="card udp"><b>UDP</b><p>연결 없이</p><p>빠르게 보냄</p></div></div></section>
+<section id="sc-internet" class="clip scene" data-start="57.545" data-duration="8.319" data-track-index="1"><div class="pill in">STEP 3 · 인터넷</div><h2 class="title in">인터넷 계층</h2><p class="desc in"><b>IP 주소</b>로 경로를 찾아 전달</p><div class="chips proto in"><span><b>IP</b></span><span><b>ICMP</b> 오류 알림</span></div><svg class="path in" viewBox="0 0 940 290" width="940" height="290"><line class="seg on inet" x1="90" y1="150" x2="340" y2="150"/><line class="seg on inet" x1="340" y1="150" x2="590" y2="150"/><line class="seg on inet" x1="590" y1="150" x2="850" y2="150"/><circle class="nd pc" cx="90" cy="150" r="58"/><text class="nm" x="90" y="262">내 컴퓨터</text><circle class="nd r1" cx="340" cy="150" r="58"/><text class="nm" x="340" y="262">라우터</text><circle class="nd r2" cx="590" cy="150" r="58"/><text class="nm" x="590" y="262">라우터</text><circle class="nd sv" cx="850" cy="150" r="58"/><text class="nm" x="850" y="262">서버</text><path class="span" d="M 90 88 C 300 52, 640 52, 850 88"/><text class="tag inet" x="470" y="40">IP 주소로 목적지 컴퓨터까지</text></svg><div class="addr in"><span>출발 <code>192.0.2.10</code></span><span>목적지 <code>203.0.113.80</code></span></div><div class="note in">예시용 주소 (문서용으로 예약된 주소)</div></section>
+<section id="sc-link" class="clip scene" data-start="65.864" data-duration="9.783" data-track-index="1"><div class="pill in">STEP 3 · 링크</div><h2 class="title in">링크 계층</h2><p class="desc in">전선 · 무선으로 <b>바로 옆 장비</b>까지</p><div class="chips proto in"><span><b>이더넷</b></span><span><b>와이파이</b></span></div><svg class="path in" viewBox="0 0 940 290" width="940" height="290"><line class="seg on ln" x1="90" y1="150" x2="340" y2="150"/><line class="seg " x1="340" y1="150" x2="590" y2="150"/><line class="seg " x1="590" y1="150" x2="850" y2="150"/><circle class="nd pc" cx="90" cy="150" r="58"/><text class="nm" x="90" y="262">내 컴퓨터</text><circle class="nd r1" cx="340" cy="150" r="58"/><text class="nm" x="340" y="262">라우터</text><circle class="nd r2" cx="590" cy="150" r="58"/><text class="nm" x="590" y="262">라우터</text><circle class="nd sv" cx="850" cy="150" r="58"/><text class="nm" x="850" y="262">서버</text><text class="tag ln" x="215" y="62">바로 옆 장비까지</text></svg><div class="addr ln in"><span>내 컴퓨터 MAC <code>00-00-5E-00-53-01</code></span><span>라우터 MAC <code>00-00-5E-00-53-02</code></span></div><div class="note in">예시용 주소 (문서용으로 예약된 MAC 주소)</div></section>
+<section id="sc-encap" class="clip scene" data-start="75.647" data-duration="20.703" data-track-index="1"><div class="pill in">STEP 4 · 캡슐화</div><h2 class="title in">캡슐화</h2><p class="desc in">보낼 때: 내려가며 <b>헤더</b>가 붙는다</p><div class="frames down"><div class="frow app lt"><b class="ly">애플리케이션</b><div class="blks"><span class="blk data"><b>데이터</b><small>37</small></span></div><b class="sz">37</b></div><div class="frow tr lt"><b class="ly">전송</b><div class="blks"><span class="blk tcp new"><b>TCP</b><small>20</small></span><span class="blk data"><b>데이터</b><small>37</small></span></div><b class="sz">57</b></div><div class="frow inet lt"><b class="ly">인터넷</b><div class="blks"><span class="blk ip new"><b>IP</b><small>20</small></span><span class="blk tcp"><b>TCP</b><small>20</small></span><span class="blk data"><b>데이터</b><small>37</small></span></div><b class="sz">77</b></div><div class="frow ln lt"><b class="ly">링크</b><div class="blks"><span class="blk eth new"><b>이더넷</b><small>14</small></span><span class="blk ip"><b>IP</b><small>20</small></span><span class="blk tcp"><b>TCP</b><small>20</small></span><span class="blk data"><b>데이터</b><small>37</small></span><span class="blk fcs new"><b>트레일러</b><small>4</small></span></div><b class="sz">95</b></div><i class="dir">↓ 보내는 쪽</i></div><div class="note hdrnote lt">헤더 크기는 <b>옵션이 없을 때의 최소</b> (바이트)</div></section>
+<section id="sc-decap" class="clip scene" data-start="96.350" data-duration="15.831" data-track-index="1"><div class="pill in">STEP 5 · 비캡슐화</div><h2 class="title in">비캡슐화</h2><p class="desc in">받을 때: 올라가며 <b>헤더</b>를 뗀다</p><div class="frames up"><div class="frow app lt"><b class="ly">애플리케이션</b><div class="blks"><span class="blk data"><b>데이터</b><small>37</small></span></div><b class="ck lt">처음 그대로</b></div><div class="frow tr lt"><b class="ly">전송</b><div class="blks"><span class="blk tcp new"><b>TCP</b><small>20</small></span><span class="blk data"><b>데이터</b><small>37</small></span></div><b class="ck lt">포트 80 확인 ✓</b></div><div class="frow inet lt"><b class="ly">인터넷</b><div class="blks"><span class="blk ip new"><b>IP</b><small>20</small></span><span class="blk tcp"><b>TCP</b><small>20</small></span><span class="blk data"><b>데이터</b><small>37</small></span></div><b class="ck lt">IP 주소 확인 ✓</b></div><div class="frow ln lt"><b class="ly">링크</b><div class="blks"><span class="blk eth new"><b>이더넷</b><small>14</small></span><span class="blk ip"><b>IP</b><small>20</small></span><span class="blk tcp"><b>TCP</b><small>20</small></span><span class="blk data"><b>데이터</b><small>37</small></span><span class="blk fcs new"><b>트레일러</b><small>4</small></span></div><b class="ck lt">MAC 주소 확인 ✓</b></div><i class="dir">↑ 받는 쪽</i></div></section>
+<section id="sc-pdu" class="clip scene" data-start="112.181" data-duration="12.375" data-track-index="1"><div class="pill in">STEP 5 · 데이터 단위</div><h2 class="title in">계층마다 다른 이름</h2><p class="desc in">같은 데이터를 <b>계층마다</b> 다르게 부른다</p><div class="cmp"><table><tr><th>계층</th><th>이름</th><th>바이트</th></tr><tr class="in"><th class="app">애플리케이션</th><td>애플리케이션 데이터
+(HTTP 메시지)</td><td class="num">37</td></tr><tr class="in"><th class="tr">전송</th><td>세그먼트
+(UDP는 사용자 데이터그램)</td><td class="num">57</td></tr><tr class="in"><th class="inet">인터넷</th><td>IP 데이터그램
+(흔히 패킷)</td><td class="num">77</td></tr><tr class="in"><th class="ln">링크</th><td>프레임</td><td class="num">95</td></tr></table></div><div class="note in">이름은 인터넷 표준 RFC 1122의 용어</div></section>
+<section id="sc-outro" class="clip scene" data-start="124.556" data-duration="18.164" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">TCP/IP 4계층</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>4계층 = 애플리케이션 · 전송
+· 인터넷 · 링크</b></div><div class="row" id="ex2"><span class="no">2</span><b>캡슐화 = 보낼 때 헤더를 붙인다</b></div><div class="row" id="ex3"><span class="no">3</span><b>비캡슐화 = 받을 때 헤더를 뗀다</b></div><div class="row" id="ex4"><span class="no">4</span><b>세그먼트 · IP 데이터그램 · 프레임</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.705" data-track-index="2"><span>씨에스, 티씨피 아이피 사 계층!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.955" data-duration="2.295" data-track-index="2"><span>인터넷 표준 문서 알에프씨 천백이십이는</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="5.250" data-duration="2.416" data-track-index="2"><span>인터넷 통신을 네 계층으로 나눠요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="7.666" data-duration="1.959" data-track-index="2"><span>대표 프로토콜인 티씨피와 아이피의 이름을</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="9.625" data-duration="2.659" data-track-index="2"><span>따서 흔히 티씨피 아이피라고 불러요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="12.284" data-duration="2.127" data-track-index="2"><span>오늘은 네 계층과 계층별 프로토콜,</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="14.410" data-duration="2.568" data-track-index="2"><span>캡슐화와 데이터 단위의 이름을 볼게요.</span></div>
+<div id="cap-layers-0" class="clip cap" data-start="17.353" data-duration="3.371" data-track-index="2"><span>네 계층은 위에서부터 애플리케이션, 전송, 인터넷,</span></div>
+<div id="cap-layers-1" class="clip cap" data-start="20.724" data-duration="1.564" data-track-index="2"><span>링크 계층이에요.</span></div>
+<div id="cap-layers-2" class="clip cap" data-start="22.288" data-duration="2.873" data-track-index="2"><span>각 계층은 바로 아래 계층의 기능을 써요.</span></div>
+<div id="cap-layers-3" class="clip cap" data-start="25.161" data-duration="1.147" data-track-index="2"><span>이렇게 나누면 한 계층을</span></div>
+<div id="cap-layers-4" class="clip cap" data-start="26.308" data-duration="2.024" data-track-index="2"><span>바꿔도 나머지는 그대로예요.</span></div>
+<div id="cap-layers-5" class="clip cap" data-start="28.332" data-duration="1.633" data-track-index="2"><span>와이파이를 유선으로 바꿔도 웹</span></div>
+<div id="cap-layers-6" class="clip cap" data-start="29.965" data-duration="2.436" data-track-index="2"><span>페이지를 주고받는 방식은 그대로죠.</span></div>
+<div id="cap-app-0" class="clip cap" data-start="32.776" data-duration="1.132" data-track-index="2"><span>애플리케이션 계층은</span></div>
+<div id="cap-app-1" class="clip cap" data-start="33.908" data-duration="2.394" data-track-index="2"><span>사용자에게 서비스를 제공해요.</span></div>
+<div id="cap-app-2" class="clip cap" data-start="36.302" data-duration="1.157" data-track-index="2"><span>웹의 에이치티티피,</span></div>
+<div id="cap-app-3" class="clip cap" data-start="37.459" data-duration="1.791" data-track-index="2"><span>도메인을 주소로 바꾸는 디엔에스,</span></div>
+<div id="cap-app-4" class="clip cap" data-start="39.250" data-duration="1.604" data-track-index="2"><span>원격 접속 에스에스에이치,</span></div>
+<div id="cap-app-5" class="clip cap" data-start="40.854" data-duration="1.287" data-track-index="2"><span>파일 전송 에프티피,</span></div>
+<div id="cap-app-6" class="clip cap" data-start="42.142" data-duration="2.192" data-track-index="2"><span>메일 에스엠티피가 여기 있어요.</span></div>
+<div id="cap-app-7" class="clip cap" data-start="44.334" data-duration="1.278" data-track-index="2"><span>이그잼플 닷컴에 보낼 요청</span></div>
+<div id="cap-app-8" class="clip cap" data-start="45.612" data-duration="2.260" data-track-index="2"><span>메시지는 삼십칠 바이트예요.</span></div>
+<div id="cap-transport-0" class="clip cap" data-start="48.247" data-duration="1.533" data-track-index="2"><span>전송 계층은 포트 번호로 받을</span></div>
+<div id="cap-transport-1" class="clip cap" data-start="49.780" data-duration="2.347" data-track-index="2"><span>프로그램까지 데이터를 전달해요.</span></div>
+<div id="cap-transport-2" class="clip cap" data-start="52.128" data-duration="1.147" data-track-index="2"><span>티씨피는 연결을 맺고</span></div>
+<div id="cap-transport-3" class="clip cap" data-start="53.275" data-duration="1.595" data-track-index="2"><span>순서와 도착을 보장하고,</span></div>
+<div id="cap-transport-4" class="clip cap" data-start="54.870" data-duration="2.425" data-track-index="2"><span>유디피는 연결 없이 빠르게 보내요.</span></div>
+<div id="cap-internet-0" class="clip cap" data-start="57.670" data-duration="1.916" data-track-index="2"><span>인터넷 계층은 아이피 주소로 목적지</span></div>
+<div id="cap-internet-1" class="clip cap" data-start="59.586" data-duration="2.403" data-track-index="2"><span>컴퓨터까지 경로를 찾아 전달해요.</span></div>
+<div id="cap-internet-2" class="clip cap" data-start="61.989" data-duration="1.642" data-track-index="2"><span>아이피, 그리고 오류를 알리는</span></div>
+<div id="cap-internet-3" class="clip cap" data-start="63.631" data-duration="1.983" data-track-index="2"><span>아이씨엠피가 여기 있어요.</span></div>
+<div id="cap-link-0" class="clip cap" data-start="65.989" data-duration="2.093" data-track-index="2"><span>링크 계층은 전선이나 무선으로 바로</span></div>
+<div id="cap-link-1" class="clip cap" data-start="68.082" data-duration="2.310" data-track-index="2"><span>옆 장비까지 데이터를 전달해요.</span></div>
+<div id="cap-link-2" class="clip cap" data-start="70.392" data-duration="2.621" data-track-index="2"><span>이때는 장치마다 붙은 맥 주소를 써요.</span></div>
+<div id="cap-link-3" class="clip cap" data-start="73.013" data-duration="2.384" data-track-index="2"><span>이더넷과 와이파이가 여기 있어요.</span></div>
+<div id="cap-encap-0" class="clip cap" data-start="75.772" data-duration="1.912" data-track-index="2"><span>이제 보내는 과정이에요.</span></div>
+<div id="cap-encap-1" class="clip cap" data-start="77.684" data-duration="1.437" data-track-index="2"><span>데이터는 위에서 아래로 내려가며</span></div>
+<div id="cap-encap-2" class="clip cap" data-start="79.121" data-duration="1.940" data-track-index="2"><span>계층마다 헤더가 붙어요.</span></div>
+<div id="cap-encap-3" class="clip cap" data-start="81.061" data-duration="1.838" data-track-index="2"><span>이걸 캡슐화라고 해요.</span></div>
+<div id="cap-encap-4" class="clip cap" data-start="82.899" data-duration="1.362" data-track-index="2"><span>전송 계층에서 티씨피 헤더</span></div>
+<div id="cap-encap-5" class="clip cap" data-start="84.261" data-duration="1.549" data-track-index="2"><span>이십 바이트가 붙어 오십칠,</span></div>
+<div id="cap-encap-6" class="clip cap" data-start="85.809" data-duration="1.492" data-track-index="2"><span>인터넷 계층에서 아이피 헤더</span></div>
+<div id="cap-encap-7" class="clip cap" data-start="87.302" data-duration="1.586" data-track-index="2"><span>이십 바이트가 붙어 칠십칠,</span></div>
+<div id="cap-encap-8" class="clip cap" data-start="88.888" data-duration="2.174" data-track-index="2"><span>링크 계층에서 이더넷 헤더 십사 바이트와 트레일러</span></div>
+<div id="cap-encap-9" class="clip cap" data-start="91.061" data-duration="2.379" data-track-index="2"><span>사 바이트가 붙어 구십오 바이트가 돼요.</span></div>
+<div id="cap-encap-10" class="clip cap" data-start="93.440" data-duration="2.660" data-track-index="2"><span>헤더 크기는 옵션이 없을 때의 최소예요.</span></div>
+<div id="cap-decap-0" class="clip cap" data-start="96.475" data-duration="1.179" data-track-index="2"><span>받는 쪽은 거꾸로,</span></div>
+<div id="cap-decap-1" class="clip cap" data-start="97.654" data-duration="1.819" data-track-index="2"><span>아래에서 위로 올라가며 각 계층이</span></div>
+<div id="cap-decap-2" class="clip cap" data-start="99.473" data-duration="1.956" data-track-index="2"><span>자기 헤더를 읽고 떼어 내요.</span></div>
+<div id="cap-decap-3" class="clip cap" data-start="101.428" data-duration="1.912" data-track-index="2"><span>이걸 비캡슐화라고 해요.</span></div>
+<div id="cap-decap-4" class="clip cap" data-start="103.341" data-duration="1.334" data-track-index="2"><span>링크 계층은 맥 주소,</span></div>
+<div id="cap-decap-5" class="clip cap" data-start="104.675" data-duration="1.651" data-track-index="2"><span>인터넷 계층은 아이피 주소,</span></div>
+<div id="cap-decap-6" class="clip cap" data-start="106.326" data-duration="1.931" data-track-index="2"><span>전송 계층은 포트 번호를 확인하고,</span></div>
+<div id="cap-decap-7" class="clip cap" data-start="108.257" data-duration="1.455" data-track-index="2"><span>맨 위에는 처음 보낸 삼십칠</span></div>
+<div id="cap-decap-8" class="clip cap" data-start="109.712" data-duration="2.219" data-track-index="2"><span>바이트 메시지가 그대로 남아요.</span></div>
+<div id="cap-pdu-0" class="clip cap" data-start="112.306" data-duration="2.836" data-track-index="2"><span>계층마다 이 데이터를 부르는 이름도 달라요.</span></div>
+<div id="cap-pdu-1" class="clip cap" data-start="115.142" data-duration="1.185" data-track-index="2"><span>에이치티티피의 메시지가</span></div>
+<div id="cap-pdu-2" class="clip cap" data-start="116.327" data-duration="1.549" data-track-index="2"><span>전송 계층에서 세그먼트,</span></div>
+<div id="cap-pdu-3" class="clip cap" data-start="117.875" data-duration="1.604" data-track-index="2"><span>유디피라면 데이터그램이 되고,</span></div>
+<div id="cap-pdu-4" class="clip cap" data-start="119.480" data-duration="2.733" data-track-index="2"><span>인터넷 계층에서 아이피 데이터그램, 흔히 패킷,</span></div>
+<div id="cap-pdu-5" class="clip cap" data-start="122.213" data-duration="2.093" data-track-index="2"><span>링크 계층에서 프레임이 돼요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="124.681" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="126.174" data-duration="3.601" data-track-index="2"><span>티씨피 아이피는 애플리케이션, 전송, 인터넷, 링크,</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="129.774" data-duration="1.455" data-track-index="2"><span>네 계층이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="131.230" data-duration="1.838" data-track-index="2"><span>보낼 때는 헤더를 붙이는 캡슐화,</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="133.067" data-duration="2.267" data-track-index="2"><span>받을 때는 떼어 내는 비캡슐화.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="135.334" data-duration="1.660" data-track-index="2"><span>데이터는 계층마다 세그먼트,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="136.994" data-duration="1.091" data-track-index="2"><span>아이피 데이터그램,</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="138.086" data-duration="1.651" data-track-index="2"><span>프레임이라고 불러요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="139.737" data-duration="1.984" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="142.72" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 16.728);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-layers", 17.353, 15.048);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 17.228);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 17.228);
+enter("#sc-app", 32.776, 15.096);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 32.651);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 32.651);
+enter("#sc-transport", 48.247, 9.048);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 48.122);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 48.122);
+enter("#sc-internet", 57.67, 7.944);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 57.545);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 57.545);
+enter("#sc-link", 65.989, 9.408);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 65.864);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 65.864);
+enter("#sc-encap", 75.772, 20.328);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 75.647);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 75.647);
+enter("#sc-decap", 96.475, 15.456);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 96.35);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 96.35);
+enter("#sc-pdu", 112.306, 12.0);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 112.181);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 112.181);
+enter("#sc-outro", 124.681, 17.04);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 124.556);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 126.174);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 132.396);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 132.396);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 134.028);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 134.028);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 135.334);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 135.334);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 139.737 + 0.6);
+tl.fromTo("#sc-layers .same", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 31.187);
+tl.to("#sc-layers .swap .a", {opacity: 0, y: -30, duration: 0.3}, 28.911);
+tl.fromTo("#sc-layers .swap .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 28.911);
+tl.fromTo("#sc-encap .frow.app", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 77.684);
+tl.fromTo("#sc-encap .frow.tr", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 82.899);
+tl.fromTo("#sc-encap .frow.inet", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 85.809);
+tl.fromTo("#sc-encap .frow.ln", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 88.888);
+tl.fromTo("#sc-encap .hdrnote", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 93.44);
+tl.fromTo("#sc-decap .frow.ln", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.562);
+tl.fromTo("#sc-decap .frow.ln .ck", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 103.341);
+tl.fromTo("#sc-decap .frow.inet", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 103.64099999999999);
+tl.fromTo("#sc-decap .frow.inet .ck", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 104.675);
+tl.fromTo("#sc-decap .frow.tr", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 104.975);
+tl.fromTo("#sc-decap .frow.tr .ck", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 106.326);
+tl.fromTo("#sc-decap .frow.app", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 106.62599999999999);
+tl.fromTo("#sc-decap .frow.app .ck", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 108.257);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 142.72, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

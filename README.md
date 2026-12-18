@@ -74,6 +74,7 @@
 | 2026-12-16 | CS: 네트워크 토폴로지 (처리량과 대역폭 · 지연 시간 편도·왕복 · 노드와 링크 · 버스형 · 스타형 · 트리형 · 링형 한 방향 · 메시형 n(n−1)/2 · 토폴로지 비교 · 병목은 가장 좁은 링크) | 2:55 | [cs-network-topology-shorts](cs-network-topology-shorts) | [YouTube](https://youtube.com/shorts/cPleAAtrSyM) |
 | 2026-12-16 | CS: openapi-typescript (스웨거 스키마로 타입 생성 · paths · components · 생성된 타입 사용 · 실행 중 검사 없음 · 업데이트 중단) | 2:03 | [cs-openapi-typescript-shorts](cs-openapi-typescript-shorts) | [YouTube](https://youtube.com/shorts/mKlR97eaXMY) |
 | 2026-12-17 | CS: 네트워크 분류와 명령어 (LAN·MAN·WAN 범위 · ping ICMP 왕복 시간·손실률 · netstat LISTEN·ESTABLISHED · nslookup DNS 주소 조회 · traceroute 홉과 공유기 · 별표 무응답 홉 · 확인 순서) | 2:05 | [cs-network-commands-shorts](cs-network-commands-shorts) | [YouTube](https://youtube.com/shorts/ANIjZcQGIbY) |
+| 2026-12-18 | CS: TCP/IP 4계층 (RFC 1122 애플리케이션·전송·인터넷·링크 · 계층별 프로토콜 · 캡슐화 37→57→77→95바이트 · 비캡슐화 MAC·IP·포트 확인 · 세그먼트·IP 데이터그램·프레임) | 2:23 | [cs-tcpip-layers-shorts](cs-tcpip-layers-shorts) | [YouTube](https://youtube.com/shorts/k4ZPPWa-oIc) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

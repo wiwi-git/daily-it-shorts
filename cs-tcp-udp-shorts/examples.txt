@@ -1,0 +1,35 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 닫힌 포트 실험 하나(빌드 전 9999번 포트가 비어 있는지 확인). 나머지 화면 숫자는 build.py 상수에서 그려 대본과 대조
+// 헤더 크기: UDP 8 (RFC 768) · TCP 옵션 없는 최소 20 (RFC 9293)
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [4. 헤더] 화면 숫자 대조 (실행 예제 아님) → build.py 상수에서 그린 화면 숫자, 대본의 숫자 단어와 같음:
+//   RFC 9293 · RFC 768
+//   포트 9999
+//   ACK 101 (첫 세그먼트 1–100 다음) · ACK 301 (세 세그먼트 다음)
+//   UDP 헤더 8 · TCP 헤더 최소 20
+//   DNS 53 · 웹 80
+
+
+// [1. 연결] main.js (node main.js, ES 모듈) → 출력:
+//   UDP: 보냄
+//   TCP: ECONNREFUSED
+// ----- main.js -----
+import net from "node:net";
+import dgram from "node:dgram";
+const PORT = 9999; // 닫힌 포트
+// TCP: 먼저 연결을 맺는다
+const t = net.connect(PORT);
+t.on("connect", () =>
+  console.log("TCP: 연결됨"));
+t.on("error", (err) =>
+  console.log("TCP:", err.code));
+// UDP: 바로 보낸다
+const u = dgram.createSocket(
+  "udp4");
+u.send("hi", PORT, (err) => {
+  console.log("UDP:",
+    err ? err.code : "보냄");
+  u.close();
+});
+

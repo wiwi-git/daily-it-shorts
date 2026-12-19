@@ -1,0 +1,31 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: close.mjs 하나(node close.mjs 후 netstat -an -p tcp | grep 127.0.0.1.3000, 빌드 전 3000번 연결이 비어 있는지 확인). 나머지 화면 숫자는 build.py 상수에서 그려 대본과 대조
+// 연결 맺기 숫자: RFC 9293 Figure 6 (시작 번호 100 · 300)
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [2. 연결 맺기] 화면 숫자 대조 (실행 예제 아님) → build.py 상수에서 그린 화면 숫자, 대본의 숫자 단어와 같음:
+//   RFC 9293
+//   클라이언트 시작 번호 100 → 서버의 ack 101 (SYN이 번호 하나를 차지)
+//   서버 시작 번호 300 → 클라이언트의 ack 301
+//   포트 3000
+//   MSL 2분
+
+
+// [5. 직접 확인] close.mjs (node close.mjs 후 netstat -an -p tcp | grep 127.0.0.1.3000) → 실제 출력 (임시 포트 번호는 실행마다 달라 가림):
+//   tcp4       0      0  127.0.0.1.<임시 포트>        127.0.0.1.3000         TIME_WAIT
+import net from "node:net";
+
+const srv = net.createServer(
+  (s) => s.on("end", () =>
+    s.end()));
+srv.listen(3000, () => {
+  const c = net.connect(3000);
+  c.on("connect", () =>
+    c.end()); // 먼저 끊기
+  c.on("close", () =>
+    srv.close());
+});
+
+$ node close.mjs
+$ netstat -an -p tcp | grep 127.0.0.1.3000
+

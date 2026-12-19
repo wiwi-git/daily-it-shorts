@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 34px; }
+.hook .big { font-size: 150px; }
+.hook .desc b { color: var(--orange); }
+#sc-flags, #sc-open, #sc-why3, #sc-close, #sc-why4, #sc-timewait, #sc-reason, #sc-probe, #sc-probe_run { gap: 24px; }
+.lt { opacity: 0; }
+/* direction colours: the same in every picture */
+.c2s { --c: var(--blue); } .s2c { --c: var(--green); }
+.stt { font-style: normal; font-family: var(--mono); font-size: 30px; font-weight: 800; color: var(--violet); text-align: center;
+  white-space: nowrap; }
+/* flags */
+.df { font-size: 40px; font-weight: 700; color: var(--ink); background: var(--panel); border-radius: 20px; padding: 18px 26px; }
+.df b { color: var(--blue); } .df em { font-style: normal; color: var(--orange); }
+.fls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-top: 10px; }
+.fl { display: flex; flex-direction: column; align-items: center; gap: 12px; background: var(--panel); border-radius: 22px;
+  padding: 30px 10px; border-top: 12px solid var(--orange); }
+.fl b { font-family: var(--mono); font-size: 64px; font-weight: 800; color: var(--orange); }
+.fl span { font-size: 38px; font-weight: 800; color: var(--ink); }
+/* sequence diagram */
+.sq { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border-radius: 22px; padding: 18px 18px 22px;
+  background-image: linear-gradient(var(--mute), var(--mute)), linear-gradient(var(--mute), var(--mute));
+  background-size: 3px calc(100% - 110px), 3px calc(100% - 110px); background-repeat: no-repeat;
+  background-position: 130px 100px, calc(100% - 130px) 100px; }
+.sq .hd, .sq .rw { display: grid; grid-template-columns: 230px 1fr 230px; align-items: center; column-gap: 12px; }
+.sq .hd .who { display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--panel); position: relative; }
+.sq .hd .who b { font-size: 42px; font-weight: 800; color: var(--ink); }
+.sq .rw { min-height: 136px; }
+.sq .rw .stt { background: var(--panel); padding: 4px 0; position: relative; }
+.sar { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sar b { font-family: var(--mono); font-size: 46px; font-weight: 800; color: var(--c); }
+.sar small { font-family: var(--mono); font-size: 33px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.sar .aln { position: relative; width: 100%; height: 6px; background: var(--c); margin-top: 6px; transform-origin: left center; }
+.sar.l .aln { transform-origin: right center; }
+.sar .aln::after { content: ""; position: absolute; top: -10px; border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
+.sar.r .aln::after { right: -6px; border-left: 22px solid var(--c); }
+.sar.l .aln::after { left: -6px; border-right: 22px solid var(--c); }
+.sar.data b { font-family: var(--font); font-size: 36px; }
+.sar.data .aln { height: 0; background: none; border-top: 6px dashed var(--c); }
+.sar.data .aln::after { top: -16px; }
+.warn, .note { font-size: 36px; padding: 16px 28px; }
+.note.quiet { font-size: 34px; color: var(--mute); }
+.note b { color: var(--orange); }
+.note code { font-family: var(--mono); color: var(--ink); }
+/* why three */
+.wbox { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border-radius: 22px; padding: 20px 24px; }
+.wbox .bh { font-size: 40px; font-weight: 800; color: var(--mute); margin-bottom: 4px; }
+.wbox .bh em { font-style: normal; color: var(--orange); }
+.mr { display: flex; align-items: center; gap: 18px; padding: 8px 14px; border-radius: 14px; border-left: 10px solid var(--c); }
+.mr .n { font-size: 40px; font-weight: 800; color: var(--c); }
+.mr .dir { font-size: 38px; font-weight: 700; color: var(--ink); }
+.mr b { margin-left: auto; font-family: var(--mono); font-size: 40px; font-weight: 800; color: var(--c); }
+.mr.on { background: rgba(242,145,17,.22); }
+.mr.on b { color: var(--orange); }
+/* why four */
+.dirs { display: flex; flex-direction: column; gap: 12px; }
+.dirs span { font-size: 36px; font-weight: 800; color: var(--c); background: var(--panel); border-left: 10px solid var(--c);
+  border-radius: 14px; padding: 12px 20px; }
+#sc-why4 .sq .rw { min-height: 100px; }
+/* TIME-WAIT */
+.tw { display: flex; flex-direction: column; align-items: center; gap: 14px; background: var(--panel); border-radius: 22px;
+  padding: 28px; border: 4px solid var(--violet); }
+.tw .stt { font-size: 64px; }
+.tw span { font-size: 36px; font-weight: 700; color: var(--mute); }
+.bar2 { width: 100%; height: 22px; border-radius: 11px; background: #1d2a44; overflow: hidden; }
+.bar2 em { display: block; height: 100%; background: var(--violet); transform-origin: left center; }
+.formula { font-size: 50px; font-weight: 800; color: var(--ink); text-align: center; }
+.formula b { font-family: var(--mono); color: var(--orange); }
+.msl { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border-radius: 22px; padding: 22px 26px; }
+.msl p { font-size: 38px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.msl b { color: var(--blue); font-family: var(--mono); }
+.msl .v { color: var(--mute); } .msl .v b { color: var(--orange); }
+/* reasons */
+.rs { display: flex; flex-direction: column; gap: 12px; background: var(--panel); border-radius: 22px; padding: 20px 24px; }
+.rs .rh { font-size: 42px; font-weight: 800; color: var(--ink); }
+.ev { display: flex; align-items: center; gap: 18px; padding: 8px 14px; border-radius: 14px; border-left: 10px solid var(--c, var(--mute)); }
+.ev b { font-family: var(--mono); font-size: 38px; font-weight: 800; color: var(--c, var(--mute)); white-space: nowrap; }
+.ev i { font-style: normal; font-size: 36px; font-weight: 700; color: var(--ink); word-break: keep-all; }
+.ev.lost b { color: var(--red); text-decoration: line-through; } .ev.lost i { color: var(--red); }
+.ev.lost { border-left-color: var(--red); }
+.ev.old { border-left: 10px dashed var(--red); } .ev.old b { color: var(--red); font-family: var(--font); }
+.ev.old i { color: var(--mute); }
+.rs.r2 .ev.c2s b { font-family: var(--font); }
+/* probe */
+.jsfile .code.sm { font-size: 36px; }
+.term.out { font-size: 32px; line-height: 1.34; padding: 16px 26px 20px; }
+.term.out div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.term.out .cmd { color: var(--blue); font-size: 34px; }
+.term.out .st2 { white-space: pre; margin-top: 8px; }
+.fhi { color: var(--green); font-weight: 800; }
+.tw2 { color: var(--violet); font-weight: 800; }
+.lo { color: var(--mute); }
+.legend { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border-radius: 22px; padding: 20px 26px; }
+.legend p { font-size: 36px; font-weight: 700; color: var(--ink); }
+.legend b, .legend .lo { font-family: var(--mono); }
+.chips.sm span { font-size: 36px; padding: 12px 24px; }
+.chips.sm b { color: var(--orange); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; white-space: pre-wrap; }
+#sc-outro .row { font-size: 42px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="154.5" data-width="1080" data-height="1920">
+  <div class="brand"><b>TCP <em>핸드셰이크</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="16.316" data-track-index="1"><div class="hook"><div class="pill in">CS · 네트워크</div><h1 class="big in">TCP<br/><em>핸드셰이크</em></h1><p class="desc in">RFC 9293 · 연결 전에 <b>서로 확인</b>하는 절차</p><div class="chips in"><span>SYN</span><span>ACK</span><span>FIN</span><span>TIME-WAIT</span></div></div></section>
+<section id="sc-flags" class="clip scene" data-start="16.316" data-duration="13.551" data-track-index="1"><div class="pill in">STEP 1 · 플래그</div><h2 class="title in">SYN · ACK · FIN</h2><p class="desc in">헤더의 <b>제어 플래그</b></p><div class="df d1 lt"><b>시퀀스 번호</b> = 보내는 <em>바이트마다</em> 매기는 번호</div><div class="df d2 lt"><b>확인 응답 번호</b> = <em>다음에 받을</em> 번호</div><div class="fls"><div class="fl f1 lt"><b>SYN</b><span>연결 요청</span></div><div class="fl f2 lt"><b>ACK</b><span>확인 응답</span></div><div class="fl f3 lt"><b>FIN</b><span>연결 종료</span></div></div></section>
+<section id="sc-open" class="clip scene" data-start="29.867" data-duration="17.151" data-track-index="1"><div class="pill in">STEP 2 · 연결 맺기</div><h2 class="title in">3-웨이 핸드셰이크</h2><p class="desc in">시작 번호를 <b>주고받고 확인</b>한다</p><div class="sq open in"><div class="hd"><span class="who"><b>클라이언트</b><i class="stt">CLOSED</i></span><span></span><span class="who"><b>서버</b><i class="stt">LISTEN</i></span></div><div class="rw o1 lt"><i class="stt">SYN-SENT</i><span class="sar c2s r"><b>SYN</b><small>seq=100</small><span class="aln"></span></span><i class="stt">SYN-RECEIVED</i></div><div class="rw o2 lt"><i class="stt">ESTABLISHED</i><span class="sar s2c l"><b>SYN+ACK</b><small>seq=300 ack=101</small><span class="aln"></span></span><i class="stt"></i></div><div class="rw o3 lt"><i class="stt"></i><span class="sar c2s r"><b>ACK</b><small>seq=101 ack=301</small><span class="aln"></span></span><i class="stt">ESTABLISHED</i></div></div><div class="note in">ack = 받은 시작 번호 <b>+ 1</b> (SYN이 번호 하나를 차지)</div><div class="note quiet isn lt">실제 시작 번호는 예측하기 어려운 값이에요</div></section>
+<section id="sc-why3" class="clip scene" data-start="47.018" data-duration="15.735" data-track-index="1"><div class="pill in">STEP 2 · 왜 세 번?</div><h2 class="title in">네 단계를 셋으로</h2><p class="desc in">양쪽 모두 <b>시작 번호를 확인받아야</b> 한다</p><div class="wbox b4 lt"><p class="bh">원래 네 단계</p><div class="mr c2s "><span class="n">①</span><span class="dir">클라이언트 → 서버</span><b>SYN</b></div><div class="mr s2c mid"><span class="n">②</span><span class="dir">서버 → 클라이언트</span><b>ACK</b></div><div class="mr s2c mid"><span class="n">③</span><span class="dir">서버 → 클라이언트</span><b>SYN</b></div><div class="mr c2s "><span class="n">④</span><span class="dir">클라이언트 → 서버</span><b>ACK</b></div></div><div class="wbox b3 lt"><p class="bh">②와 ③을 합치면 <em>세 번</em></p><div class="mr c2s "><span class="n">①</span><span class="dir">클라이언트 → 서버</span><b>SYN</b></div><div class="mr s2c mid on"><span class="n">②</span><span class="dir">서버 → 클라이언트</span><b>SYN+ACK</b></div><div class="mr c2s "><span class="n">③</span><span class="dir">클라이언트 → 서버</span><b>ACK</b></div></div><div class="note rfc lt">RFC: 늦게 도착한 <b>옛 연결 요청</b>을 가려내기 위해서도</div></section>
+<section id="sc-close" class="clip scene" data-start="62.753" data-duration="18.279" data-track-index="1"><div class="pill in">STEP 3 · 연결 끊기</div><h2 class="title in">FIN · ACK · FIN · ACK</h2><p class="desc in">먼저 끊는 쪽이 <b>FIN</b>을 보낸다</p><div class="sq close in"><div class="hd"><span class="who"><b>클라이언트</b><i class="stt">ESTABLISHED</i></span><span></span><span class="who"><b>서버</b><i class="stt">ESTABLISHED</i></span></div><div class="rw c1 lt"><i class="stt">FIN-WAIT-1</i><span class="sar c2s r"><b>FIN</b><span class="aln"></span></span><i class="stt">CLOSE-WAIT</i></div><div class="rw c2 lt"><i class="stt">FIN-WAIT-2</i><span class="sar s2c l"><b>ACK</b><span class="aln"></span></span><i class="stt"></i></div><div class="rw c3 lt"><i class="stt">TIME-WAIT</i><span class="sar s2c l"><b>FIN</b><span class="aln"></span></span><i class="stt">LAST-ACK</i></div><div class="rw c4 lt"><i class="stt"></i><span class="sar c2s r"><b>ACK</b><span class="aln"></span></span><i class="stt">CLOSED</i></div></div><div class="note quiet fin1 lt">FIN도 시퀀스 번호를 하나 차지해요</div><div class="chips sm four lt"><span>흔히 <b>4-웨이 핸드셰이크</b>라고 불러요</span></div></section>
+<section id="sc-why4" class="clip scene" data-start="81.032" data-duration="12.759" data-track-index="1"><div class="pill in">STEP 3 · 왜 네 번?</div><h2 class="title in">방향마다 따로 닫는다</h2><p class="desc in">TCP는 <b>양방향</b> 연결</p><div class="sq close in"><div class="hd"><span class="who"><b>클라이언트</b><i class="stt">ESTABLISHED</i></span><span></span><span class="who"><b>서버</b><i class="stt">ESTABLISHED</i></span></div><div class="rw c1"><i class="stt">FIN-WAIT-1</i><span class="sar c2s r"><b>FIN</b><span class="aln"></span></span><i class="stt">CLOSE-WAIT</i></div><div class="rw c2"><i class="stt">FIN-WAIT-2</i><span class="sar s2c l"><b>ACK</b><span class="aln"></span></span><i class="stt"></i></div><div class="rw cd lt"><i class="stt">&nbsp;</i><span class="sar s2c l data"><b>남은 데이터</b><span class="aln"></span></span><i class="stt">CLOSE-WAIT</i></div><div class="rw c3"><i class="stt">TIME-WAIT</i><span class="sar s2c l"><b>FIN</b><span class="aln"></span></span><i class="stt">LAST-ACK</i></div><div class="rw c4"><i class="stt"></i><span class="sar c2s r"><b>ACK</b><span class="aln"></span></span><i class="stt">CLOSED</i></div></div><div class="dirs"><span class="d1 c2s lt">①② 클라이언트 → 서버 방향 닫힘</span><span class="d2 s2c lt">③④ 서버 → 클라이언트 방향 닫힘</span></div><div class="note sep lt">그래서 ACK와 FIN이 <b>기본적으로 따로</b> 간다</div></section>
+<section id="sc-timewait" class="clip scene" data-start="93.791" data-duration="15.567" data-track-index="1"><div class="pill in">STEP 4 · TIME-WAIT</div><h2 class="title in">바로 닫지 않는다</h2><p class="desc in">마지막 ACK를 보낸 쪽이 <b>기다린다</b></p><div class="tw lt"><b class="stt">TIME-WAIT</b><span>마지막 ACK를 보낸 클라이언트</span><div class="bar2"><em></em></div></div><div class="formula lt">기다리는 시간 = <b>2 × MSL</b></div><div class="msl lt"><p><b>MSL</b> = 세그먼트가 네트워크에 남아 있을 수 있는 최대 시간</p><p class="v">RFC 9293: MSL = <b>2분</b></p></div><div class="note os lt">실제 대기 시간은 <b>운영체제마다</b> 달라요</div></section>
+<section id="sc-reason" class="clip scene" data-start="109.358" data-duration="13.359" data-track-index="1"><div class="pill in">STEP 4 · 기다리는 이유</div><h2 class="title in">이유 두 가지</h2><p class="desc in"><b>2 × MSL</b> 동안 기다리는 까닭</p><div class="rs r1 lt"><p class="rh">① 마지막 ACK가 사라지면</p><div class="ev e1 lost c2s"><b>ACK</b><i>✕ 사라짐</i></div><div class="ev e2 lt s2c"><b>FIN</b><i>← 서버가 다시 보냄</i></div><div class="ev e3 lt c2s"><b>ACK</b><i>→ TIME-WAIT라서 다시 답함</i></div></div><div class="rs r2 lt"><p class="rh">② 늦게 도착한 옛 세그먼트</p><div class="ev e1 old "><b>옛 연결</b><i>기다리는 동안 사라짐</i></div><div class="ev e2 lt c2s"><b>새 연결</b><i>같은 주소 · 포트여도 섞이지 않음</i></div></div></section>
+<section id="sc-probe" class="clip scene" data-start="122.717" data-duration="6.951" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">클라이언트가 먼저 끊기</h2><p class="desc in">내 컴퓨터의 <b>3000번</b> 포트로 실험</p><div class="jsfile in"><div class="fn">close.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> net <span class="kw">from</span> <span class="st">"node:net"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> srv = net.createServer(</div><div class="ln">  (s) <span class="ar">=&gt;</span> s.on(<span class="st">"end"</span>, () <span class="ar">=&gt;</span></div><div class="ln">    s.end()));</div><div class="ln">srv.listen(<span class="nu">3000</span>, () <span class="ar">=&gt;</span> {</div><div class="ln">  <span class="kw">const</span> c = net.connect(<span class="nu">3000</span>);</div><div class="ln">  c.on(<span class="st">"connect"</span>, () <span class="ar">=&gt;</span></div><div class="ln mk">    c.end()); <span class="cm">// 먼저 끊기</span></div><div class="ln">  c.on(<span class="st">"close"</span>, () <span class="ar">=&gt;</span></div><div class="ln">    srv.close());</div><div class="ln">});</div></div></div></section>
+<section id="sc-probe_run" class="clip scene" data-start="129.668" data-duration="7.479" data-track-index="1"><div class="pill in">STEP 5 · 실행 결과</div><h2 class="title in">TIME_WAIT가 남았다</h2><p class="desc in">먼저 끊은 <b>클라이언트 쪽</b></p><div class="term out in"><i>실제 실행 · 주소 · 상태 칸만</i><div class="cmd">$ node close.mjs</div><div class="cmd">$ netstat -an -p tcp | grep \</div><div class="cmd">    127.0.0.1.3000</div><div class="st2"><span class="lo">127.0.0.1.52028</span>  <b class="fhi">127.0.0.1.3000</b>  <b class="tw2">TIME_WAIT</b></div></div><div class="legend lt"><p><span class="lo">로컬</span> = 클라이언트 (실행마다 바뀌는 임시 포트)</p><p><b class="fhi">상대</b> = 서버 3000번 포트</p><p><b class="tw2">TIME_WAIT</b> = 먼저 끊은 쪽이 기다리는 중</p></div><div class="note in">윈도우: <code>netstat -an | findstr 3000</code></div></section>
+<section id="sc-outro" class="clip scene" data-start="137.147" data-duration="17.353" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">TCP 핸드셰이크</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>연결 = SYN → SYN+ACK → ACK
+서로의 시작 번호 확인</b></div><div class="row" id="ex2"><span class="no">2</span><b>끊기 = 방향마다 FIN · ACK
+보통 네 번</b></div><div class="row" id="ex3"><span class="no">3</span><b>먼저 끊은 쪽 = TIME-WAIT
+2 × MSL 대기</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.341" data-track-index="2"><span>씨에스, 티씨피 핸드셰이크!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.591" data-duration="2.248" data-track-index="2"><span>핸드셰이크는 악수라는 뜻이에요.</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.840" data-duration="3.582" data-track-index="2"><span>알에프씨 구천이백구십삼은 티씨피가 연결을 맺기 전에 양쪽이 서로의</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="8.422" data-duration="1.884" data-track-index="2"><span>시작 번호를 주고받고 확인하는 절차를</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="10.306" data-duration="2.146" data-track-index="2"><span>스리웨이 핸드셰이크라고 불러요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="12.451" data-duration="1.679" data-track-index="2"><span>오늘은 연결을 맺고 끊는 과정과</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="14.131" data-duration="1.935" data-track-index="2"><span>타임 웨이트를 알아볼게요.</span></div>
+<div id="cap-flags-0" class="clip cap" data-start="16.441" data-duration="1.959" data-track-index="2"><span>먼저 필요한 것부터요.</span></div>
+<div id="cap-flags-1" class="clip cap" data-start="18.400" data-duration="1.539" data-track-index="2"><span>시퀀스 번호는 티씨피가 보내는</span></div>
+<div id="cap-flags-2" class="clip cap" data-start="19.939" data-duration="1.660" data-track-index="2"><span>바이트마다 매기는 번호이고,</span></div>
+<div id="cap-flags-3" class="clip cap" data-start="21.600" data-duration="2.528" data-track-index="2"><span>확인 응답 번호는 다음에 받을 번호예요.</span></div>
+<div id="cap-flags-4" class="clip cap" data-start="24.128" data-duration="2.164" data-track-index="2"><span>헤더의 제어 플래그 중 신은 연결 요청,</span></div>
+<div id="cap-flags-5" class="clip cap" data-start="26.292" data-duration="1.297" data-track-index="2"><span>에이씨케이는 확인 응답,</span></div>
+<div id="cap-flags-6" class="clip cap" data-start="27.588" data-duration="2.029" data-track-index="2"><span>핀은 연결 종료를 뜻해요.</span></div>
+<div id="cap-open-0" class="clip cap" data-start="29.992" data-duration="1.141" data-track-index="2"><span>클라이언트가 시작 번호</span></div>
+<div id="cap-open-1" class="clip cap" data-start="31.133" data-duration="1.760" data-track-index="2"><span>백을 담아 신을 보내요.</span></div>
+<div id="cap-open-2" class="clip cap" data-start="32.893" data-duration="2.528" data-track-index="2"><span>서버는 백일 번을 기다린다는 확인 응답과 자기</span></div>
+<div id="cap-open-3" class="clip cap" data-start="35.421" data-duration="1.091" data-track-index="2"><span>시작 번호 삼백을 담아</span></div>
+<div id="cap-open-4" class="clip cap" data-start="36.513" data-duration="1.754" data-track-index="2"><span>신 에이씨케이로 답해요.</span></div>
+<div id="cap-open-5" class="clip cap" data-start="38.266" data-duration="1.325" data-track-index="2"><span>클라이언트가 삼백일로 확인</span></div>
+<div id="cap-open-6" class="clip cap" data-start="39.591" data-duration="2.257" data-track-index="2"><span>응답하면 양쪽 모두 연결된 상태,</span></div>
+<div id="cap-open-7" class="clip cap" data-start="41.848" data-duration="1.698" data-track-index="2"><span>이스태블리시드가 돼요.</span></div>
+<div id="cap-open-8" class="clip cap" data-start="43.546" data-duration="1.437" data-track-index="2"><span>실제 시작 번호는 예측하기</span></div>
+<div id="cap-open-9" class="clip cap" data-start="44.983" data-duration="1.785" data-track-index="2"><span>어려운 값으로 정해요.</span></div>
+<div id="cap-why3-0" class="clip cap" data-start="47.143" data-duration="1.642" data-track-index="2"><span>왜 세 번일까요?</span></div>
+<div id="cap-why3-1" class="clip cap" data-start="48.785" data-duration="2.295" data-track-index="2"><span>양쪽은 각자 시작 번호를 보내고 상대에게</span></div>
+<div id="cap-why3-2" class="clip cap" data-start="51.080" data-duration="2.472" data-track-index="2"><span>확인받아야 해서 원래는 네 단계예요.</span></div>
+<div id="cap-why3-3" class="clip cap" data-start="53.552" data-duration="1.082" data-track-index="2"><span>가운데 두 단계,</span></div>
+<div id="cap-why3-4" class="clip cap" data-start="54.634" data-duration="1.688" data-track-index="2"><span>서버의 확인 응답과 신을 세그먼트</span></div>
+<div id="cap-why3-5" class="clip cap" data-start="56.322" data-duration="2.043" data-track-index="2"><span>하나에 합쳐서 세 번이 돼요.</span></div>
+<div id="cap-why3-6" class="clip cap" data-start="58.365" data-duration="1.670" data-track-index="2"><span>알에프씨는 늦게 도착한 옛 연결</span></div>
+<div id="cap-why3-7" class="clip cap" data-start="60.035" data-duration="2.468" data-track-index="2"><span>요청을 가려내는 것도 이유로 들어요.</span></div>
+<div id="cap-close-0" class="clip cap" data-start="62.878" data-duration="2.724" data-track-index="2"><span>끊을 때는 먼저 끊는 쪽이 핀을 보내요.</span></div>
+<div id="cap-close-1" class="clip cap" data-start="65.602" data-duration="1.549" data-track-index="2"><span>상대는 확인 응답을 보내고,</span></div>
+<div id="cap-close-2" class="clip cap" data-start="67.150" data-duration="2.164" data-track-index="2"><span>자기 일이 끝나면 핀을 보내요.</span></div>
+<div id="cap-close-3" class="clip cap" data-start="69.315" data-duration="1.343" data-track-index="2"><span>먼저 끊은 쪽이 마지막 확인</span></div>
+<div id="cap-close-4" class="clip cap" data-start="70.658" data-duration="1.763" data-track-index="2"><span>응답을 보내면 끝나요.</span></div>
+<div id="cap-close-5" class="clip cap" data-start="72.421" data-duration="2.668" data-track-index="2"><span>그동안 상태는 핀 웨이트 원, 핀 웨이트 투,</span></div>
+<div id="cap-close-6" class="clip cap" data-start="75.089" data-duration="2.882" data-track-index="2"><span>클로즈 웨이트, 라스트 에이씨케이로 바뀌어요.</span></div>
+<div id="cap-close-7" class="clip cap" data-start="77.971" data-duration="1.054" data-track-index="2"><span>이 과정을 흔히 포웨이</span></div>
+<div id="cap-close-8" class="clip cap" data-start="79.025" data-duration="1.757" data-track-index="2"><span>핸드셰이크라고 불러요.</span></div>
+<div id="cap-why4-0" class="clip cap" data-start="81.157" data-duration="1.716" data-track-index="2"><span>왜 네 번일까요?</span></div>
+<div id="cap-why4-1" class="clip cap" data-start="82.873" data-duration="2.780" data-track-index="2"><span>티씨피는 양방향이라 방향마다 따로 닫아요.</span></div>
+<div id="cap-why4-2" class="clip cap" data-start="85.653" data-duration="1.987" data-track-index="2"><span>서버는 확인 응답을 보낸 뒤 핀을 보내기</span></div>
+<div id="cap-why4-3" class="clip cap" data-start="87.640" data-duration="2.966" data-track-index="2"><span>전까지 남은 데이터를 마저 보낼 수 있어요.</span></div>
+<div id="cap-why4-4" class="clip cap" data-start="90.607" data-duration="1.213" data-track-index="2"><span>그래서 확인 응답과 핀이</span></div>
+<div id="cap-why4-5" class="clip cap" data-start="91.819" data-duration="1.722" data-track-index="2"><span>기본적으로 따로 가요.</span></div>
+<div id="cap-timewait-0" class="clip cap" data-start="93.916" data-duration="1.813" data-track-index="2"><span>마지막 확인 응답을 보낸 쪽은 바로</span></div>
+<div id="cap-timewait-1" class="clip cap" data-start="95.729" data-duration="2.693" data-track-index="2"><span>닫지 않고 타임 웨이트 상태로 기다려요.</span></div>
+<div id="cap-timewait-2" class="clip cap" data-start="98.422" data-duration="2.584" data-track-index="2"><span>기다리는 시간은 엠에스엘의 두 배예요.</span></div>
+<div id="cap-timewait-3" class="clip cap" data-start="101.006" data-duration="1.623" data-track-index="2"><span>엠에스엘은 세그먼트가 네트워크에</span></div>
+<div id="cap-timewait-4" class="clip cap" data-start="102.629" data-duration="1.670" data-track-index="2"><span>남아 있을 수 있는 최대 시간으로,</span></div>
+<div id="cap-timewait-5" class="clip cap" data-start="104.298" data-duration="2.202" data-track-index="2"><span>알에프씨는 이 분으로 정했어요.</span></div>
+<div id="cap-timewait-6" class="clip cap" data-start="106.500" data-duration="2.608" data-track-index="2"><span>실제 대기 시간은 운영체제마다 달라요.</span></div>
+<div id="cap-reason-0" class="clip cap" data-start="109.483" data-duration="2.136" data-track-index="2"><span>기다리는 이유는 두 가지예요.</span></div>
+<div id="cap-reason-1" class="clip cap" data-start="111.619" data-duration="1.950" data-track-index="2"><span>첫째, 마지막 확인 응답이 사라지면</span></div>
+<div id="cap-reason-2" class="clip cap" data-start="113.569" data-duration="1.651" data-track-index="2"><span>상대가 핀을 다시 보내는데,</span></div>
+<div id="cap-reason-3" class="clip cap" data-start="115.220" data-duration="1.931" data-track-index="2"><span>그때 다시 답해야 해요.</span></div>
+<div id="cap-reason-4" class="clip cap" data-start="117.151" data-duration="2.509" data-track-index="2"><span>둘째, 늦게 도착한 옛 세그먼트가 같은 주소와</span></div>
+<div id="cap-reason-5" class="clip cap" data-start="119.660" data-duration="2.807" data-track-index="2"><span>포트로 새로 맺은 연결에 섞이지 않게 해요.</span></div>
+<div id="cap-probe-0" class="clip cap" data-start="122.842" data-duration="1.819" data-track-index="2"><span>직접 확인해 볼게요.</span></div>
+<div id="cap-probe-1" class="clip cap" data-start="124.661" data-duration="2.034" data-track-index="2"><span>노드로 삼천 번 포트에 서버를 띄우고,</span></div>
+<div id="cap-probe-2" class="clip cap" data-start="126.695" data-duration="2.723" data-track-index="2"><span>클라이언트가 연결하자마자 먼저 끊어요.</span></div>
+<div id="cap-probe_run-0" class="clip cap" data-start="129.793" data-duration="2.475" data-track-index="2"><span>실행한 뒤 넷스탯으로 보면 삼천 번 포트와의</span></div>
+<div id="cap-probe_run-1" class="clip cap" data-start="132.268" data-duration="2.431" data-track-index="2"><span>연결이 타임 웨이트로 남아 있어요.</span></div>
+<div id="cap-probe_run-2" class="clip cap" data-start="134.700" data-duration="2.197" data-track-index="2"><span>먼저 끊은 클라이언트 쪽이에요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="137.272" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="138.765" data-duration="1.903" data-track-index="2"><span>연결은 신, 신 에이씨케이,</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="140.668" data-duration="1.250" data-track-index="2"><span>에이씨케이 세 번으로 서로의</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="141.918" data-duration="1.660" data-track-index="2"><span>시작 번호를 확인해요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="143.578" data-duration="1.521" data-track-index="2"><span>끊을 때는 방향마다 핀과 확인</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="145.099" data-duration="2.463" data-track-index="2"><span>응답을 주고받아 보통 네 번이에요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="147.561" data-duration="1.642" data-track-index="2"><span>먼저 끊은 쪽은 타임 웨이트로</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="149.203" data-duration="2.313" data-track-index="2"><span>엠에스엘의 두 배만큼 기다려요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="151.516" data-duration="1.980" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="154.5" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 15.816);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-flags", 16.441, 13.176);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 16.316);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 16.316);
+enter("#sc-open", 29.992, 16.776);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 29.867);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 29.867);
+enter("#sc-why3", 47.143, 15.36);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 47.018);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 47.018);
+enter("#sc-close", 62.878, 17.904);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 62.753);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 62.753);
+enter("#sc-why4", 81.157, 12.384);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 81.032);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 81.032);
+enter("#sc-timewait", 93.916, 15.192);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 93.791);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 93.791);
+enter("#sc-reason", 109.483, 12.984);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 109.358);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 109.358);
+enter("#sc-probe", 122.842, 6.576);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 122.717);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 122.717);
+enter("#sc-probe_run", 129.793, 7.104);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 129.668);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 129.668);
+enter("#sc-outro", 137.272, 16.224);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 137.147);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 138.765);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 143.578);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 143.578);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 147.561);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 147.561);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 151.516 + 0.6);
+tl.fromTo("#sc-flags .df.d1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 18.4);
+tl.fromTo("#sc-flags .df.d2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 21.6);
+tl.fromTo("#sc-flags .fl.f1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 25.126);
+tl.fromTo("#sc-flags .fl.f2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 26.292);
+tl.fromTo("#sc-flags .fl.f3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 27.588);
+tl.fromTo("#sc-open .rw.o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 31.619);
+tl.fromTo("#sc-open .rw.o1 .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 31.619);
+tl.fromTo("#sc-open .rw.o2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 36.513);
+tl.fromTo("#sc-open .rw.o2 .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 36.513);
+tl.fromTo("#sc-open .rw.o3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 38.901);
+tl.fromTo("#sc-open .rw.o3 .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 38.901);
+tl.fromTo("#sc-open .isn", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 43.546);
+tl.fromTo("#sc-why3 .wbox.b4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 51.789);
+tl.to("#sc-why3 .wbox.b4 .mid", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.3}, 53.552);
+tl.fromTo("#sc-why3 .wbox.b3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 56.602);
+tl.fromTo("#sc-why3 .rfc", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 58.365);
+tl.fromTo("#sc-close .rw.c1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 64.299);
+tl.fromTo("#sc-close .rw.c1 .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 64.299);
+tl.fromTo("#sc-close .rw.c2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 66.012);
+tl.fromTo("#sc-close .rw.c2 .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 66.012);
+tl.fromTo("#sc-close .rw.c3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 67.962);
+tl.fromTo("#sc-close .rw.c3 .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 67.962);
+tl.fromTo("#sc-close .rw.c4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 70.098);
+tl.fromTo("#sc-close .rw.c4 .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 70.098);
+tl.fromTo("#sc-close .fin1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 72.421);
+tl.fromTo("#sc-close .four", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 78.494);
+tl.fromTo("#sc-why4 .dirs .d1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 83.937);
+tl.fromTo("#sc-why4 .dirs .d2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 84.53699999999999);
+tl.fromTo("#sc-why4 .rw.cd", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 88.041);
+tl.fromTo("#sc-why4 .rw.cd .aln", {scaleX: 0}, {scaleX: 1, duration: 0.45, ease: "power2.out"}, 88.041);
+tl.fromTo("#sc-why4 .sep", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 90.607);
+tl.fromTo("#sc-timewait .tw", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.307);
+tl.fromTo("#sc-timewait .tw .bar2 em", {scaleX: 1}, {scaleX: 0, duration: 9, ease: "none"}, 96.70700000000001);
+tl.fromTo("#sc-timewait .formula", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 99.821);
+tl.fromTo("#sc-timewait .msl", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 101.006);
+tl.fromTo("#sc-timewait .os", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 106.5);
+tl.fromTo("#sc-reason .rs.r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.619);
+tl.fromTo("#sc-reason .r1 .e2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 114.343);
+tl.fromTo("#sc-reason .r1 .e3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 115.518);
+tl.fromTo("#sc-reason .rs.r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 117.151);
+tl.fromTo("#sc-reason .r2 .e2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 120.882);
+tl.fromTo("#sc-probe_run .legend", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 134.7);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 154.5, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

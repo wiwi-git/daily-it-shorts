@@ -1,0 +1,55 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: lb.mjs 하나(헬스 체크 실험 — 03번 티켓). 나머지 화면 숫자는 build.py 상수에서 그려 대본과 대조
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. 계층 번호] 화면 숫자 대조 (실행 예제 아님) → build.py 상수에서 그린 화면 숫자, 대본의 숫자 단어와 같음:
+//   ITU-T X.200 (OSI 참조 모델)
+//   RFC 1812 (라우터)
+//   서버 A 포트 3001
+//   서버 B 포트 3002
+
+
+// [3. 직접 확인] lb.mjs (node lb.mjs) → 실제 출력:
+//   A
+//   B
+//   A
+//   A
+import http from "node:http";
+
+const start = (name, port) =>
+  http.createServer((req, res) =>
+    res.end(name)).listen(port);
+const A = start("A", 3001);
+const B = start("B", 3002);
+
+const ports = [3001, 3002];
+const url = (p) =>
+  "http://localhost:" + p;
+let alive = ports, n = 0;
+
+async function healthCheck() {
+  const ok = [];
+  for (const p of ports) {
+    try {
+      await fetch(url(p));
+      ok.push(p);
+    } catch {}
+  }
+  alive = ok;
+}
+async function send() {
+  const i = n++ % alive.length;
+  const res = await fetch(
+    url(alive[i]));
+  console.log(await res.text());
+}
+
+await healthCheck();
+await send(); await send();
+B.close(); // 서버 B 끄기
+await healthCheck();
+await send(); await send();
+A.close();
+
+$ node lb.mjs
+

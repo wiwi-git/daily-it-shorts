@@ -77,6 +77,7 @@
 | 2026-12-18 | CS: TCP/IP 4계층 (RFC 1122 애플리케이션·전송·인터넷·링크 · 계층별 프로토콜 · 캡슐화 37→57→77→95바이트 · 비캡슐화 MAC·IP·포트 확인 · 세그먼트·IP 데이터그램·프레임) | 2:23 | [cs-tcpip-layers-shorts](cs-tcpip-layers-shorts) | [YouTube](https://youtube.com/shorts/k4ZPPWa-oIc) |
 | 2026-12-19 | CS: TCP와 UDP (RFC 9293·768 · 연결형·비연결형 · 닫힌 포트 실험 ECONNREFUSED · 바이트 단위 시퀀스 번호 · 확인 응답 ACK 101·재전송 · 흐름 제어 윈도우·혼잡 제어 · 헤더 8·최소 20바이트 · DNS UDP 53·웹 TCP 80) | 2:31 | [cs-tcp-udp-shorts](cs-tcp-udp-shorts) | [YouTube](https://youtube.com/shorts/PT_WAcm6qAA) |
 | 2026-12-19 | CS: TCP 핸드셰이크 (RFC 9293 · SYN·ACK·FIN · 3-웨이 seq 100·300 → ack 101·301 · 네 단계를 셋으로 · 4-웨이 FIN·ACK·FIN·ACK · 연결 상태 · TIME-WAIT 2×MSL · 기다리는 이유 두 가지 · netstat TIME_WAIT 실험) | 2:34 | [cs-handshake-shorts](cs-handshake-shorts) | [YouTube](https://youtube.com/shorts/5kxgWEkX8uo) |
+| 2026-12-21 | CS: 네트워크 장비 (ITU-T X.200 OSI 계층 번호 · 처리 범위 · L7 스위치 URL 경로·헤더·쿠키 · L4 스위치 IP·포트 · 헬스 체크 · Node.js 서버 두 대 3001·3002 B 끄면 A만 · 라우터 RFC 1812 · L2 스위치 학습·플러딩·브리지 · 리피터·허브·NIC·AP) | 2:55 | [cs-network-devices-shorts](cs-network-devices-shorts) | [YouTube](https://youtube.com/shorts/A2laQykniQo) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

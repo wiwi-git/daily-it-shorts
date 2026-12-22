@@ -1,0 +1,38 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: route.mjs 하나(라우팅 테이블). 나머지 화면 숫자는 build.py 상수에서 그려 대본과 대조
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [2. ARP] 화면 숫자 대조 (실행 예제 아님) → build.py 상수에서 그린 화면 숫자, 대본의 숫자 단어와 같음:
+//   RFC 826 (ARP)
+//   TTL 64 → 63 → 62
+
+
+// [4. 직접 확인] route.mjs (node route.mjs) → 실제 출력:
+//   192.0.2.20 직접 전달
+//   198.51.100.80 라우터 2
+//   203.0.113.5 라우터 3
+const table = [
+  ["", "라우터 3"], // 기본 경로
+  ["192.0.2.", "직접 전달"],
+  ["198.51.100.", "라우터 2"],
+];
+
+function nextHop(ip) {
+  const hits = table.filter(
+    ([net]) =>
+      ip.startsWith(net));
+  hits.sort((a, b) =>
+    b[0].length - a[0].length);
+  return hits[0][1];
+}
+
+const list = [
+  "192.0.2.20",
+  "198.51.100.80",
+  "203.0.113.5",
+];
+for (const ip of list)
+  console.log(ip, nextHop(ip));
+
+$ node route.mjs
+

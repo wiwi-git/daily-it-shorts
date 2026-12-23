@@ -1,0 +1,45 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: nat.mjs 하나(NAT 변환표). 나머지 화면 숫자는 build.py 상수에서 계산해 대본과 대조
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [1. IPv4 주소] 화면 숫자 대조 (실행 예제 아님) → build.py 상수에서 계산한 화면 숫자, 대본의 숫자 단어와 같음:
+//   IPv4 32비트 = 4,294,967,296개 · IPv6 128비트
+//   A 클래스 /8: 16,777,214대
+//   B 클래스 /16: 65,534대
+//   C 클래스 /24: 254대
+//   /23: 510대
+
+
+// [4. 직접 확인] nat.mjs (node nat.mjs) → 실제 출력:
+//   203.0.113.5:40001
+//   203.0.113.5:40002
+//   192.168.0.10:5000
+//   192.168.0.11:5000
+//   전달 안 함
+const PUBLIC = "203.0.113.5";
+const table = new Map();
+let nextPort = 40001;
+
+function send(from) {
+  const port = nextPort++;
+  table.set(port, from);
+  return `${PUBLIC}:${port}`;
+}
+
+function receive(port) {
+  return table.get(port)
+    ?? "전달 안 함";
+}
+
+const a =
+  send("192.168.0.10:5000");
+const b =
+  send("192.168.0.11:5000");
+console.log(a);
+console.log(b);
+console.log(receive(40001));
+console.log(receive(40002));
+console.log(receive(49999));
+
+$ node nat.mjs
+

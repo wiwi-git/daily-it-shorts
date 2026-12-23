@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 34px; }
+.hook .big { font-size: 150px; }
+.hook .desc b { color: var(--orange); }
+.scene:not(.hook) { gap: 26px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 38px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 34px; color: var(--mute); }
+.note b { color: var(--orange); }
+.note code { color: var(--ink); }
+u { text-decoration: none; }
+/* IPv4 */
+.addr { background: var(--panel); border-radius: 22px; padding: 26px; text-align: center; }
+.addr code { font-size: 84px; font-weight: 800; color: var(--ink); }
+.octs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.oc { background: #1d2a44; border-radius: 16px; padding: 22px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.oc b { font-family: var(--mono); font-size: 60px; font-weight: 800; }
+.oc code { font-size: 38px; font-weight: 700; color: var(--ink); }
+.part { display: flex; align-items: center; gap: 28px; background: var(--panel); border-radius: 20px; padding: 26px 30px; border-left: 12px solid var(--c); }
+.part.net { --c: var(--blue); } .part.dev { --c: var(--green); }
+.part b { font-size: 48px; font-weight: 800; color: var(--c); } .part span { font-size: 44px; font-weight: 700; }
+/* classes and CIDR */
+.bars { display: flex; flex-direction: column; gap: 18px; }
+.bw { background: var(--panel); border-radius: 22px; padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; }
+.bw p { display: flex; justify-content: space-between; align-items: center; }
+.bw p b { font-size: 46px; font-weight: 800; } .bw p span { font-size: 42px; font-weight: 800; color: var(--ink); }
+.bar32 { display: flex; height: 70px; border-radius: 12px; overflow: hidden; }
+.bar32 i { font-style: normal; font-size: 34px; font-weight: 800; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.bar32 .n { background: #245f7d; color: #fff; } .bar32 .d { flex: 1; background: #3b7a45; color: #fff; }
+.bw em { font-style: normal; font-size: 40px; font-weight: 800; text-align: right; color: var(--red); }
+.bw.c23 em { color: var(--green); }
+.need { font-size: 46px; font-weight: 800; background: var(--panel); border-radius: 20px; padding: 22px 28px; border-left: 12px solid var(--orange); }
+.need b { color: var(--orange); }
+.slash { display: flex; flex-direction: column; gap: 8px; background: var(--panel); border-radius: 22px; padding: 26px 30px; }
+.slash code { font-size: 68px; font-weight: 800; color: var(--ink); } .slash code b { color: var(--orange); }
+.slash span { font-size: 40px; font-weight: 700; color: var(--mute); }
+/* DHCP */
+.ends { display: flex; justify-content: space-between; }
+.ends span { font-size: 44px; font-weight: 800; background: var(--panel); border: 4px solid var(--c); border-radius: 18px; padding: 18px 30px; }
+.ends .a { --c: var(--blue); } .ends .r { --c: var(--violet); }
+.msgs { display: flex; flex-direction: column; gap: 18px; }
+.ms { width: 760px; background: var(--panel); border-radius: 20px; padding: 20px 28px; display: flex; flex-direction: column; gap: 6px; }
+.ms.r { border-left: 12px solid var(--blue); }
+.ms.l { align-self: flex-end; border-right: 12px solid var(--violet); }
+.ms small { font-size: 32px; font-weight: 700; color: var(--mute); } .ms b { font-size: 44px; font-weight: 800; white-space: nowrap; }
+/* private addresses */
+.houses { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.hs { background: var(--panel); border-radius: 22px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.hs b { font-size: 48px; font-weight: 800; } .hs span { font-size: 38px; font-weight: 700; color: var(--mute); }
+.hs code { font-size: 46px; font-weight: 800; color: var(--ink); border-radius: 12px; padding: 8px 14px; }
+.same { font-size: 44px; font-weight: 800; color: var(--green); text-align: center; }
+.rng { background: var(--panel); border-radius: 22px; padding: 26px 30px; display: flex; flex-direction: column; gap: 14px; }
+.rng p { font-size: 38px; font-weight: 700; color: var(--blue); } .rng code { font-size: 42px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+/* NAT */
+.track { position: relative; }
+.pmap { display: flex; align-items: center; justify-content: space-between; background: var(--panel); border-radius: 22px; padding: 22px 20px; }
+.pmap > i { font-style: normal; font-size: 44px; color: var(--mute); }
+.pn { display: flex; align-items: center; justify-content: center; width: 210px; height: 86px; background: #1d2a44; border-radius: 16px; border: 4px solid var(--c); }
+.pn.a { --c: var(--blue); } .pn.r { --c: var(--violet); } .pn.s { --c: var(--ink); }
+.pn b { font-size: 40px; font-weight: 800; }
+.dot { position: absolute; left: 108px; top: -14px; width: 34px; height: 34px; border-radius: 50%; background: var(--orange); }
+.fl { background: var(--panel); border-radius: 20px; padding: 16px 26px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; row-gap: 6px; }
+.fl p { grid-column: 1 / 3; font-size: 34px; font-weight: 700; color: var(--mute); }
+.fl code { font-size: 37px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.fl .to { display: flex; align-items: center; gap: 14px; } .fl i { font-style: normal; font-size: 38px; color: var(--mute); }
+.fl .m, .ntb .m { color: var(--orange); }
+.fl .pa, .ntb .tr .pa { color: #7cc8ec; } .ntb .tr .pb { color: var(--green); }
+.ntb { background: var(--panel); border-radius: 20px; padding: 16px 26px; display: flex; flex-direction: column; gap: 10px; }
+.ntb .th, .ntb .tr { display: grid; grid-template-columns: 300px 1fr; align-items: center; padding: 0 16px; }
+.ntb .tr { background: #1d2a44; border-radius: 12px; padding: 12px 16px; }
+.ntb .th span { font-size: 34px; font-weight: 700; color: var(--blue); }
+.ntb code { font-size: 40px; font-weight: 800; }
+/* probe */
+#sc-probe_run { gap: 16px; }
+#sc-probe_run .code { padding: 18px 32px; } #sc-probe_run .term { padding: 14px 32px 16px; }
+.term.res { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.term.res > i { margin: 0; }
+.term.res .g { display: flex; justify-content: space-between; align-items: center; }
+.term.res .g b { font-size: 38px; color: var(--orange); } .term.res .g4 b { color: var(--red); }
+.term.res .g small { font-family: var(--font); font-size: 34px; font-weight: 700; color: var(--mute); }
+/* IPv6 */
+.lens { background: var(--panel); border-radius: 22px; padding: 26px 30px; display: flex; flex-direction: column; gap: 20px; }
+.lens p { font-size: 40px; font-weight: 800; margin-bottom: 10px; } .lens i { display: block; height: 46px; border-radius: 10px; background: var(--blue); }
+.lens .v6 i { background: var(--orange); }
+.v6a { background: var(--panel); border-radius: 22px; padding: 24px 30px; display: flex; flex-direction: column; gap: 12px; }
+.v6a p { font-size: 38px; font-weight: 700; color: var(--mute); } .v6a p b { font-family: var(--mono); color: var(--orange); }
+.v6a.full code { font-size: 37px; font-weight: 800; color: var(--ink); white-space: nowrap; letter-spacing: -0.02em; } .v6a .z { color: #7384a3; }
+.v6a.short code { font-size: 76px; font-weight: 800; color: var(--ink); } .v6a.short code b { color: var(--orange); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 44px; padding: 20px 36px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="149.36" data-width="1080" data-height="1920">
+  <div class="brand"><b>IP 주소와 <em>NAT</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="13.46" data-track-index="1"><div class="hook"><div class="pill in">CS · 네트워크</div><h1 class="big in">IP 주소와<br/><em>NAT</em></h1><p class="desc in">IPv4 주소는 <b>약 43억 개</b>뿐이다</p><div class="chips in"><span>CIDR</span><span>DHCP</span><span>NAT</span><span>IPv6</span></div></div></section>
+<section id="sc-ipv4" class="clip scene" data-start="13.460" data-duration="11.415" data-track-index="1"><div class="pill in">STEP 1 · IPv4 주소</div><h2 class="title in">32비트 주소</h2><p class="desc in"><b>8비트씩 네 칸</b>, 칸마다 숫자로 적는다</p><div class="addr in"><code>192.0.2.10</code></div><div class="octs lt"><div class="oc net"><b>192</b><code>11000000</code></div><div class="oc net"><b>0</b><code>00000000</code></div><div class="oc net"><b>2</b><code>00000010</code></div><div class="oc dev"><b>10</b><code>00001010</code></div></div><div class="part net lt"><b>앞부분</b><span>어느 네트워크인지</span></div><div class="part dev lt"><b>뒷부분</b><span>그 안의 어느 장치인지</span></div><div class="note quiet in">앞 세 칸이 네트워크 부분인 예시예요</div></section>
+<section id="sc-class" class="clip scene" data-start="24.875" data-duration="16.239" data-track-index="1"><div class="pill in">STEP 2 · 클래스 (옛 방식)</div><h2 class="title in">경계가 정해져 있었다</h2><p class="desc in">네트워크 부분이 <b>세 가지</b>뿐</p><div class="bars in"><div class="bw cA"><p><b>A 클래스</b><span>16,777,214대까지</span></p><div class="bar32"><i class="n" style="width:25.0000%">네트워크 8</i><i class="d">장치 24</i></div></div><div class="bw cB"><p><b>B 클래스</b><span>65,534대까지</span></p><div class="bar32"><i class="n" style="width:50.0000%">네트워크 16</i><i class="d">장치 16</i></div><em class="lt">65,234대가 남는다</em></div><div class="bw cC"><p><b>C 클래스</b><span>254대까지</span></p><div class="bar32"><i class="n" style="width:75.0000%">네트워크 24</i><i class="d">8</i></div><em class="lt">모자란다</em></div></div><div class="need lt">장치가 <b>300대</b>인 회사라면?</div><div class="warn lt">알맞은 크기가 없어 주소가 <b>낭비</b>됐다</div></section>
+<section id="sc-cidr" class="clip scene" data-start="41.114" data-duration="13.959" data-track-index="1"><div class="pill in">STEP 2 · CIDR (지금 방식)</div><h2 class="title in">필요한 만큼 나눈다</h2><p class="desc in">클래스 대신 <b>CIDR</b>(사이더)</p><div class="slash in"><code>192.0.2.0<b>/24</b></code><span>네트워크 부분이 24비트</span></div><div class="bars plain in"><div class="bw c24 lt"><p><b>/24</b><span>254대까지</span></p><div class="bar32"><i class="n" style="width:75.0000%">네트워크 24</i><i class="d">8</i></div></div><div class="bw c23 lt"><p><b>/23</b><span>510대까지</span></p><div class="bar32"><i class="n" style="width:71.8750%">네트워크 23</i><i class="d">장치 9</i></div><em class="lt">알맞다</em></div></div><div class="need lt">장치가 <b>300대</b>라면 → <b>/23</b></div><div class="note quiet in">맨 앞과 맨 뒤 주소는 빼고 센 수예요<br/><code>/24</code>는 서브넷 마스크 <code>255.255.255.0</code>과 같은 뜻</div></section>
+<section id="sc-dhcp" class="clip scene" data-start="55.073" data-duration="16.383" data-track-index="1"><div class="pill in">STEP 3 · DHCP</div><h2 class="title in">주소를 자동으로 빌린다</h2><p class="desc in">서버가 <b>일정 기간</b> 빌려준다</p><div class="ends in"><span class="a">노트북</span><span class="r">DHCP 서버</span></div><div class="msgs"><div class="ms r n0 lt"><small>찾기 · DHCPDISCOVER</small><b>서버 있나요?</b></div><div class="ms l n1 lt"><small>제안 · DHCPOFFER</small><b>192.168.0.10 어때요?</b></div><div class="ms r n2 lt"><small>요청 · DHCPREQUEST</small><b>그 주소 쓸게요</b></div><div class="ms l n3 lt"><small>확인 · DHCPACK</small><b>좋아요, 일정 기간 빌려줄게요</b></div></div><div class="note home lt">집에서는 보통 <b>공유기</b>가 이 서버 역할</div></section>
+<section id="sc-private" class="clip scene" data-start="71.456" data-duration="10.719" data-track-index="1"><div class="pill in">STEP 4 · 사설 주소</div><h2 class="title in">집 안에서만 쓰는 주소</h2><p class="desc in">옆집과 <b>겹쳐도 괜찮다</b></p><div class="houses in"><div class="hs"><b>우리 집</b><span>노트북</span><code>192.168.0.10</code></div><div class="hs"><b>옆집</b><span>컴퓨터</span><code>192.168.0.10</code></div></div><div class="same lt">같은 주소여도 괜찮다</div><div class="rng lt"><p>사설 주소 세 범위 · RFC 1918</p><code>10.0.0.0 ~ 10.255.255.255</code><code>172.16.0.0 ~ 172.31.255.255</code><code>192.168.0.0 ~ 192.168.255.255</code></div><div class="warn lt">인터넷에서는 이 주소로 <b>찾아올 수 없다</b></div></section>
+<section id="sc-nat" class="clip scene" data-start="82.175" data-duration="13.479" data-track-index="1"><div class="pill in">STEP 4 · NAT</div><h2 class="title in">공유기가 주소를 바꾼다</h2><p class="desc in">여러 대가 <b>공인 주소 하나</b>를 같이 쓴다</p><div class="track in"><div class="pmap"><div class="pn a"><b>노트북</b></div><i>⇄</i><div class="pn r"><b>공유기</b></div><i>⇄</i><div class="pn s"><b>서버</b></div></div><span class="dot"></span></div><div class="fl out lt"><p>나갈 때: 출발지를 바꾼다</p><code class="pa">192.168.0.10:5000</code><div class="to lt"><i>→</i><code class="m">203.0.113.5:40001</code></div></div><div class="ntb in"><div class="th"><span>새 포트</span><span>원래 주소</span></div><div class="tr n0 lt"><code class="m">40001</code><code class="pa">192.168.0.10:5000</code></div><div class="tr n1 lt"><code class="m">40002</code><code class="pb">192.168.0.11:5000</code></div></div><div class="fl back lt"><p>응답이 올 때: 표를 보고 되돌린다</p><code class="m">203.0.113.5:40001</code><div class="to lt"><i>→</i><code class="pa">192.168.0.10:5000</code></div></div><div class="note quiet in">포트 = 프로그램을 가르는 번호<br/>포트까지 바꾸는 방식의 정확한 이름은 NAPT<br/>통신사가 한 번 더 바꾸는 경우도 있어요</div></section>
+<section id="sc-probe_nat" class="clip scene" data-start="95.654" data-duration="12.303" data-track-index="1"><div class="pill in">STEP 4 · 직접 확인</div><h2 class="title in">NAT 표 만들기</h2><p class="desc in">새 포트와 원래 주소를 <b>짝지어</b> 적는다</p><div class="jsfile in"><div class="fn">nat.mjs</div><div class="code sm"><div class="ln"><span class="kw">const</span> PUBLIC = <span class="st">"203.0.113.5"</span>;</div><div class="ln"><span class="kw">const</span> table = <span class="kw">new</span> Map();</div><div class="ln"><span class="kw">let</span> nextPort = <span class="nu">40001</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">function</span> send(<span class="kw">from</span>) {</div><div class="ln">  <span class="kw">const</span> port = nextPort++;</div><div class="ln mk">  table.set(port, <span class="kw">from</span>);</div><div class="ln">  <span class="kw">return</span> `${PUBLIC}:${port}`;</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">function</span> receive(port) {</div><div class="ln mk">  <span class="kw">return</span> table.get(port)</div><div class="ln mk">    ?? <span class="st">"전달 안 함"</span>;</div><div class="ln">}</div></div></div><div class="note quiet in">공유기의 동작을 <b>간단히 흉내 낸</b> 코드예요</div></section>
+<section id="sc-probe_run" class="clip scene" data-start="107.957" data-duration="10.287" data-track-index="1"><div class="pill in">STEP 4 · 실행 결과</div><h2 class="title in">주소는 같고 포트만 다르다</h2><p class="desc in">응답은 <b>포트</b>를 보고 돌아간다</p><div class="jsfile in"><div class="fn">nat.mjs (이어서)</div><div class="code sm"><div class="ln"><span class="kw">const</span> a =</div><div class="ln">  send(<span class="st">"192.168.0.10:5000"</span>);</div><div class="ln"><span class="kw">const</span> b =</div><div class="ln">  send(<span class="st">"192.168.0.11:5000"</span>);</div><div class="ln">console.log(a);</div><div class="ln">console.log(b);</div><div class="ln">console.log(receive(<span class="nu">40001</span>));</div><div class="ln">console.log(receive(<span class="nu">40002</span>));</div><div class="ln">console.log(receive(<span class="nu">49999</span>));</div></div></div><div class="term res in"><div class="cmd">$ node nat.mjs</div><i>실제 실행 결과</i><div class="g g0 lt"><b>203.0.113.5:40001</b><small>노트북이 나감</small></div><div class="g g1 lt"><b>203.0.113.5:40002</b><small>휴대폰이 나감</small></div><div class="g g2 lt"><b>192.168.0.10:5000</b><small>40001 → 노트북</small></div><div class="g g3 lt"><b>192.168.0.11:5000</b><small>40002 → 휴대폰</small></div><div class="g g4 lt"><b>전달 안 함</b><small>49999 → 표에 없음</small></div></div></section>
+<section id="sc-ipv6" class="clip scene" data-start="118.244" data-duration="13.359" data-track-index="1"><div class="pill in">STEP 5 · IPv6</div><h2 class="title in">주소를 아예 늘렸다</h2><p class="desc in">32비트에서 <b>128비트</b>로</p><div class="lens in"><div class="ln4"><p>IPv4 · 32비트</p><i style="width:25.0%"></i></div><div class="v6 lt"><p>IPv6 · 128비트</p><i style="width:100%"></i></div></div><div class="v6a full lt"><p>16비트씩 여덟 칸</p><code><u class="">2001</u>:<u class="">0db8</u>:<u class="z">0000</u>:<u class="z">0000</u>:<u class="z">0000</u>:<u class="z">0000</u>:<u class="z">0000</u>:<u class="">0001</u></code></div><div class="v6a short lt"><p>이어지는 0은 <b>::</b>로 한 번만 줄인다</p><code>2001:db8<b>::</b>1</code></div><div class="note both lt">지금은 IPv4와 IPv6가 <b>함께</b> 쓰인다</div><div class="note quiet in">IANA가 새로 나눠 줄 IPv4 주소는 2011년에 바닥났어요<br/>칸 앞의 0도 줄여요: <code>0db8</code> → <code>db8</code></div></section>
+<section id="sc-outro" class="clip scene" data-start="131.603" data-duration="17.757" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">IP 주소와 NAT</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>IPv4 = 32비트 주소</b></div><div class="row" id="ex2"><span class="no">2</span><b>CIDR = 필요한 만큼 나누기</b></div><div class="row" id="ex3"><span class="no">3</span><b>DHCP = 주소를 자동으로 빌리기</b></div><div class="row" id="ex4"><span class="no">4</span><b>NAT = 공인 주소 하나를 같이 쓰기</b></div><div class="row" id="ex5"><span class="no">5</span><b>IPv6 = 128비트로 늘린 주소</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.509" data-track-index="2"><span>씨에스, 아이피 주소와 나트!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.759" data-duration="1.119" data-track-index="2"><span>아이피 브이 포 주소는</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="3.879" data-duration="1.931" data-track-index="2"><span>약 사십삼억 개뿐이에요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.810" data-duration="1.371" data-track-index="2"><span>기기는 계속 늘어나는데,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.181" data-duration="1.884" data-track-index="2"><span>어떻게 다 같이 쓸까요?</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.065" data-duration="1.922" data-track-index="2"><span>오늘은 주소를 나누고, 빌리고,</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="10.987" data-duration="2.223" data-track-index="2"><span>함께 쓰는 방법을 알아볼게요.</span></div>
+<div id="cap-ipv4-0" class="clip cap" data-start="13.585" data-duration="2.780" data-track-index="2"><span>아이피 브이 포 주소는 삼십이 비트예요.</span></div>
+<div id="cap-ipv4-1" class="clip cap" data-start="16.365" data-duration="1.735" data-track-index="2"><span>여덟 비트씩 네 칸으로 나누고,</span></div>
+<div id="cap-ipv4-2" class="clip cap" data-start="18.100" data-duration="1.782" data-track-index="2"><span>칸마다 숫자로 적어요.</span></div>
+<div id="cap-ipv4-3" class="clip cap" data-start="19.882" data-duration="1.782" data-track-index="2"><span>앞부분은 어느 네트워크인지,</span></div>
+<div id="cap-ipv4-4" class="clip cap" data-start="21.663" data-duration="2.962" data-track-index="2"><span>뒷부분은 그 안의 어느 장치인지를 가리켜요.</span></div>
+<div id="cap-class-0" class="clip cap" data-start="25.000" data-duration="2.130" data-track-index="2"><span>예전에는 이 경계가 에이, 비,</span></div>
+<div id="cap-class-1" class="clip cap" data-start="27.130" data-duration="2.133" data-track-index="2"><span>씨 클래스로 정해져 있었어요.</span></div>
+<div id="cap-class-2" class="clip cap" data-start="29.263" data-duration="2.509" data-track-index="2"><span>장치가 삼백 대인 회사라면 어떨까요?</span></div>
+<div id="cap-class-3" class="clip cap" data-start="31.772" data-duration="2.341" data-track-index="2"><span>씨 클래스는 이백오십사 대까지라 모자라고,</span></div>
+<div id="cap-class-4" class="clip cap" data-start="34.114" data-duration="1.875" data-track-index="2"><span>비 클래스는 육만오천오백삼십사</span></div>
+<div id="cap-class-5" class="clip cap" data-start="35.989" data-duration="1.996" data-track-index="2"><span>대까지라 대부분 남아요.</span></div>
+<div id="cap-class-6" class="clip cap" data-start="37.985" data-duration="2.879" data-track-index="2"><span>알맞은 크기가 없어서 주소가 낭비됐어요.</span></div>
+<div id="cap-cidr-0" class="clip cap" data-start="41.239" data-duration="2.817" data-track-index="2"><span>그래서 지금은 클래스 대신 사이더를 써요.</span></div>
+<div id="cap-cidr-1" class="clip cap" data-start="44.056" data-duration="1.007" data-track-index="2"><span>슬래시 뒤에 네트워크</span></div>
+<div id="cap-cidr-2" class="clip cap" data-start="45.064" data-duration="2.043" data-track-index="2"><span>부분이 몇 비트인지 적어요.</span></div>
+<div id="cap-cidr-3" class="clip cap" data-start="47.107" data-duration="1.819" data-track-index="2"><span>슬래시 이십사는 이백오십사 대,</span></div>
+<div id="cap-cidr-4" class="clip cap" data-start="48.926" data-duration="1.315" data-track-index="2"><span>슬래시 이십삼은 오백십</span></div>
+<div id="cap-cidr-5" class="clip cap" data-start="50.241" data-duration="1.772" data-track-index="2"><span>대까지 쓸 수 있어요.</span></div>
+<div id="cap-cidr-6" class="clip cap" data-start="52.013" data-duration="2.810" data-track-index="2"><span>삼백 대라면 슬래시 이십삼이 알맞아요.</span></div>
+<div id="cap-dhcp-0" class="clip cap" data-start="55.198" data-duration="2.705" data-track-index="2"><span>그럼 내 기기의 주소는 누가 정할까요?</span></div>
+<div id="cap-dhcp-1" class="clip cap" data-start="57.903" data-duration="2.920" data-track-index="2"><span>보통 디에이치씨피 서버가 자동으로 빌려줘요.</span></div>
+<div id="cap-dhcp-2" class="clip cap" data-start="60.823" data-duration="1.315" data-track-index="2"><span>기기가 서버를 찾으면,</span></div>
+<div id="cap-dhcp-3" class="clip cap" data-start="62.138" data-duration="1.838" data-track-index="2"><span>서버가 주소를 제안해요.</span></div>
+<div id="cap-dhcp-4" class="clip cap" data-start="63.976" data-duration="1.521" data-track-index="2"><span>기기가 그 주소를 요청하고,</span></div>
+<div id="cap-dhcp-5" class="clip cap" data-start="65.496" data-duration="1.287" data-track-index="2"><span>서버가 확인해 주면 일정</span></div>
+<div id="cap-dhcp-6" class="clip cap" data-start="66.784" data-duration="1.632" data-track-index="2"><span>기간 쓸 수 있어요.</span></div>
+<div id="cap-dhcp-7" class="clip cap" data-start="68.416" data-duration="1.213" data-track-index="2"><span>집에서는 보통 공유기가</span></div>
+<div id="cap-dhcp-8" class="clip cap" data-start="69.629" data-duration="1.577" data-track-index="2"><span>이 서버 역할을 해요.</span></div>
+<div id="cap-private-0" class="clip cap" data-start="71.581" data-duration="2.808" data-track-index="2"><span>집에서 빌리는 주소는 보통 사설 주소예요.</span></div>
+<div id="cap-private-1" class="clip cap" data-start="74.389" data-duration="2.285" data-track-index="2"><span>알에프씨 천구백십팔이 정한 세 범위이고,</span></div>
+<div id="cap-private-2" class="clip cap" data-start="76.674" data-duration="2.118" data-track-index="2"><span>옆집과 겹쳐도 괜찮아요.</span></div>
+<div id="cap-private-3" class="clip cap" data-start="78.792" data-duration="1.250" data-track-index="2"><span>대신 인터넷에서는 이</span></div>
+<div id="cap-private-4" class="clip cap" data-start="80.042" data-duration="1.883" data-track-index="2"><span>주소로 찾아올 수 없어요.</span></div>
+<div id="cap-nat-0" class="clip cap" data-start="82.300" data-duration="2.099" data-track-index="2"><span>그래서 공유기가 나트를 해요.</span></div>
+<div id="cap-nat-1" class="clip cap" data-start="84.399" data-duration="1.688" data-track-index="2"><span>밖으로 나갈 때 출발지를 공유기의</span></div>
+<div id="cap-nat-2" class="clip cap" data-start="86.087" data-duration="3.162" data-track-index="2"><span>공인 주소와 새 포트로 바꾸고, 표에 적어요.</span></div>
+<div id="cap-nat-3" class="clip cap" data-start="89.250" data-duration="0.858" data-track-index="2"><span>응답이 오면 표를</span></div>
+<div id="cap-nat-4" class="clip cap" data-start="90.108" data-duration="2.006" data-track-index="2"><span>보고 원래 기기로 돌려줘요.</span></div>
+<div id="cap-nat-5" class="clip cap" data-start="92.113" data-duration="1.269" data-track-index="2"><span>그래서 여러 대가 공인 주소</span></div>
+<div id="cap-nat-6" class="clip cap" data-start="93.382" data-duration="2.022" data-track-index="2"><span>하나를 같이 쓸 수 있어요.</span></div>
+<div id="cap-probe_nat-0" class="clip cap" data-start="95.779" data-duration="2.248" data-track-index="2"><span>노드로 간단히 흉내 내 볼게요.</span></div>
+<div id="cap-probe_nat-1" class="clip cap" data-start="98.027" data-duration="1.772" data-track-index="2"><span>센드 함수는 새 포트를 정하고,</span></div>
+<div id="cap-probe_nat-2" class="clip cap" data-start="99.800" data-duration="1.903" data-track-index="2"><span>원래 주소를 표에 적어요.</span></div>
+<div id="cap-probe_nat-3" class="clip cap" data-start="101.703" data-duration="2.173" data-track-index="2"><span>그리고 바뀐 주소를 돌려줘요.</span></div>
+<div id="cap-probe_nat-4" class="clip cap" data-start="103.876" data-duration="1.838" data-track-index="2"><span>리시브 함수는 포트로 표를 찾고,</span></div>
+<div id="cap-probe_nat-5" class="clip cap" data-start="105.714" data-duration="1.993" data-track-index="2"><span>없으면 전달하지 않아요.</span></div>
+<div id="cap-probe_run-0" class="clip cap" data-start="108.082" data-duration="1.608" data-track-index="2"><span>노트북과 휴대폰이 나가면,</span></div>
+<div id="cap-probe_run-1" class="clip cap" data-start="109.690" data-duration="2.263" data-track-index="2"><span>공인 주소는 같고 포트만 달라요.</span></div>
+<div id="cap-probe_run-2" class="clip cap" data-start="111.953" data-duration="2.705" data-track-index="2"><span>응답은 포트를 보고 각자에게 돌아가요.</span></div>
+<div id="cap-probe_run-3" class="clip cap" data-start="114.658" data-duration="1.502" data-track-index="2"><span>표에 없는 포트로 오면 안쪽</span></div>
+<div id="cap-probe_run-4" class="clip cap" data-start="116.160" data-duration="1.834" data-track-index="2"><span>기기로 전달하지 않아요.</span></div>
+<div id="cap-ipv6-0" class="clip cap" data-start="118.369" data-duration="1.132" data-track-index="2"><span>주소를 아예 늘린 것이</span></div>
+<div id="cap-ipv6-1" class="clip cap" data-start="119.501" data-duration="1.685" data-track-index="2"><span>아이피 브이 식스예요.</span></div>
+<div id="cap-ipv6-2" class="clip cap" data-start="121.186" data-duration="2.631" data-track-index="2"><span>백이십팔 비트라서 주소가 훨씬 많아요.</span></div>
+<div id="cap-ipv6-3" class="clip cap" data-start="123.817" data-duration="2.407" data-track-index="2"><span>열여섯 비트씩 여덟 칸을 콜론으로 나누고,</span></div>
+<div id="cap-ipv6-4" class="clip cap" data-start="126.223" data-duration="1.213" data-track-index="2"><span>이어지는 영은 콜론 두</span></div>
+<div id="cap-ipv6-5" class="clip cap" data-start="127.436" data-duration="1.763" data-track-index="2"><span>개로 한 번만 줄여 써요.</span></div>
+<div id="cap-ipv6-6" class="clip cap" data-start="129.199" data-duration="2.154" data-track-index="2"><span>지금은 두 버전이 함께 쓰여요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="131.728" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="133.221" data-duration="2.705" data-track-index="2"><span>아이피 브이 포 주소는 삼십이 비트예요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="135.926" data-duration="2.696" data-track-index="2"><span>클래스 대신 사이더로 필요한 만큼 나눠요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="138.622" data-duration="2.183" data-track-index="2"><span>디에이치씨피로 주소를 빌려요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="140.805" data-duration="2.407" data-track-index="2"><span>나트로 공인 주소 하나를 같이 써요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="143.211" data-duration="1.129" data-track-index="2"><span>버전 식스는 주소를</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="144.340" data-duration="2.052" data-track-index="2"><span>백이십팔 비트로 늘렸어요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="146.392" data-duration="1.968" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="149.36" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * 0.3) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 12.96);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-ipv4", 13.585, 11.04);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 13.46);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 13.46);
+enter("#sc-class", 25.0, 15.864);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 24.875);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 24.875);
+enter("#sc-cidr", 41.239, 13.584);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 41.114);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 41.114);
+enter("#sc-dhcp", 55.198, 16.008);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 55.073);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 55.073);
+enter("#sc-private", 71.581, 10.344);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 71.456);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 71.456);
+enter("#sc-nat", 82.3, 13.104);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 82.175);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 82.175);
+enter("#sc-probe_nat", 95.779, 11.928);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 95.654);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 95.654);
+enter("#sc-probe_run", 108.082, 9.912);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 107.957);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 107.957);
+enter("#sc-ipv6", 118.369, 12.984);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 118.244);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 118.244);
+enter("#sc-outro", 131.728, 16.632);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 131.603);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 133.221);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 135.926);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 135.926);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 138.622);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 138.622);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 140.805);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 140.805);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 143.211);
+tl.to("#ex5", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 143.211);
+tl.to("#ex5", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 146.392 + 0.6);
+tl.fromTo("#sc-ipv4 .octs", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 16.365);
+tl.to("#sc-ipv4 .oc.net", {backgroundColor: "rgba(63,167,214,.35)", duration: 0.3}, 19.882);
+tl.fromTo("#sc-ipv4 .part.net", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 19.882);
+tl.to("#sc-ipv4 .oc.dev", {backgroundColor: "rgba(126,224,138,.3)", duration: 0.3}, 21.663);
+tl.fromTo("#sc-ipv4 .part.dev", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 21.663);
+tl.fromTo("#sc-class .need", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 29.263);
+tl.fromTo("#sc-class .cC em", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 33.433);
+tl.fromTo("#sc-class .cB em", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 36.474);
+tl.fromTo("#sc-class .warn", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.985);
+tl.fromTo("#sc-cidr .c24", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 47.489);
+tl.fromTo("#sc-cidr .c23", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 49.308);
+tl.fromTo("#sc-cidr .need", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 52.013);
+tl.to("#sc-cidr .c23", {backgroundColor: "rgba(242,145,17,.35)", duration: 0.3}, 52.613);
+tl.fromTo("#sc-cidr .c23 em", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 52.613);
+tl.fromTo("#sc-dhcp .ms.n0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 61.513);
+tl.fromTo("#sc-dhcp .ms.n1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 62.81);
+tl.fromTo("#sc-dhcp .ms.n2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 64.788);
+tl.fromTo("#sc-dhcp .ms.n3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 65.832);
+tl.fromTo("#sc-dhcp .home", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.416);
+tl.fromTo("#sc-private .rng", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 74.389);
+tl.fromTo("#sc-private .same", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 76.674);
+tl.to("#sc-private .hs code", {backgroundColor: "rgba(242,145,17,.35)", duration: 0.3}, 76.674);
+tl.fromTo("#sc-private .warn", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 78.792);
+tl.fromTo("#sc-nat .fl.out", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 84.399);
+tl.to("#sc-nat .dot", {x: 345, duration: 0.6, ease: "power2.inOut"}, 84.399);
+tl.to("#sc-nat .dot", {x: 690, duration: 0.6, ease: "power2.inOut"}, 87.244);
+tl.fromTo("#sc-nat .fl.out .to", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 86.087);
+tl.fromTo("#sc-nat .ntb .tr.n0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 87.906);
+tl.fromTo("#sc-nat .fl.back", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 89.25);
+tl.to("#sc-nat .dot", {x: 345, duration: 0.6, ease: "power2.inOut"}, 89.25);
+tl.to("#sc-nat .dot", {x: 0, duration: 0.6, ease: "power2.inOut"}, 90.313);
+tl.to("#sc-nat .ntb .tr.n0", {backgroundColor: "rgba(242,145,17,.35)", duration: 0.3}, 89.884);
+tl.fromTo("#sc-nat .fl.back .to", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 90.313);
+tl.fromTo("#sc-nat .ntb .tr.n1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 92.459);
+tl.fromTo("#sc-probe_run .g0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 109.69);
+tl.fromTo("#sc-probe_run .g1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 109.99);
+tl.fromTo("#sc-probe_run .g2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 112.914);
+tl.fromTo("#sc-probe_run .g3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 113.214);
+tl.fromTo("#sc-probe_run .g4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 116.459);
+tl.fromTo("#sc-ipv6 .v6", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 121.186);
+tl.fromTo("#sc-ipv6 .full", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 123.817);
+tl.fromTo("#sc-ipv6 .short", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 126.223);
+tl.fromTo("#sc-ipv6 .both", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 129.199);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 149.36, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

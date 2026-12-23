@@ -79,6 +79,7 @@
 | 2026-12-19 | CS: TCP 핸드셰이크 (RFC 9293 · SYN·ACK·FIN · 3-웨이 seq 100·300 → ack 101·301 · 네 단계를 셋으로 · 4-웨이 FIN·ACK·FIN·ACK · 연결 상태 · TIME-WAIT 2×MSL · 기다리는 이유 두 가지 · netstat TIME_WAIT 실험) | 2:34 | [cs-handshake-shorts](cs-handshake-shorts) | [YouTube](https://youtube.com/shorts/5kxgWEkX8uo) |
 | 2026-12-21 | CS: 네트워크 장비 (ITU-T X.200 OSI 계층 번호 · 처리 범위 · L7 스위치 URL 경로·헤더·쿠키 · L4 스위치 IP·포트 · 헬스 체크 · Node.js 서버 두 대 3001·3002 B 끄면 A만 · 라우터 RFC 1812 · L2 스위치 학습·플러딩·브리지 · 리피터·허브·NIC·AP) | 2:55 | [cs-network-devices-shorts](cs-network-devices-shorts) | [YouTube](https://youtube.com/shorts/A2laQykniQo) |
 | 2026-12-22 | CS: ARP와 라우팅 (IP 주소·MAC 주소 · ARP RFC 826 · ARP 캐시 · 기본 게이트웨이 · 라우팅 테이블 가장 구체적인 줄·기본 경로 · Node.js로 흉내 낸 라우팅 테이블 · 홉바이홉 MAC은 바뀌고 IP는 그대로 · TTL) | 2:22 | [cs-arp-routing-shorts](cs-arp-routing-shorts) | [YouTube](https://www.youtube.com/watch?v=d8ub2AzBau4) |
+| 2026-12-23 | CS: IP 주소와 NAT (IPv4 32비트 · 클래스 A·B·C 옛 방식 · CIDR /24·/23 · DHCP 찾기·제안·요청·확인 · 사설 주소 RFC 1918 · NAT 변환표·NAPT · Node.js로 흉내 낸 NAT 표 · IPv6 128비트·:: 표기) | 2:29 | [cs-ip-nat-shorts](cs-ip-nat-shorts) | [YouTube](https://www.youtube.com/watch?v=0gVSvXaHmNE) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

@@ -80,6 +80,7 @@
 | 2026-12-21 | CS: 네트워크 장비 (ITU-T X.200 OSI 계층 번호 · 처리 범위 · L7 스위치 URL 경로·헤더·쿠키 · L4 스위치 IP·포트 · 헬스 체크 · Node.js 서버 두 대 3001·3002 B 끄면 A만 · 라우터 RFC 1812 · L2 스위치 학습·플러딩·브리지 · 리피터·허브·NIC·AP) | 2:55 | [cs-network-devices-shorts](cs-network-devices-shorts) | [YouTube](https://youtube.com/shorts/A2laQykniQo) |
 | 2026-12-22 | CS: ARP와 라우팅 (IP 주소·MAC 주소 · ARP RFC 826 · ARP 캐시 · 기본 게이트웨이 · 라우팅 테이블 가장 구체적인 줄·기본 경로 · Node.js로 흉내 낸 라우팅 테이블 · 홉바이홉 MAC은 바뀌고 IP는 그대로 · TTL) | 2:22 | [cs-arp-routing-shorts](cs-arp-routing-shorts) | [YouTube](https://www.youtube.com/watch?v=d8ub2AzBau4) |
 | 2026-12-23 | CS: IP 주소와 NAT (IPv4 32비트 · 클래스 A·B·C 옛 방식 · CIDR /24·/23 · DHCP 찾기·제안·요청·확인 · 사설 주소 RFC 1918 · NAT 변환표·NAPT · Node.js로 흉내 낸 NAT 표 · IPv6 128비트·:: 표기) | 2:29 | [cs-ip-nat-shorts](cs-ip-nat-shorts) | [YouTube](https://www.youtube.com/watch?v=0gVSvXaHmNE) |
+| 2026-12-24 | CS: HTTP 버전 (HTTP/1.0 요청마다 새 연결 · 1.1 지속 연결 · Head-of-Line 블로킹 · HTTP/2 프레임·스트림·멀티플렉싱 · HPACK 헤더 압축 · Node.js로 1.1과 2의 도착 순서 비교 · TCP의 막힘 · HTTP/3과 QUIC) | 2:21 | [cs-http-versions-shorts](cs-http-versions-shorts) | [YouTube](https://www.youtube.com/watch?v=rKp7qrDUyOE) |
 ## 제작 방식
 
 - **영상**: [HyperFrames](https://hyperframes.heygen.com) — HTML/CSS + GSAP 애니메이션을 MP4로 렌더링

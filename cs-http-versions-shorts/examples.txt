@@ -1,0 +1,64 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 한 터미널에서 node server.mjs를 켜 두고, 다른 터미널에서 node client1.mjs, node client2.mjs
+// 확인한 Node.js: v24.11.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [4. 직접 확인] server.mjs (node server.mjs) → 실행:
+//   (출력 없음, 계속 실행됨)
+import http from "node:http";
+import http2 from "node:http2";
+
+// 사진만 0.5초 늦게 응답
+function app(req, res) {
+  const slow =
+    req.url === "/photo.jpg";
+  setTimeout(() => res.end(),
+    slow ? 500 : 0);
+}
+
+http.createServer(app)
+  .listen(3001);
+http2.createServer(app)
+  .listen(3002);
+
+
+// [4. 직접 확인] client1.mjs (node client1.mjs) → 실제 출력(연결 1개):
+//   /photo.jpg
+//   /style.css
+import http from "node:http";
+
+// 연결을 하나만 쓰게 제한
+const agent = new http.Agent({
+  keepAlive: true,
+  maxSockets: 1,
+});
+const port = 3001;
+for (const path of
+  ["/photo.jpg", "/style.css"]) {
+  http.get({ port, path, agent },
+    (res) => {
+      console.log(path);
+      res.resume();
+    });
+}
+
+
+// [4. 직접 확인] client2.mjs (node client2.mjs) → 실제 출력(연결 1개):
+//   /style.css
+//   /photo.jpg
+import http2 from "node:http2";
+
+// 연결 하나를 열어 함께 씀
+const conn = http2.connect(
+  "http://localhost:3002");
+for (const path of
+  ["/photo.jpg", "/style.css"]) {
+  conn.request({ ":path": path })
+    .on("response", () =>
+      console.log(path));
+}
+
+// 1초 동안 조용하면 연결 닫기
+conn.setTimeout(1000,
+  () => conn.close());
+

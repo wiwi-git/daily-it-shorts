@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 34px; }
+.hook .big { font-size: 150px; }
+.hook .desc b { color: var(--orange); }
+.scene:not(.hook) { gap: 26px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 38px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 34px; color: var(--mute); }
+.note b { color: var(--orange); }
+u, s { text-decoration: none; }
+.p { --c: #2f86b0; --t: #7cc8ec; } .s { --c: #3b7a45; --t: var(--green); } .a { --c: #7a5cc0; --t: var(--violet); }
+.talk { display: flex; align-items: center; justify-content: space-between; background: var(--panel); border-radius: 22px; padding: 26px 34px; }
+.talk b { font-size: 48px; font-weight: 800; } .talk p { font-size: 42px; font-weight: 800; }
+.talk .rq { color: #7cc8ec; } .talk .rs { color: var(--green); }
+/* time axes */
+.tl { display: flex; flex-direction: column; gap: 26px; }
+.legend { display: flex; gap: 34px; } .legend span { font-size: 36px; font-weight: 700; color: var(--mute); display: flex; align-items: center; gap: 12px; }
+.legend span::before { content: ""; width: 34px; height: 34px; border-radius: 8px; background: var(--k); }
+.legend .c { --k: #b86c0b; } .legend .r { --k: linear-gradient(90deg, #2f86b0 33%, #3b7a45 33% 66%, #7a5cc0 66%); } .legend .x { --k: #56627c; }
+.axis { background: var(--panel); border-radius: 22px; padding: 26px 24px; display: flex; flex-direction: column; gap: 20px; }
+.lane p { font-family: var(--mono); font-size: 36px; font-weight: 700; margin-bottom: 8px; white-space: nowrap; }
+.ax { position: relative; height: 84px; background: #0d1525; border-radius: 12px; }
+.ax i { position: absolute; top: 0; height: 100%; font-style: normal; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: #fff; display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  border-radius: 10px; border: 2px solid #0d1525; }
+.ax .c { background: #b86c0b; } .ax .r { background: var(--c); } .ax .x { background: #56627c; }
+.ax .w { background: rgba(255,93,93,.25); color: #ff9a9a; }
+.tot { padding: 0 24px; } .tot div { height: 16px; border-radius: 8px; background: var(--orange); } .tot p { font-size: 44px; font-weight: 800; margin-top: 10px; } .tot b { color: var(--orange); }
+.tot.old div { background: #56627c; } .tot.old p { color: var(--mute); }
+.tots { display: flex; flex-direction: column; gap: 14px; } .tots .tot p { font-size: 38px; margin-top: 6px; }
+#sc-hol11 .ax i { font-size: 36px; } #sc-hol11 .ax { height: 72px; } #sc-hol11 .axis { gap: 14px; padding: 20px 24px; } #sc-hol11.scene { gap: 20px; }
+.warn.hol { font-size: 40px; } .warn.hol b { font-size: 46px; }
+.many { background: var(--panel); border-radius: 22px; padding: 22px 28px; } .many p { font-size: 40px; font-weight: 700; margin-bottom: 14px; }
+.many div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } .many span { background: var(--c); border-radius: 12px; padding: 14px 0; text-align: center; font-family: var(--mono); font-size: 36px; font-weight: 800; }
+/* frames */
+.fr { display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 12px; background: var(--c); color: #fff; font-family: var(--mono); font-size: 40px; font-weight: 800; }
+.set { background: var(--panel); border-radius: 22px; padding: 16px 26px; display: flex; flex-direction: column; gap: 10px; }
+.set p { font-size: 34px; font-weight: 700; color: var(--mute); }
+.fl { display: flex; align-items: center; } .fl b { width: 290px; font-family: var(--mono); font-size: 38px; font-weight: 800; color: var(--t); }
+.fl div { display: flex; gap: 12px; } .fl .fr { width: 98px; height: 60px; }
+.pipe { border: 4px solid #35507c; background: #0d1525; border-radius: 22px; padding: 18px 20px; }
+.pipe p { font-size: 36px; font-weight: 700; color: var(--mute); margin-bottom: 14px; }
+.pipe > div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; }
+.pipe .under { margin-top: 14px; } .pipe .under span { font-size: 36px; font-weight: 800; text-align: center; white-space: nowrap; }
+.pipe .lost { color: var(--red); } .pipe .hold { color: var(--ink); }
+/* header table */
+.rq1, .tb { background: var(--panel); border-radius: 22px; padding: 22px 28px; display: flex; flex-direction: column; gap: 12px; }
+.rq1 p, .tb p { font-size: 38px; font-weight: 700; color: var(--mute); }
+.rq1 code { font-size: 42px; font-weight: 700; color: var(--ink); white-space: nowrap; } .rq1 .ua { align-self: flex-start; border-radius: 10px; padding: 4px 12px; margin-left: -12px; }
+.tb { border: 4px solid var(--orange); } .tb .tr { display: flex; align-items: center; gap: 28px; background: #1d2a44; border-radius: 14px; padding: 14px 20px; }
+.tb .tr b { font-family: var(--mono); font-size: 50px; color: var(--orange); } .tb .tr code { font-size: 40px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.sw { position: relative; height: 76px; display: flex; align-items: center; } .rq1 .ix { position: absolute; left: 0; top: 0; font-size: 50px; font-weight: 800; color: var(--orange); background: #1d2a44; border-radius: 12px; padding: 8px 26px; }
+/* probe */
+#sc-probe_http1, #sc-probe_http2 { gap: 16px; }
+#sc-probe_server { gap: 18px; } #sc-probe_server .code { padding: 16px 32px; line-height: 1.4; }
+#sc-probe_http1 .code, #sc-probe_http2 .code { padding: 16px 32px; line-height: 1.4; }
+#sc-probe_http1 .desc, #sc-probe_http2 .desc { font-size: 40px; }
+.term.one { padding: 18px 32px; }
+.term.res { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 14px 32px 16px; }
+.term.res .cmd { display: flex; justify-content: space-between; align-items: center; } .term.res .cmd i { margin: 0; }
+.term.res .g { display: flex; justify-content: space-between; align-items: center; }
+.term.res .g b { font-size: 42px; color: var(--t); } .term.res .g small { font-family: var(--font); font-size: 36px; font-weight: 700; color: var(--mute); }
+/* TCP and QUIC */
+.stack { display: flex; align-items: center; gap: 22px; } .stack b { font-size: 46px; font-weight: 800; background: var(--panel); border-radius: 16px; padding: 14px 30px; }
+.stack i { font-style: normal; font-size: 44px; color: var(--mute); }
+.sts { display: flex; flex-direction: column; gap: 14px; } .stp { display: flex; align-items: center; justify-content: space-between; height: 96px; background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 0 28px; }
+.stp b, .sl b { font-family: var(--mono); font-size: 42px; font-weight: 800; color: var(--t); }
+em.stop, em.go { font-style: normal; font-size: 42px; font-weight: 800; color: var(--red); } em.go { color: var(--green); }
+.sls { display: flex; flex-direction: column; gap: 16px; } .sl { background: var(--panel); border-radius: 20px; padding: 16px 20px 20px; border: 3px solid var(--c); }
+.sl p { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; } .sl > div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; } .sl .fr { height: 64px; }
+.key { display: flex; align-items: center; gap: 16px; font-size: 38px; font-weight: 700; } .key .k { width: 40px; height: 40px; border-radius: 9px; background: var(--red); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="141.09" data-width="1080" data-height="1920">
+  <div class="brand"><b>HTTP <em>버전</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="14.228" data-track-index="1"><div class="hook"><div class="pill in">CS · 네트워크</div><h1 class="big in">HTTP<br/><em>버전</em></h1><div class="talk in"><b>클라이언트</b><div><p class="rq lt">요청 →</p><p class="rs lt">← 응답</p></div><b>서버</b></div><p class="desc in">의미는 그대로, <b>나르는 방법</b>이 바뀌었다</p><div class="chips in"><span>1.0</span><span>1.1</span><span>2</span><span>3</span></div></div></section>
+<section id="sc-v10" class="clip scene" data-start="14.228" data-duration="12.135" data-track-index="1"><div class="pill in">STEP 1 · HTTP/1.0</div><h2 class="title in">요청마다 새로 연결</h2><p class="desc in">파일 하나에 <b>연결 한 번</b></p><div class="tl lt"><div class="legend"><span class="c">연결</span><span class="r">요청·응답</span><span class="x">끊기</span></div><div class="axis"><div class="lane l0"><p style="margin-left:0.000%">photo.jpg</p><div class="ax"><i class="c" style="left:0.000%;width:11.111%">연결</i><i class="r p" style="left:11.111%;width:14.815%">요청·응답</i><i class="x" style="left:25.926%;width:7.407%">끊기</i></div></div><div class="lane l1"><p style="margin-left:33.333%">style.css</p><div class="ax"><i class="c" style="left:33.333%;width:11.111%">연결</i><i class="r s" style="left:44.444%;width:14.815%">요청·응답</i><i class="x" style="left:59.259%;width:7.407%">끊기</i></div></div><div class="lane l2"><p style="margin-left:66.667%">app.js</p><div class="ax"><i class="c" style="left:66.667%;width:11.111%">연결</i><i class="r a" style="left:77.778%;width:14.815%">요청·응답</i><i class="x" style="left:92.593%;width:7.407%">끊기</i></div></div></div></div><div class="tot lt"><div style="width:100.000%"></div><p>연결 <b>3번</b></p></div><div class="note quiet in">파일을 차례로 받을 때의 예시 그림이에요<br/>연결 유지(keep-alive)를 따로 지원한 1.0도 있었어요</div></section>
+<section id="sc-v11" class="clip scene" data-start="26.363" data-duration="9.447" data-track-index="1"><div class="pill in">STEP 2 · HTTP/1.1</div><h2 class="title in">연결을 다시 쓴다</h2><p class="desc in">끊지 않으니 <b>연결은 한 번</b></p><div class="tl lt"><div class="legend"><span class="c">연결</span><span class="r">요청·응답</span></div><div class="axis"><div class="lane l0"><p style="margin-left:11.111%">photo.jpg</p><div class="ax"><i class="c" style="left:0.000%;width:11.111%">연결</i><i class="r p" style="left:11.111%;width:14.815%">요청·응답</i></div></div><div class="lane l1"><p style="margin-left:25.926%">style.css</p><div class="ax"><i class="r s" style="left:25.926%;width:14.815%">요청·응답</i></div></div><div class="lane l2"><p style="margin-left:40.741%">app.js</p><div class="ax"><i class="r a" style="left:40.741%;width:14.815%">요청·응답</i></div></div></div></div><div class="tots in"><div class="tot old"><div style="width:100.000%"></div><p>HTTP/1.0</p></div><div class="tot t11 lt"><div style="width:55.556%"></div><p><b>HTTP/1.1</b></p></div></div><div class="note keep lt"><b>지속 연결</b> = 1.1의 기본 동작</div><div class="note quiet in">막대 길이는 예시이고, 실제 시간이 아니에요</div></section>
+<section id="sc-hol11" class="clip scene" data-start="35.810" data-duration="12.543" data-track-index="1"><div class="pill in">STEP 2 · HTTP/1.1의 막힘</div><h2 class="title in">앞이 느리면 뒤도 기다린다</h2><p class="desc in">응답은 <b>요청한 순서대로</b></p><div class="axis in"><div class="lane l0"><p>1. photo.jpg</p><div class="ax"><i class="r p" style="left:0.000%;width:63.636%">느린 응답</i></div></div><div class="lane l1"><p>2. style.css</p><div class="ax"><i class="w" style="left:0;width:63.636%">기다림</i><i class="r s" style="left:63.636%;width:18.182%">응답</i></div></div><div class="lane l2"><p>3. app.js</p><div class="ax"><i class="w" style="left:0;width:81.818%">기다림</i><i class="r a" style="left:81.818%;width:18.182%">응답</i></div></div></div><div class="warn hol lt"><b>Head-of-Line 블로킹</b><br/>맨 앞이 막혀 뒤도 기다리는 것</div><div class="many lt"><p>그래서 브라우저는 연결을 여러 개 연다</p><div><span class="p">photo.jpg</span><span class="s">style.css</span><span class="a">app.js</span></div></div><div class="note quiet in">요청을 미리 보내도(파이프라이닝)<br/>응답 순서는 같아요</div></section>
+<section id="sc-v2" class="clip scene" data-start="48.353" data-duration="13.119" data-track-index="1"><div class="pill in">STEP 3 · HTTP/2</div><h2 class="title in">연결 하나에 섞어 보낸다</h2><p class="desc in">작은 조각(<b>프레임</b>)마다 번호를 붙인다</p><div class="set src in"><p>보내는 쪽</p><div class="fl p"><b>photo.jpg</b><div><u class="fr p"><s>1</s></u><u class="fr p"><s>1</s></u><u class="fr p"><s>1</s></u><u class="fr p"><s>1</s></u></div></div><div class="fl s"><b>style.css</b><div><u class="fr s"><s>3</s></u><u class="fr s"><s>3</s></u></div></div><div class="fl a"><b>app.js</b><div><u class="fr a"><s>5</s></u><u class="fr a"><s>5</s></u></div></div></div><div class="pipe in"><p>연결 하나 · 숫자는 스트림 번호</p><div><u class="fr p f0 ">1</u><u class="fr s f1 ">3</u><u class="fr a f2 ">5</u><u class="fr p f3 ">1</u><u class="fr s f4 ">3</u><u class="fr p f5 ">1</u><u class="fr a f6 ">5</u><u class="fr p f7 ">1</u></div></div><div class="set dst lt"><p>받는 쪽 · 번호를 보고 다시 모은다</p><div class="fl p"><b>photo.jpg</b><div><u class="fr p"><s>1</s></u><u class="fr p"><s>1</s></u><u class="fr p"><s>1</s></u><u class="fr p"><s>1</s></u></div></div><div class="fl s"><b>style.css</b><div><u class="fr s"><s>3</s></u><u class="fr s"><s>3</s></u></div></div><div class="fl a"><b>app.js</b><div><u class="fr a"><s>5</s></u><u class="fr a"><s>5</s></u></div></div></div><div class="note mux lt"><b>멀티플렉싱</b> = 여러 흐름을 연결 하나로</div><div class="note quiet in">서버 푸시는 주요 브라우저에서 이제 쓰이지 않아요</div></section>
+<section id="sc-hpack" class="clip scene" data-start="61.472" data-duration="10.287" data-track-index="1"><div class="pill in">STEP 3 · 헤더 압축</div><h2 class="title in">반복되는 헤더는 번호로</h2><p class="desc in">한 번 보낸 헤더를 <b>표</b>에 적어 둔다</p><div class="rq1 q1 in"><p>첫 번째 요청</p><code>GET /photo.jpg</code><code class="ua">user-agent: Mozilla/5.0 …</code></div><div class="tb in"><p>헤더 표</p><div class="tr lt"><b>62</b><code>user-agent: Mozilla/5.0 …</code></div></div><div class="rq1 q2 in"><p>두 번째 요청</p><code>GET /style.css</code><div class="sw"><code class="ua">user-agent: Mozilla/5.0 …</code><code class="ix lt">62</code></div></div><div class="note quiet in">다른 헤더는 생략한 그림이에요<br/>1~61번은 미리 정해져 있어서 62번부터 써요<br/>HTTP/2는 HPACK, HTTP/3은 QPACK 방식</div></section>
+<section id="sc-probe_server" class="clip scene" data-start="71.759" data-duration="8.559" data-track-index="1"><div class="pill in">STEP 4 · 직접 확인</div><h2 class="title in">서버 두 개 띄우기</h2><p class="desc in">사진만 <b>0.5초</b> 늦게 응답한다</p><div class="jsfile in"><div class="fn">server.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> http <span class="kw">from</span> <span class="st">"node:http"</span>;</div><div class="ln"><span class="kw">import</span> http2 <span class="kw">from</span> <span class="st">"node:http2"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="cm">// 사진만 0.5초 늦게 응답</span></div><div class="ln"><span class="kw">function</span> app(req, res) {</div><div class="ln">  <span class="kw">const</span> slow =</div><div class="ln">    req.url === <span class="st">"/photo.jpg"</span>;</div><div class="ln">  setTimeout(() <span class="ar">=&gt;</span> res.end(),</div><div class="ln mk">    slow ? <span class="nu">500</span> : <span class="nu">0</span>);</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln">http.createServer(app)</div><div class="ln mk">  .listen(<span class="nu">3001</span>);</div><div class="ln">http2.createServer(app)</div><div class="ln mk">  .listen(<span class="nu">3002</span>);</div></div></div><div class="term one in"><div class="cmd">$ node server.mjs</div></div><div class="note quiet in">3001번은 HTTP/1.1, 3002번은 HTTP/2<br/>서버는 켜 둔 채 새 터미널에서 다음 코드를 실행해요</div></section>
+<section id="sc-probe_http1" class="clip scene" data-start="80.318" data-duration="9.087" data-track-index="1"><div class="pill in">STEP 4 · HTTP/1.1</div><h2 class="title in">느린 사진이 먼저 온다</h2><p class="desc in">Node는 <b>앞 응답이 끝나야</b> 다음 요청을 보낸다</p><div class="jsfile in"><div class="fn">client1.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> http <span class="kw">from</span> <span class="st">"node:http"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="cm">// 연결을 하나만 쓰게 제한</span></div><div class="ln"><span class="kw">const</span> agent = <span class="kw">new</span> http.Agent({</div><div class="ln">  keepAlive: <span class="kw">true</span>,</div><div class="ln mk">  maxSockets: <span class="nu">1</span>,</div><div class="ln">});</div><div class="ln"><span class="kw">const</span> port = <span class="nu">3001</span>;</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> path <span class="kw">of</span></div><div class="ln">  [<span class="st">"/photo.jpg"</span>, <span class="st">"/style.css"</span>]) {</div><div class="ln">  http.get({ port, path, agent },</div><div class="ln">    (res) <span class="ar">=&gt;</span> {</div><div class="ln">      console.log(path);</div><div class="ln">      res.resume();</div><div class="ln">    });</div><div class="ln">}</div></div></div><div class="term res in"><div class="cmd">$ node client1.mjs<i>실제 실행 결과</i></div><div class="g g0 lt"><b class="p">/photo.jpg</b><small>느린 사진</small></div><div class="g g1 lt"><b class="s">/style.css</b><small>기다린 뒤</small></div></div></section>
+<section id="sc-probe_http2" class="clip scene" data-start="89.405" data-duration="8.703" data-track-index="1"><div class="pill in">STEP 4 · HTTP/2</div><h2 class="title in">빠른 파일이 먼저 온다</h2><p class="desc in">실제 웹에서는 주로 <b>암호화된 연결</b>에서 쓴다</p><div class="jsfile in"><div class="fn">client2.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> http2 <span class="kw">from</span> <span class="st">"node:http2"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="cm">// 연결 하나를 열어 함께 씀</span></div><div class="ln mk"><span class="kw">const</span> conn = http2.connect(</div><div class="ln">  <span class="st">"http://localhost:3002"</span>);</div><div class="ln"><span class="kw">for</span> (<span class="kw">const</span> path <span class="kw">of</span></div><div class="ln">  [<span class="st">"/photo.jpg"</span>, <span class="st">"/style.css"</span>]) {</div><div class="ln">  conn.request({ <span class="st">":path"</span>: path })</div><div class="ln">    .on(<span class="st">"response"</span>, () <span class="ar">=&gt;</span></div><div class="ln">      console.log(path));</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln"><span class="cm">// 1초 동안 조용하면 연결 닫기</span></div><div class="ln">conn.setTimeout(<span class="nu">1000</span>,</div><div class="ln">  () <span class="ar">=&gt;</span> conn.close());</div></div></div><div class="term res in"><div class="cmd">$ node client2.mjs<i>실제 실행 결과</i></div><div class="g g0 lt"><b class="s">/style.css</b><small>안 기다림</small></div><div class="g g1 lt"><b class="p">/photo.jpg</b><small>느린 사진</small></div></div></section>
+<section id="sc-tcp_hol" class="clip scene" data-start="98.108" data-duration="11.391" data-track-index="1"><div class="pill in">STEP 5 · TCP의 막힘</div><h2 class="title in">하나를 잃으면 모두 멈춘다</h2><p class="desc in">TCP는 <b>순서대로만</b> 넘겨준다</p><div class="stack in"><b>HTTP/2</b><i>→</i><b>TCP</b></div><div class="pipe in"><p>연결 하나 · 왼쪽이 먼저 보낸 조각</p><div><u class="fr p f0 ">1</u><u class="fr s f1 ">3</u><u class="fr a f2 ">5</u><u class="fr p f3 ">1</u><u class="fr s f4 ">3</u><u class="fr p f5 ">1</u><u class="fr a f6 ">5</u><u class="fr p f7 ">1</u></div><div class="under"><span class="lost lt" style="grid-column:2">잃음</span><span class="hold lt" style="grid-column:3 / -1">받았어도 넘겨주지 않고 기다림</span></div></div><div class="sts in"><div class="stp n0 p"><b>photo.jpg</b><em class="stop lt">멈춤</em></div><div class="stp n1 s"><b>style.css</b><em class="stop lt">멈춤</em></div><div class="stp n2 a"><b>app.js</b><em class="stop lt">멈춤</em></div></div><div class="note quiet in">조각 하나가 패킷 하나에 담긴 예시예요</div></section>
+<section id="sc-v3" class="clip scene" data-start="109.499" data-duration="13.503" data-track-index="1"><div class="pill in">STEP 5 · HTTP/3</div><h2 class="title in">잃어버린 쪽만 기다린다</h2><p class="desc in"><b>QUIC</b>(퀵)은 스트림마다 순서를 맞춘다</p><div class="stack in"><b>HTTP/3</b><i>→</i><b><span class="q">QUIC</span></b><i>→</i><b>UDP</b></div><div class="sls in"><div class="sl p"><p><b>photo.jpg</b><em class="go lt">계속</em></p><div><u class="fr p f0"></u><u></u><u></u><u class="fr p f3"></u><u></u><u class="fr p f5"></u><u></u><u class="fr p f7"></u></div></div><div class="sl s"><p><b>style.css</b><em class="stop lt">기다림</em></p><div><u></u><u class="fr s f1"></u><u></u><u></u><u class="fr s f4"></u><u></u><u></u><u></u></div></div><div class="sl a"><p><b>app.js</b><em class="go lt">계속</em></p><div><u></u><u></u><u class="fr a f2"></u><u></u><u></u><u></u><u class="fr a f6"></u><u></u></div></div></div><div class="key in"><span class="k"></span>잃어버린 조각</div><div class="note enc lt">연결을 맺을 때 <b>암호화 준비</b>도 함께</div><div class="note quiet in">조각 하나가 패킷 하나에 담긴 예시예요</div></section>
+<section id="sc-outro" class="clip scene" data-start="123.002" data-duration="18.088" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">HTTP 버전</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>HTTP/1.0 = 요청마다 새 연결</b></div><div class="row" id="ex2"><span class="no">2</span><b>HTTP/1.1 = 연결을 다시 쓰기</b></div><div class="row" id="ex3"><span class="no">3</span><b>HTTP/2 = 연결 하나에 섞어 보내기</b></div><div class="row" id="ex4"><span class="no">4</span><b>HTTP/3 = 잃어버린 쪽만 기다리기</b></div></div><div class="note both lt">서로 없애지 않고 <b>상황에 맞게</b> 골라 쓴다</div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.369" data-track-index="2"><span>씨에스, 에이치티티피 버전!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.619" data-duration="1.894" data-track-index="2"><span>에이치티티피는 클라이언트와 서버가</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.513" data-duration="2.481" data-track-index="2"><span>요청과 응답을 주고받는 약속이에요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.994" data-duration="2.192" data-track-index="2"><span>요청과 응답의 기본 의미는 그대로 두고,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="9.187" data-duration="2.164" data-track-index="2"><span>나르는 방법이 바뀌어 왔어요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="11.351" data-duration="2.627" data-track-index="2"><span>버전마다 어떤 문제를 풀었는지 볼게요.</span></div>
+<div id="cap-v10-0" class="clip cap" data-start="14.353" data-duration="2.065" data-track-index="2"><span>웹 페이지 하나가 사진, 스타일,</span></div>
+<div id="cap-v10-1" class="clip cap" data-start="16.418" data-duration="2.403" data-track-index="2"><span>스크립트 파일을 받는다고 해 볼게요.</span></div>
+<div id="cap-v10-2" class="clip cap" data-start="18.821" data-duration="1.166" data-track-index="2"><span>일 점 영은 기본적으로</span></div>
+<div id="cap-v10-3" class="clip cap" data-start="19.987" data-duration="1.511" data-track-index="2"><span>요청마다 연결을 새로 맺고,</span></div>
+<div id="cap-v10-4" class="clip cap" data-start="21.499" data-duration="1.791" data-track-index="2"><span>응답을 보내면 끊어요.</span></div>
+<div id="cap-v10-5" class="clip cap" data-start="23.290" data-duration="2.823" data-track-index="2"><span>파일이 세 개면 연결도 세 번 맺어야 해요.</span></div>
+<div id="cap-v11-0" class="clip cap" data-start="26.488" data-duration="2.817" data-track-index="2"><span>일 점 일은 연결을 끊지 않고 다시 써요.</span></div>
+<div id="cap-v11-1" class="clip cap" data-start="29.305" data-duration="1.558" data-track-index="2"><span>이걸 지속 연결이라고 하고,</span></div>
+<div id="cap-v11-2" class="clip cap" data-start="30.863" data-duration="2.257" data-track-index="2"><span>일 점 일에서는 이게 기본이에요.</span></div>
+<div id="cap-v11-3" class="clip cap" data-start="33.120" data-duration="2.440" data-track-index="2"><span>연결을 맺느라 기다리는 시간이 줄어요.</span></div>
+<div id="cap-hol11-0" class="clip cap" data-start="35.935" data-duration="1.748" data-track-index="2"><span>그런데 연결 하나에서는 응답이</span></div>
+<div id="cap-hol11-1" class="clip cap" data-start="37.683" data-duration="1.909" data-track-index="2"><span>요청한 순서대로 와야 해요.</span></div>
+<div id="cap-hol11-2" class="clip cap" data-start="39.592" data-duration="1.306" data-track-index="2"><span>맨 앞의 사진이 느리면,</span></div>
+<div id="cap-hol11-3" class="clip cap" data-start="40.898" data-duration="2.090" data-track-index="2"><span>뒤의 작은 파일도 기다려요.</span></div>
+<div id="cap-hol11-4" class="clip cap" data-start="42.987" data-duration="2.519" data-track-index="2"><span>이런 막힘이 헤드 오브 라인 블로킹이에요.</span></div>
+<div id="cap-hol11-5" class="clip cap" data-start="45.506" data-duration="2.597" data-track-index="2"><span>그래서 브라우저는 연결을 여러 개 열어요.</span></div>
+<div id="cap-v2-0" class="clip cap" data-start="48.478" data-duration="1.673" data-track-index="2"><span>에이치티티피 투는 요청과 응답을</span></div>
+<div id="cap-v2-1" class="clip cap" data-start="50.151" data-duration="2.329" data-track-index="2"><span>프레임이라는 작은 조각으로 나눠요.</span></div>
+<div id="cap-v2-2" class="clip cap" data-start="52.480" data-duration="1.660" data-track-index="2"><span>조각마다 스트림 번호를 붙여서,</span></div>
+<div id="cap-v2-3" class="clip cap" data-start="54.140" data-duration="1.912" data-track-index="2"><span>연결 하나에 섞어 보내요.</span></div>
+<div id="cap-v2-4" class="clip cap" data-start="56.053" data-duration="1.129" data-track-index="2"><span>받는 쪽은 번호를 보고</span></div>
+<div id="cap-v2-5" class="clip cap" data-start="57.181" data-duration="1.884" data-track-index="2"><span>파일별로 다시 모아요.</span></div>
+<div id="cap-v2-6" class="clip cap" data-start="59.066" data-duration="2.156" data-track-index="2"><span>이걸 멀티플렉싱이라고 해요.</span></div>
+<div id="cap-hpack-0" class="clip cap" data-start="61.597" data-duration="1.670" data-track-index="2"><span>헤더도 줄였어요.</span></div>
+<div id="cap-hpack-1" class="clip cap" data-start="63.267" data-duration="1.157" data-track-index="2"><span>요청을 보낼 때마다,</span></div>
+<div id="cap-hpack-2" class="clip cap" data-start="64.424" data-duration="2.854" data-track-index="2"><span>브라우저 정보 같은 헤더가 똑같이 반복돼요.</span></div>
+<div id="cap-hpack-3" class="clip cap" data-start="67.278" data-duration="1.707" data-track-index="2"><span>투는 보낸 헤더를 표에 적어 두고,</span></div>
+<div id="cap-hpack-4" class="clip cap" data-start="68.985" data-duration="2.524" data-track-index="2"><span>다음에는 짧은 번호로 보낼 수 있어요.</span></div>
+<div id="cap-probe_server-0" class="clip cap" data-start="71.884" data-duration="1.819" data-track-index="2"><span>직접 확인해 볼게요.</span></div>
+<div id="cap-probe_server-1" class="clip cap" data-start="73.703" data-duration="1.334" data-track-index="2"><span>노드로 일 점 일 서버와</span></div>
+<div id="cap-probe_server-2" class="clip cap" data-start="75.037" data-duration="1.903" data-track-index="2"><span>투 서버를 하나씩 띄워요.</span></div>
+<div id="cap-probe_server-3" class="clip cap" data-start="76.940" data-duration="1.054" data-track-index="2"><span>두 서버 모두 사진만</span></div>
+<div id="cap-probe_server-4" class="clip cap" data-start="77.994" data-duration="2.074" data-track-index="2"><span>영점오 초 늦게 응답해요.</span></div>
+<div id="cap-probe_http1-0" class="clip cap" data-start="80.443" data-duration="1.866" data-track-index="2"><span>먼저 일 점 일이에요.</span></div>
+<div id="cap-probe_http1-1" class="clip cap" data-start="82.309" data-duration="1.353" data-track-index="2"><span>연결을 하나로 제한하고,</span></div>
+<div id="cap-probe_http1-2" class="clip cap" data-start="83.661" data-duration="2.267" data-track-index="2"><span>사진과 스타일을 차례로 요청해요.</span></div>
+<div id="cap-probe_http1-3" class="clip cap" data-start="85.928" data-duration="1.278" data-track-index="2"><span>느린 사진이 먼저 오고,</span></div>
+<div id="cap-probe_http1-4" class="clip cap" data-start="87.206" data-duration="1.949" data-track-index="2"><span>스타일은 그 뒤에 와요.</span></div>
+<div id="cap-probe_http2-0" class="clip cap" data-start="89.530" data-duration="2.313" data-track-index="2"><span>이번에는 투로 똑같이 요청해요.</span></div>
+<div id="cap-probe_http2-1" class="clip cap" data-start="91.843" data-duration="1.810" data-track-index="2"><span>연결은 역시 하나예요.</span></div>
+<div id="cap-probe_http2-2" class="clip cap" data-start="93.653" data-duration="1.931" data-track-index="2"><span>그런데 스타일이 먼저 와요.</span></div>
+<div id="cap-probe_http2-3" class="clip cap" data-start="95.584" data-duration="2.274" data-track-index="2"><span>느린 사진을 기다리지 않은 거예요.</span></div>
+<div id="cap-tcp_hol-0" class="clip cap" data-start="98.233" data-duration="2.565" data-track-index="2"><span>하지만 투도 티씨피 위에서 움직여요.</span></div>
+<div id="cap-tcp_hol-1" class="clip cap" data-start="100.798" data-duration="2.444" data-track-index="2"><span>티씨피는 데이터를 순서대로 넘겨주기 때문에,</span></div>
+<div id="cap-tcp_hol-2" class="clip cap" data-start="103.242" data-duration="1.091" data-track-index="2"><span>패킷 하나를 잃으면,</span></div>
+<div id="cap-tcp_hol-3" class="clip cap" data-start="104.334" data-duration="2.677" data-track-index="2"><span>다시 받을 때까지 뒤의 조각도 기다려요.</span></div>
+<div id="cap-tcp_hol-4" class="clip cap" data-start="107.011" data-duration="2.238" data-track-index="2"><span>그래서 세 파일이 모두 멈춰요.</span></div>
+<div id="cap-v3-0" class="clip cap" data-start="109.624" data-duration="2.046" data-track-index="2"><span>에이치티티피 쓰리는 티씨피 대신,</span></div>
+<div id="cap-v3-1" class="clip cap" data-start="111.670" data-duration="2.394" data-track-index="2"><span>유디피 위에서 움직이는 퀵을 써요.</span></div>
+<div id="cap-v3-2" class="clip cap" data-start="114.064" data-duration="2.463" data-track-index="2"><span>퀵은 스트림마다 순서를 따로 맞춰요.</span></div>
+<div id="cap-v3-3" class="clip cap" data-start="116.527" data-duration="1.166" data-track-index="2"><span>그래서 패킷을 잃어도,</span></div>
+<div id="cap-v3-4" class="clip cap" data-start="117.693" data-duration="2.341" data-track-index="2"><span>그 패킷에 담긴 파일만 기다려요.</span></div>
+<div id="cap-v3-5" class="clip cap" data-start="120.034" data-duration="2.718" data-track-index="2"><span>연결을 맺을 때 암호화 준비도 함께 해요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="123.127" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="124.620" data-duration="2.528" data-track-index="2"><span>일 점 영은 요청마다 연결을 맺어요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="127.148" data-duration="2.183" data-track-index="2"><span>일 점 일은 연결을 다시 써요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="129.330" data-duration="2.201" data-track-index="2"><span>투는 연결 하나에 섞어 보내요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="131.532" data-duration="2.220" data-track-index="2"><span>쓰리는 잃어버린 쪽만 기다려요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="133.752" data-duration="2.127" data-track-index="2"><span>새 버전이 옛 버전을 없앤 건 아니라서,</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="135.879" data-duration="2.229" data-track-index="2"><span>지금도 상황에 맞게 골라 써요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="138.108" data-duration="1.987" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="141.09" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 12 ? 0.13 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 13.728);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-v10", 14.353, 11.76);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 14.228);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 14.228);
+enter("#sc-v11", 26.488, 9.072);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 26.363);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 26.363);
+enter("#sc-hol11", 35.935, 12.168);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 35.81);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 35.81);
+enter("#sc-v2", 48.478, 12.744);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 48.353);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 48.353);
+enter("#sc-hpack", 61.597, 9.912);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 61.472);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 61.472);
+enter("#sc-probe_server", 71.884, 8.184);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 71.759);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 71.759);
+enter("#sc-probe_http1", 80.443, 8.712);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 80.318);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 80.318);
+enter("#sc-probe_http2", 89.53, 8.328);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 89.405);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 89.405);
+enter("#sc-tcp_hol", 98.233, 11.016);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 98.108);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 98.108);
+enter("#sc-v3", 109.624, 13.128);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 109.499);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 109.499);
+enter("#sc-outro", 123.127, 16.968);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 123.002);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 124.955);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 127.493);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 127.493);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 129.33);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 129.33);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 131.532);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 131.532);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 133.752 + 0.6);
+tl.fromTo("#sc-outro .both", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 133.752);
+tl.fromTo("#sc-hook .rq", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.513);
+tl.fromTo("#sc-hook .rs", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.933);
+tl.fromTo("#sc-v10 .l0 .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 19.987);
+tl.fromTo("#sc-v10 .l0 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 20.337);
+tl.fromTo("#sc-v10 .l0 .x", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 20.687);
+tl.fromTo("#sc-v10 .l1 .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 21.844);
+tl.fromTo("#sc-v10 .l1 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 22.194);
+tl.fromTo("#sc-v10 .l1 .x", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 22.544);
+tl.fromTo("#sc-v10 .l2 .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 23.29);
+tl.fromTo("#sc-v10 .l2 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 23.64);
+tl.fromTo("#sc-v10 .l2 .x", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 23.99);
+tl.fromTo("#sc-v10 .tot", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 24.073);
+tl.fromTo("#sc-v10 .tl", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 14.84);
+tl.fromTo("#sc-v11 .l0 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 27.516);
+tl.fromTo("#sc-v11 .l1 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 27.916);
+tl.fromTo("#sc-v11 .l2 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 28.316);
+tl.fromTo("#sc-v11 .l0 .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 27.116);
+tl.fromTo("#sc-v11 .keep", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 29.641);
+tl.fromTo("#sc-v11 .t11", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 33.494);
+tl.fromTo("#sc-v11 .tl", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 26.975);
+tl.fromTo("#sc-hol11 .l0 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 39.592);
+tl.fromTo("#sc-hol11 .l1 .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 40.898);
+tl.fromTo("#sc-hol11 .l1 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 41.498);
+tl.fromTo("#sc-hol11 .l2 .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 41.148);
+tl.fromTo("#sc-hol11 .l2 .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 41.748);
+tl.fromTo("#sc-hol11 .hol", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 43.556);
+tl.fromTo("#sc-hol11 .many", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 45.795);
+tl.fromTo("#sc-v2 .src .fl u", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 50.151);
+tl.fromTo("#sc-v2 .src s", {opacity: 0}, {opacity: 1, duration: 0.3}, 52.909);
+tl.fromTo("#sc-v2 .pipe .f0", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 54.747);
+tl.fromTo("#sc-v2 .pipe .f1", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 54.847);
+tl.fromTo("#sc-v2 .pipe .f2", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 54.947);
+tl.fromTo("#sc-v2 .pipe .f3", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 55.047);
+tl.fromTo("#sc-v2 .pipe .f4", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 55.147);
+tl.fromTo("#sc-v2 .pipe .f5", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 55.247);
+tl.fromTo("#sc-v2 .pipe .f6", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 55.347);
+tl.fromTo("#sc-v2 .pipe .f7", {opacity: 0, x: -120}, {opacity: 1, x: 0, duration: 0.25}, 55.447);
+tl.fromTo("#sc-v2 .dst", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 57.181);
+tl.fromTo("#sc-v2 .mux", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 59.364);
+tl.to("#sc-hpack .ua", {backgroundColor: "rgba(255,93,93,.22)", duration: 0.3}, 65.618);
+tl.fromTo("#sc-hpack .tb .tr", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.034);
+tl.to("#sc-hpack .q2 .ua", {opacity: 0, duration: 0.25}, 69.489);
+tl.fromTo("#sc-hpack .ix", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 69.689);
+tl.fromTo("#sc-probe_http1 .g0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 85.928);
+tl.fromTo("#sc-probe_http1 .g1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 87.206);
+tl.fromTo("#sc-probe_http2 .g0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 93.961);
+tl.fromTo("#sc-probe_http2 .g1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 95.584);
+tl.to("#sc-tcp_hol .pipe .f1", {backgroundColor: "#ff5d5d", duration: 0.3}, 103.542);
+tl.fromTo("#sc-tcp_hol .pipe .lost", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 103.542);
+tl.to("#sc-tcp_hol .pipe .f2", {opacity: 0.35, duration: 0.3}, 105.211);
+tl.to("#sc-tcp_hol .pipe .f3", {opacity: 0.35, duration: 0.3}, 105.211);
+tl.to("#sc-tcp_hol .pipe .f4", {opacity: 0.35, duration: 0.3}, 105.211);
+tl.to("#sc-tcp_hol .pipe .f5", {opacity: 0.35, duration: 0.3}, 105.211);
+tl.to("#sc-tcp_hol .pipe .f6", {opacity: 0.35, duration: 0.3}, 105.211);
+tl.to("#sc-tcp_hol .pipe .f7", {opacity: 0.35, duration: 0.3}, 105.211);
+tl.fromTo("#sc-tcp_hol .hold", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 105.211);
+tl.fromTo("#sc-tcp_hol .stp.n0 em", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 107.328);
+tl.fromTo("#sc-tcp_hol .stp.n1 em", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 107.478);
+tl.fromTo("#sc-tcp_hol .stp.n2 em", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 107.628);
+tl.to("#sc-v3 .stack .q", {color: "#f29111", duration: 0.3}, 112.771);
+tl.to("#sc-v3 .sl", {backgroundColor: "#1d2a44", duration: 0.3}, 114.372);
+tl.to("#sc-v3 .f1", {backgroundColor: "#ff5d5d", duration: 0.3}, 116.825);
+tl.fromTo("#sc-v3 .go", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 118.486);
+tl.fromTo("#sc-v3 .stop", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 118.486);
+tl.to("#sc-v3 .f4", {opacity: 0.35, duration: 0.3}, 118.486);
+tl.fromTo("#sc-v3 .enc", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 120.034);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 141.09, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

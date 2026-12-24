@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1280, height=720" />
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+#root { position: relative; width: 1280px; height: 720px; font-family: var(--font); color: var(--ink); overflow: hidden; background: radial-gradient(1500px 800px at 85% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(1100px 700px at -5% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+
+.t { position: absolute; inset: 0; padding: 0 70px; display: flex; flex-direction: column; justify-content: center; gap: 34px; }
+.p { align-self: flex-start; font-size: 40px; font-weight: 800; color: var(--blue); background: #1d2a44; padding: 10px 30px; border-radius: 999px; }
+h1 { font-size: 150px; line-height: 1.12; font-weight: 900; letter-spacing: -0.04em; } h1 em { font-style: normal; color: var(--orange); }
+.g { display: flex; align-items: center; gap: 20px; font-size: 44px; font-weight: 800; } .g i { font-style: normal; color: var(--orange); }
+.g span { background: var(--panel); border: 3px solid var(--blue); border-radius: 20px; padding: 14px 26px; }</style></head><body><div id="root"><div class="t"><p class="p">대규모 예매 설계</p><h1>매크로는<br/><em>어디서</em> 막힐까?</h1>
+<div class="g"><span>🏪 CDN</span><i>→</i><span>👮 웹 방화벽</span><i>→</i><span>🛎️ 게이트웨이</span></div></div></div></body></html>

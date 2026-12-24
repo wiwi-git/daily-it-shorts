@@ -1,0 +1,53 @@
+// 영상에 나오는 예제 (build.py가 생성 · 직접 고치지 말 것) · 확인한 Node.js: v24.11.1
+// 터미널 하나에서 node server.mjs, 다른 터미널에서 node client.mjs
+
+// ----- server.mjs -----
+import http from "node:http";
+
+const LIMIT = 5;        // 5번까지
+const WINDOW = 10_000;  // 10초 동안
+const counts = new Map();
+
+http.createServer((req, res) => {
+  const user = req.headers["x-user"];
+  const now = Date.now();
+  let c = counts.get(user);
+  if (!c || now - c.start >= WINDOW) {
+    c = { start: now, n: 0 };
+    counts.set(user, c);
+  }
+  c.n++;
+  if (c.n > LIMIT) {
+    const left = c.start + WINDOW - now;
+    res.writeHead(429, {
+      "Retry-After": Math.ceil(left / 1000),
+    });
+    return res.end();
+  }
+  res.end("ok");
+}).listen(3000, "localhost");
+
+// ----- client.mjs -----
+const url = "http://localhost:3000";
+
+async function book(user) {
+  const res = await fetch(url, {
+    headers: { "x-user": user },
+  });
+  console.log(user, res.status);
+}
+
+for (let i = 0; i < 7; i++) {
+  await book("kim");
+}
+await book("lee");
+
+// 출력:
+//   kim 200
+//   kim 200
+//   kim 200
+//   kim 200
+//   kim 200
+//   kim 429
+//   kim 429
+//   lee 200

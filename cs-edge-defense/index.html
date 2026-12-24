@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ko" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1500px 800px at 85% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(1100px 700px at -5% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 40px; left: 100px; right: 100px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 30px; font-weight: 700; color: var(--mute); }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 72px; height: 10px; border-radius: 5px; background: #26324a; }
+.scene { padding: 108px 100px 0; display: flex; flex-direction: column; gap: 16px; }
+.hd { display: flex; align-items: center; gap: 28px; }
+.pill { flex: none; padding: 10px 24px; border-radius: 999px; background: #1d2a44; color: var(--blue); font-size: 30px; font-weight: 700; }
+.title { font-size: 60px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.desc { font-size: 36px; color: var(--mute); font-weight: 600; line-height: 1.35; } .desc b { color: var(--orange); }
+.lt { opacity: 0; }
+.cv { position: relative; width: 1720px; margin-top: 8px; }
+.cv svg { position: absolute; inset: 0; overflow: visible; }
+.nd { position: absolute; background: var(--panel); border: 3px solid #26324a; border-radius: 22px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 4px; font-size: 32px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
+.nd b { font-size: 36px; font-weight: 800; } .nd small, .tx small { font-size: 28px; color: var(--mute); font-weight: 600; }
+.nd .ic { font-size: 64px; line-height: 1.15; }
+.nd.b { border-color: var(--blue); } .nd.g { border-color: var(--green); } .nd.o { border-color: var(--orange); } .nd.r { border-color: var(--red); }
+.nd.b b { color: var(--blue); } .nd.g b { color: var(--green); } .nd.o b { color: var(--orange); } .nd.r b { color: var(--red); }
+.nd.fill { background: rgba(63,167,214,.14); } .nd.r.fill { background: rgba(255,93,93,.14); }
+.nd.g.fill { background: rgba(126,224,138,.12); } .nd.o.fill { background: rgba(242,145,17,.14); }
+.nd.left { align-items: flex-start; text-align: left; padding: 0 28px; }
+.nd.ghost { background: none; border-style: dashed; border-color: #56678c; } .nd.r.ghost { border-color: var(--red); } .nd.none { background: none; border-color: transparent; }
+.tx { position: absolute; font-size: 32px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+.tx.c { text-align: center; } .tx.m { color: var(--mute); }
+.tx.b { color: var(--blue); } .tx.g { color: var(--green); } .tx.o { color: var(--orange); } .tx.r { color: var(--red); }
+.tx.big { font-size: 48px; font-weight: 800; }
+.dot { position: absolute; border-radius: 50%; background: var(--green); }
+.dot.o { background: var(--orange); } .dot.r { background: var(--red); }
+.mono, code { font-family: var(--mono); } code { color: var(--orange); }
+.term { display: inline-block; padding: 4px 18px; border-radius: 12px; background: rgba(242,145,17,.16); color: var(--orange); font-weight: 800; }
+.note { align-self: flex-start; padding: 14px 26px; border-radius: 16px; font-size: 30px; font-weight: 700; line-height: 1.4;
+  background: rgba(63,167,214,.12); border-left: 8px solid var(--blue); } .note b { color: var(--orange); }
+.note.warn { background: rgba(255,93,93,.12); border-color: var(--red); } .note.warn b { color: var(--red); }
+.cols { display: flex; gap: 30px; align-items: flex-start; }
+.file { display: flex; flex-direction: column; }
+.file .fn { align-self: flex-start; font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--blue); background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 0 20px 20px 20px; padding: 18px 24px; font-family: var(--mono);
+  font-size: 28px; line-height: 1.42; color: #d9e1f2; white-space: pre; }
+.code .ln { margin: 0 -10px; padding: 0 10px; border-radius: 8px; }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #8391ad; } .ar { color: var(--violet); }
+.con { background: #05080f; border: 2px solid #26324a; border-radius: 20px; padding: 18px 28px; font-family: var(--mono); font-size: 32px; line-height: 1.5; white-space: pre; }
+.con .cmd { color: var(--blue); }
+.list { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 18px; padding: 14px 32px; font-size: 40px; font-weight: 700; transform-origin: left center; }
+.row .no { font-weight: 900; color: var(--orange); width: 40px; } .row b { color: var(--blue); width: 330px; }
+.cap { top: auto; bottom: 46px; height: auto; display: flex; justify-content: center; padding: 0 120px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 42px; font-weight: 700; line-height: 1.35; padding: 12px 28px; border-radius: 16px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 8px; width: 1920px; background: var(--orange); transform-origin: left center; }
+
+.huge { font-size: 104px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.15; } .huge em { font-style: normal; color: var(--orange); }
+.rt { text-align: right; }
+.ttlbar { position: absolute; left: 40px; top: 214px; width: 340px; height: 26px; border-radius: 13px; background: var(--orange); transform-origin: left center; }
+.bad { font-style: normal; color: var(--red); border-radius: 8px; padding: 0 8px; }
+.rl { padding: 2px 14px; border-radius: 10px; margin-left: -14px; }
+.ip { border-radius: 8px; padding: 0 12px; color: var(--orange) !important; }
+.red { color: var(--red); } .ok { color: var(--green); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.con.sm { font-size: 28px; padding: 12px 24px; } .con.big { font-size: 38px; width: 760px; }
+.file.big .code { font-size: 32px; }
+.mono.sm { font-size: 30px; color: var(--green); }
+.wafc { border-radius: 10px; padding: 0 14px; }
+.coin { border-radius: 50%; background: var(--orange); border-color: #ffc163; color: #0b1220; font-size: 36px; } .pole { background: #26324a !important; border: 0; border-radius: 4px; }
+.solid { background: #1a2338; }
+.cta { font-size: 48px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="548.78" data-width="1920" data-height="1080">
+  <div class="brand"><b>입구 <em>방어</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="25.58" data-track-index="1"><div class="cv in" style="height:800px"><svg width="1720" height="800"></svg><div class="tx huge x1" style="left:0px;top:0px;width:1720px">예매 오픈 순간,<br/>매크로는 <em>어디서</em> 막힐까?</div><div class="dot g d0 lt" style="left:423px;top:543px;width:26px;height:26px"></div><div class="dot g d1 lt" style="left:307px;top:543px;width:26px;height:26px"></div><div class="dot g d2 lt" style="left:17px;top:357px;width:26px;height:26px"></div><div class="dot g d3 lt" style="left:365px;top:419px;width:26px;height:26px"></div><div class="dot g d4 lt" style="left:133px;top:481px;width:26px;height:26px"></div><div class="dot g d5 lt" style="left:481px;top:605px;width:26px;height:26px"></div><div class="dot g d6 lt" style="left:423px;top:605px;width:26px;height:26px"></div><div class="dot g d7 lt" style="left:539px;top:419px;width:26px;height:26px"></div><div class="dot g d8 lt" style="left:191px;top:543px;width:26px;height:26px"></div><div class="dot g d9 lt" style="left:539px;top:667px;width:26px;height:26px"></div><div class="dot g d10 lt" style="left:249px;top:729px;width:26px;height:26px"></div><div class="dot g d11 lt" style="left:75px;top:543px;width:26px;height:26px"></div><div class="dot g d12 lt" style="left:539px;top:357px;width:26px;height:26px"></div><div class="dot g d13 lt" style="left:481px;top:543px;width:26px;height:26px"></div><div class="dot g d14 lt" style="left:423px;top:357px;width:26px;height:26px"></div><div class="dot g d15 lt" style="left:17px;top:419px;width:26px;height:26px"></div><div class="dot g d16 lt" style="left:539px;top:605px;width:26px;height:26px"></div><div class="dot g d17 lt" style="left:191px;top:481px;width:26px;height:26px"></div><div class="dot g d18 lt" style="left:75px;top:605px;width:26px;height:26px"></div><div class="dot g d19 lt" style="left:539px;top:543px;width:26px;height:26px"></div><div class="dot g d20 lt" style="left:133px;top:729px;width:26px;height:26px"></div><div class="dot g d21 lt" style="left:191px;top:419px;width:26px;height:26px"></div><div class="dot g d22 lt" style="left:249px;top:357px;width:26px;height:26px"></div><div class="dot g d23 lt" style="left:249px;top:419px;width:26px;height:26px"></div><div class="dot g d24 lt" style="left:423px;top:481px;width:26px;height:26px"></div><div class="dot g d25 lt" style="left:191px;top:357px;width:26px;height:26px"></div><div class="dot g d26 lt" style="left:249px;top:481px;width:26px;height:26px"></div><div class="dot g d27 lt" style="left:249px;top:543px;width:26px;height:26px"></div><div class="dot g d28 lt" style="left:249px;top:667px;width:26px;height:26px"></div><div class="dot g d29 lt" style="left:307px;top:605px;width:26px;height:26px"></div><div class="dot o d30 lt" style="left:133px;top:543px;width:26px;height:26px"></div><div class="dot o d31 lt" style="left:539px;top:481px;width:26px;height:26px"></div><div class="dot o d32 lt" style="left:423px;top:667px;width:26px;height:26px"></div><div class="dot o d33 lt" style="left:133px;top:605px;width:26px;height:26px"></div><div class="dot o d34 lt" style="left:75px;top:419px;width:26px;height:26px"></div><div class="dot o d35 lt" style="left:481px;top:419px;width:26px;height:26px"></div><div class="dot o d36 lt" style="left:365px;top:543px;width:26px;height:26px"></div><div class="dot o d37 lt" style="left:539px;top:729px;width:26px;height:26px"></div><div class="dot o d38 lt" style="left:191px;top:605px;width:26px;height:26px"></div><div class="dot o d39 lt" style="left:365px;top:357px;width:26px;height:26px"></div><div class="dot o d40 lt" style="left:365px;top:667px;width:26px;height:26px"></div><div class="dot o d41 lt" style="left:365px;top:729px;width:26px;height:26px"></div><div class="dot o d42 lt" style="left:481px;top:729px;width:26px;height:26px"></div><div class="dot o d43 lt" style="left:365px;top:481px;width:26px;height:26px"></div><div class="dot o d44 lt" style="left:307px;top:667px;width:26px;height:26px"></div><div class="dot o d45 lt" style="left:133px;top:357px;width:26px;height:26px"></div><div class="tx g x48 lt" style="left:0px;top:270px;width:160px">● 사람</div><div class="tx o x49 lt" style="left:170px;top:270px;width:560px">● 매크로 = 자동 예매 프로그램</div><div class="nd b fill x50 lt" style="left:760px;top:470px;width:260px;height:130px"><b>예매하기</b></div><div class="nd  srv" style="left:1380px;top:420px;width:320px;height:230px"><span class="ic">🖥️</span><b>서버</b></div><div class="tx r c tired lt" style="left:1380px;top:665px;width:320px">요청이 넘쳐 느려짐</div><div class="nd b fill x53 lt" style="left:1160px;top:340px;width:90px;height:400px"><b>입<br/>구</b></div><div class="dot g one lt" style="left:280px;top:515px;width:40px;height:40px"></div></div></section>
+<section id="sc-map" class="clip scene" data-start="25.580" data-duration="34.839" data-track-index="1"><div class="hd in"><div class="pill">입구 지도</div><h2 class="title">요청이 지나는 관문</h2></div><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x3 lt"><polyline points="216,215 274,215" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="294,215 274,226 274,204" fill="#9aa6bd"/></g><g class="x5 lt"><polyline points="596,215 634,215" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="654,215 634,226 634,204" fill="#9aa6bd"/></g><g class="x7 lt"><polyline points="956,215 994,215" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="1014,215 994,226 994,204" fill="#9aa6bd"/></g><g class="x9 lt"><polyline points="1316,215 1384,215" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="1404,215 1384,226 1384,204" fill="#9aa6bd"/></g></svg><div class="nd g x1" style="left:0px;top:120px;width:210px;height:190px"><span class="ic">🎫</span><b>요청</b></div><div class="nd b g0 lt" style="left:300px;top:120px;width:290px;height:190px"><span class="ic">🏪</span><b>CDN</b><small>나눠 두고 빨리 응답</small></div><div class="nd b g1 lt" style="left:660px;top:120px;width:290px;height:190px"><span class="ic">👮</span><b>웹 방화벽</b><small>요청 내용 검사</small></div><div class="nd b g2 lt" style="left:1020px;top:120px;width:290px;height:190px"><span class="ic">🛎️</span><b>API 게이트웨이</b><small>인증 · 횟수 제한</small></div><div class="nd ghost g3 lt" style="left:1410px;top:120px;width:310px;height:190px"><span class="ic">🚶</span><b>대기열</b><small>줄 세우기</small></div><div class="tx m c x10 lt" style="left:1410px;top:60px;width:310px">오늘은 이 앞까지</div><div class="nd g fill x11 lt" style="left:300px;top:350px;width:290px;height:90px"><b>나눠 받기</b></div><div class="nd o fill x12 lt" style="left:660px;top:350px;width:650px;height:90px"><b>골라내기</b></div><div class="nd b x13 lt" style="left:0px;top:490px;width:1720px;height:110px"><span>보통 CDN과 웹 방화벽은 같은 곳에서 돌고, <b>웹 방화벽 검사 → 캐시 확인</b> 순서인 경우가 많아요</span><small>순서와 이름은 서비스마다 달라요</small></div></div></section>
+<section id="sc-cdn" class="clip scene" data-start="60.419" data-duration="30.279" data-track-index="1"><div class="hd in"><div class="pill">STEP 1 · 나눠 받기</div><h2 class="title">CDN = 가까운 곳에서 대신 전해 주기</h2></div><p class="desc in">여러 지역의 서버에 <b>복사본</b>을 두고, 가까운 곳에서 응답한다</p><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="far lt"><polyline points="220,125 1440,125" fill="none" stroke="#ff5d5d" stroke-width="5"/><polygon points="1460,125 1440,136 1440,114" fill="#ff5d5d"/></g><g class="x7 lt"><polyline points="220,425 450,425" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="470,425 450,436 450,414" fill="#7ee08a"/></g><g class="x8 lt"><polyline points="1460,400 780,400" fill="none" stroke="#3fa7d6" stroke-width="5" stroke-dasharray="12 10"/><polygon points="760,400 780,389 780,411" fill="#3fa7d6"/></g></svg><div class="nd g x1 lt" style="left:0px;top:30px;width:210px;height:190px"><span class="ic">🙋</span><b>손님</b></div><div class="nd  fac lt" style="left:1470px;top:30px;width:250px;height:190px"><span class="ic">🏭</span><b>과자 공장</b></div><div class="tx r c fart lt" style="left:500px;top:60px;width:680px">살 때마다 먼 공장까지</div><div class="nd g x5 lt" style="left:0px;top:330px;width:210px;height:190px"><span class="ic">🙋</span><b>손님</b></div><div class="nd b store lt" style="left:480px;top:330px;width:270px;height:190px"><span class="ic">🏪</span><b>동네 편의점</b></div><div class="tx b c x9 lt" style="left:830px;top:335px;width:560px">과자를 가져다 둔다</div><div class="nd  x10 lt" style="left:1470px;top:330px;width:250px;height:190px"><span class="ic">🏭</span><b>과자 공장</b></div><div class="tx c x11 lt" style="left:1470px;top:245px;width:250px"><span class="term">원본 서버</span></div><div class="tx c x12 lt" style="left:480px;top:540px;width:270px"><span class="term">CDN 서버</span></div><div class="nd g fill x13 lt" style="left:830px;top:440px;width:560px;height:130px"><span class="mono sm">poster.jpg · seat-map.png</span><small>누구에게나 똑같은 파일</small></div></div></section>
+<section id="sc-anycast" class="clip scene" data-start="90.698" data-duration="25.431" data-track-index="1"><div class="hd in"><div class="pill">STEP 1 · 나눠 받기</div><h2 class="title">Anycast = 여러 서버가 같은 IP 주소를 쓴다</h2></div><p class="desc in">가까운 서버를 찾아가는 방법 중 하나</p><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x3 lt"><polyline points="260,77 660,77" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="680,77 660,88 660,66" fill="#7ee08a"/></g><g class="x10 lt"><polyline points="260,227 660,227" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="680,227 660,238 660,216" fill="#7ee08a"/></g><g class="x17 lt"><polyline points="260,377 660,377" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="680,377 660,388 660,366" fill="#7ee08a"/></g></svg><div class="nd g x1" style="left:0px;top:20px;width:250px;height:115px"><b>서울 손님</b></div><div class="nd b x2 lt" style="left:690px;top:20px;width:400px;height:115px"><b>서울 서버</b><small class="mono ip">203.0.113.10</small></div><div class="dot r a00 lt" style="left:287px;top:64px;width:26px;height:26px"></div><div class="dot r a01 lt" style="left:329px;top:64px;width:26px;height:26px"></div><div class="dot r a02 lt" style="left:371px;top:64px;width:26px;height:26px"></div><div class="dot r a03 lt" style="left:413px;top:64px;width:26px;height:26px"></div><div class="nd g x8" style="left:0px;top:170px;width:250px;height:115px"><b>도쿄 손님</b></div><div class="nd b x9 lt" style="left:690px;top:170px;width:400px;height:115px"><b>도쿄 서버</b><small class="mono ip">203.0.113.10</small></div><div class="dot r a10 lt" style="left:287px;top:214px;width:26px;height:26px"></div><div class="dot r a11 lt" style="left:329px;top:214px;width:26px;height:26px"></div><div class="dot r a12 lt" style="left:371px;top:214px;width:26px;height:26px"></div><div class="dot r a13 lt" style="left:413px;top:214px;width:26px;height:26px"></div><div class="nd g x15" style="left:0px;top:320px;width:250px;height:115px"><b>런던 손님</b></div><div class="nd b x16 lt" style="left:690px;top:320px;width:400px;height:115px"><b>런던 서버</b><small class="mono ip">203.0.113.10</small></div><div class="dot r a20 lt" style="left:287px;top:364px;width:26px;height:26px"></div><div class="dot r a21 lt" style="left:329px;top:364px;width:26px;height:26px"></div><div class="dot r a22 lt" style="left:371px;top:364px;width:26px;height:26px"></div><div class="dot r a23 lt" style="left:413px;top:364px;width:26px;height:26px"></div><div class="nd  x22 lt" style="left:1180px;top:20px;width:540px;height:190px"><span class="ic">☎️</span><b>112</b><small>같은 번호, 받는 곳은 가까운 상황실</small></div><div class="nd o x23 lt" style="left:1180px;top:235px;width:540px;height:180px"><span>가깝다 = <b>네트워크 경로</b> 기준</span><small>지도 위의 거리가 아니에요</small></div><div class="nd g fill x24 lt" style="left:0px;top:490px;width:1720px;height:100px"><span>여러 지역에서 온 공격을 <b>여러 곳이 나눠 받는다</b></span></div></div></section>
+<section id="sc-cache" class="clip scene" data-start="116.129" data-duration="39.735" data-track-index="1"><div class="hd in"><div class="pill">STEP 1 · 나눠 받기</div><h2 class="title">캐시 = 받아 둔 것을 다시 쓰기</h2></div><p class="desc in">편의점의 냉장고, 유통기한은 <b>TTL</b></p><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x5 lt"><polyline points="1170,120 450,120" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="430,120 450,109 450,131" fill="#7ee08a"/></g><g class="x8 lt"><polyline points="430,200 1150,200" fill="none" stroke="#f29111" stroke-width="5" stroke-dasharray="12 10"/><polygon points="1170,200 1150,211 1150,189" fill="#f29111"/></g></svg><div class="nd b fr" style="left:0px;top:20px;width:420px;height:290px"></div><div class="tx b x2" style="left:30px;top:35px;width:360px">🧊 <span class="lt cn">CDN의 캐시</span></div><div class="nd g x3 lt" style="left:40px;top:110px;width:340px;height:80px"><b class="mono">poster.jpg</b></div><div class="nd  x4" style="left:1180px;top:60px;width:280px;height:190px"><span class="ic">🖥️</span><b>원본 서버</b></div><div class="tx g c x6 lt" style="left:480px;top:60px;width:640px">첫 요청 때 받아 와서 넣어 둔다</div><div class="ttlbar lt"></div><div class="tx o c x7 lt" style="left:40px;top:252px;width:340px">TTL = 유효 시간</div><div class="tx o c x9 lt" style="left:480px;top:215px;width:640px">시간이 지나면 다시 확인하거나 새로 받기</div><div class="nd g fill x10 lt" style="left:0px;top:370px;width:820px;height:110px"><b class="mono">GET /poster.jpg</b><small>누구에게나 같다 → 캐시로 응답</small></div><div class="nd o fill x11 lt" style="left:900px;top:370px;width:820px;height:110px"><b class="mono">POST /book</b><small>사람마다, 순간마다 다르다 → 안쪽 서버까지</small></div><div class="nd o x12 lt" style="left:0px;top:510px;width:1720px;height:90px"><span>서버의 힘을 직접 쓰는 요청일수록 <b>골라내기</b>가 중요하다</span></div></div></section>
+<section id="sc-waf" class="clip scene" data-start="155.864" data-duration="33.519" data-track-index="1"><div class="hd in"><div class="pill">STEP 2 · 웹 방화벽</div><h2 class="title">WAF = 요청의 내용을 검사한다</h2></div><p class="desc in">규칙과 비교해, 알려진 <b>공격 패턴</b>을 찾는다</p><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x5 lt"><polyline points="810,335 980,335" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="1000,335 980,346 980,324" fill="#9aa6bd"/></g></svg><div class="nd  x1 lt" style="left:0px;top:10px;width:800px;height:170px"><span>🧱 네트워크 방화벽</span><b>IP 주소 · 포트 번호</b><small>주로 어디서 어디로 가는지를 본다</small></div><div class="nd b fill x2" style="left:860px;top:10px;width:860px;height:170px"><span>👮 웹 방화벽 (WAF)</span><b class="wafc">요청에 적힌 내용까지</b><small>가방을 확인하는 경비원</small></div><div class="nd left req lt" style="left:0px;top:220px;width:800px;height:230px"><small>로그인 요청</small><span class="mono">POST /login</span><span class="mono">id=<i class="bad">' OR 1=1 --</i></span></div><div class="nd left rules lt" style="left:1010px;top:220px;width:710px;height:230px"><small>미리 정해 둔 규칙</small><span class="rl r1">SQL 인젝션 패턴</span><span class="rl r2">스크립트 삽입(XSS) 패턴</span><span class="rl r3">알려진 공격 도구</span></div><div class="tx c x6 lt" style="left:820px;top:275px;width:170px">비교</div><div class="tx rt x7 lt" style="left:480px;top:240px;width:300px"><span class="term">SQL 인젝션</span></div><div class="nd r fill x8 lt" style="left:0px;top:490px;width:560px;height:110px"><b>차단</b><small>바로 막기</small></div><div class="nd  fill x9 lt" style="left:580px;top:490px;width:560px;height:110px"><b>기록만</b><small>지켜보기</small></div><div class="nd o fill x10 lt" style="left:1160px;top:490px;width:560px;height:110px"><b>추가 확인</b><small>사람인지 묻기</small></div></div></section>
+<section id="sc-bot" class="clip scene" data-start="189.383" data-duration="31.239" data-track-index="1"><div class="hd in"><div class="pill">STEP 3 · 봇 판단</div><h2 class="title">무엇보다 어떻게 보냈는지를 본다</h2></div><div class="cv in" style="height:620px"><svg width="1720" height="620"></svg><div class="nd g x1 lt" style="left:0px;top:10px;width:560px;height:170px"><b>🙋 사람</b><span class="mono">POST /book</span><span class="mono">seat=A-12</span></div><div class="nd o x2 lt" style="left:660px;top:10px;width:560px;height:170px"><b>🤖 매크로</b><span class="mono">POST /book</span><span class="mono">seat=A-12</span></div><div class="tx c big x3 lt" style="left:560px;top:62px;width:100px">=</div><div class="tx r x4 lt" style="left:1260px;top:50px;width:460px">내용만 보면 같다<br/>→ 규칙으로는 잘 안 걸린다</div><div class="tx o big x5 lt" style="left:0px;top:215px;width:400px">어떻게 보냈나?</div><div class="nd  x6 lt" style="left:440px;top:205px;width:410px;height:85px">브라우저 환경</div><div class="nd  x7 lt" style="left:870px;top:205px;width:410px;height:85px">움직임의 규칙성</div><div class="nd  x8 lt" style="left:1300px;top:205px;width:410px;height:85px">그 밖의 신호</div><div class="nd r fill x9 lt" style="left:0px;top:330px;width:90px;height:80px">1</div><div class="nd o fill x10 lt" style="left:100px;top:330px;width:470px;height:80px">2 ~ 29</div><div class="nd g fill x11 lt" style="left:580px;top:330px;width:1140px;height:80px">30 ~ 99</div><div class="tx o x12 lt" style="left:0px;top:418px;width:560px">자동 · 자동일 가능성이 높음</div><div class="tx g x13 lt" style="left:580px;top:418px;width:540px">사람일 가능성이 높음</div><div class="tx rt x14 lt" style="left:1140px;top:418px;width:580px"><small>예: Cloudflare의 봇 점수</small></div><div class="nd o x15 lt" style="left:0px;top:490px;width:820px;height:110px"><span>확정이 아니라 <b>가능성</b></span></div><div class="nd g x16 lt" style="left:900px;top:490px;width:820px;height:110px"><b>🔍 검색 엔진 로봇</b><small>정체를 밝히고 규칙을 지키면 따로 구분</small></div></div></section>
+<section id="sc-challenge" class="clip scene" data-start="220.622" data-duration="36.999" data-track-index="1"><div class="hd in"><div class="pill">STEP 3 · 추가 확인</div><h2 class="title">애매하면 한 번 더 확인한다</h2></div><p class="desc in">바로 막으면 진짜 손님이 쫓겨날 수 있다</p><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x7 lt"><polyline points="306,335 414,335" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="434,335 414,346 414,324" fill="#9aa6bd"/></g><g class="x8 lt"><polyline points="786,335 894,335" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="914,335 894,346 894,324" fill="#9aa6bd"/></g><g class="x9 lt"><polyline points="1286,335 1394,335" fill="none" stroke="#3fa7d6" stroke-width="5"/><polygon points="1414,335 1394,346 1394,324" fill="#3fa7d6"/></g></svg><div class="nd  x1 lt" style="left:0px;top:10px;width:820px;height:200px"><span class="ic">🖼️</span><b>예전: 그림 고르기 캡차</b><small>기계도 잘 풀고, 사람은 불편하다</small></div><div class="nd b x2 lt" style="left:900px;top:10px;width:820px;height:200px"><span class="ic">🌐</span><b>요즘: 브라우저가 조용히 확인</b><small>화면 뒤에서 확인을 끝낸다</small></div><div class="nd g x3 lt" style="left:0px;top:260px;width:300px;height:150px"><span class="ic">✅</span><b>확인 통과</b></div><div class="nd o x4 lt" style="left:440px;top:260px;width:340px;height:150px"><span class="ic">🎟️</span><b>토큰</b></div><div class="nd  x5 lt" style="left:920px;top:260px;width:360px;height:150px"><b>예매 요청</b><span>+ 🎟️ 토큰</span></div><div class="nd b fill srv lt" style="left:1420px;top:260px;width:300px;height:150px"><b>🖥️ 서버</b><small>토큰을 검사</small></div><div class="nd r fill x10 lt" style="left:0px;top:455px;width:1000px;height:140px"><span>⚠️ 서버가 검사하지 않으면</span><b>아무 글자나 적어 보내도 통과된다</b></div><div class="nd o x11 lt" style="left:1040px;top:455px;width:680px;height:140px"><b>짧은 시간 · 한 번만</b><small>예: Cloudflare Turnstile 토큰은 5분 · 1회용</small></div></div></section>
+<section id="sc-auth" class="clip scene" data-start="257.621" data-duration="30.015" data-track-index="1"><div class="hd in"><div class="pill">STEP 4 · 게이트웨이</div><h2 class="title">출입증 확인 = 인증</h2></div><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x5 lt"><polyline points="1030,217 1220,217 1220,77 1390,77" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="1410,77 1390,88 1390,66" fill="#7ee08a"/></g><g class="x7 lt"><polyline points="1030,217 1390,217" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="1410,217 1390,228 1390,206" fill="#7ee08a"/></g><g class="x9 lt"><polyline points="1030,217 1220,217 1220,357 1390,357" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="1410,357 1390,368 1390,346" fill="#7ee08a"/></g><g class="x10 lt"><polyline points="280,120 590,167" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="610,170 589,178 592,156" fill="#7ee08a"/></g><g class="x11 lt"><polyline points="280,310 590,272" fill="none" stroke="#ff5d5d" stroke-width="5"/><polygon points="610,270 591,283 589,261" fill="#ff5d5d"/></g><g class="x12 lt"><polyline points="610,330 300,369" fill="none" stroke="#ff5d5d" stroke-width="5" stroke-dasharray="12 10"/><polygon points="280,372 298,359 301,380" fill="#ff5d5d"/></g></svg><div class="nd g x1 lt" style="left:0px;top:60px;width:270px;height:120px"><b>출입증 있음</b></div><div class="nd r x2 lt" style="left:0px;top:270px;width:270px;height:120px"><b>출입증 없음</b></div><div class="nd b fill x3" style="left:620px;top:90px;width:400px;height:270px"><span class="ic">🛎️</span><b>API 게이트웨이</b><small>정문 안내소</small></div><div class="nd  x4" style="left:1420px;top:20px;width:300px;height:115px"><b>예매 서버</b></div><div class="nd  x6" style="left:1420px;top:160px;width:300px;height:115px"><b>좌석 서버</b></div><div class="nd  x8" style="left:1420px;top:300px;width:300px;height:115px"><b>결제 서버</b></div><div class="tx r x13 lt" style="left:300px;top:385px;width:420px"><span class="mono">401</span> 로 돌려보냄</div><div class="nd b x14 lt" style="left:0px;top:445px;width:820px;height:170px"><b>인증</b><span>누구인지 확인한다</span><small>관문에서 한 번에 → 되풀이가 준다</small></div><div class="nd o x15 lt" style="left:900px;top:445px;width:820px;height:170px"><b>인가</b><span>이 예매를 취소해도 되는 사람인가?</span><small>안쪽 서버에서도 꼭 확인한다</small></div></div></section>
+<section id="sc-limit" class="clip scene" data-start="287.636" data-duration="23.439" data-track-index="1"><div class="hd in"><div class="pill">STEP 4 · 게이트웨이</div><h2 class="title">너무 많이 요청하면 잠시 막는다</h2></div><p class="desc in">진짜 계정으로도 매크로를 돌릴 수 있다</p><div class="cv in" style="height:600px"><svg width="1720" height="600"></svg><div class="nd o x1 lt" style="left:0px;top:20px;width:360px;height:200px"><span class="ic">🤖</span><b>kim</b><small>로그인한 계정</small></div><div class="tx m x2 lt" style="left:440px;top:20px;width:1200px">10초 동안 보낸 요청</div><div class="nd g x3 lt" style="left:440px;top:75px;width:165px;height:145px"><b>1</b><span class="mono">200</span></div><div class="nd g x4 lt" style="left:623px;top:75px;width:165px;height:145px"><b>2</b><span class="mono">200</span></div><div class="nd g x5 lt" style="left:806px;top:75px;width:165px;height:145px"><b>3</b><span class="mono">200</span></div><div class="nd g x6 lt" style="left:989px;top:75px;width:165px;height:145px"><b>4</b><span class="mono">200</span></div><div class="nd g x7 lt" style="left:1172px;top:75px;width:165px;height:145px"><b>5</b><span class="mono">200</span></div><div class="nd r fill x8 lt" style="left:1355px;top:75px;width:165px;height:145px"><b>6</b><span class="mono">429</span></div><div class="nd r fill x9 lt" style="left:1538px;top:75px;width:165px;height:145px"><b>7</b><span class="mono">429</span></div><div class="nd b x10 lt" style="left:0px;top:280px;width:1720px;height:90px"><span>요청 횟수 제한 &nbsp;<span class="term">Rate Limiting</span></span></div><div class="con lt http" style="position:absolute;left:0;top:410px;width:900px">HTTP/1.1 <span class="red">429 Too Many Requests</span>
+<span class="h2 lt">Retry-After: <span class="nu">10</span></span></div><div class="tx r x11 lt" style="left:960px;top:430px;width:760px">429 = 요청이 너무 많다</div><div class="tx o x12 lt" style="left:960px;top:482px;width:760px">10초 뒤에 다시 오세요</div></div></section>
+<section id="sc-code_server" class="clip scene" data-start="311.075" data-duration="32.415" data-track-index="1"><div class="hd in"><div class="pill">STEP 4 · 직접 확인</div><h2 class="title">10초에 5번까지만 받는 서버</h2></div><div class="cols in"><div class="file "><div class="fn">server.mjs</div><div class="code"><div class="ln ln0"><span class="kw">import</span> http <span class="kw">from</span> <span class="st">"node:http"</span>;</div><div class="ln ln1">&nbsp;</div><div class="ln ln2"><span class="kw">const</span> LIMIT = <span class="nu">5</span>;        <span class="cm">// 5번까지</span></div><div class="ln ln3"><span class="kw">const</span> WINDOW = <span class="nu">10_000</span>;  <span class="cm">// 10초 동안</span></div><div class="ln ln4"><span class="kw">const</span> counts = <span class="kw">new</span> Map();</div><div class="ln ln5">&nbsp;</div><div class="ln ln6">http.createServer((req, res) <span class="ar">=&gt;</span> {</div><div class="ln ln7">  <span class="kw">const</span> user = req.headers[<span class="st">"x-user"</span>];</div><div class="ln ln8">  <span class="kw">const</span> now = Date.now();</div><div class="ln ln9">  <span class="kw">let</span> c = counts.get(user);</div><div class="ln ln10">  <span class="kw">if</span> (!c || now - c.start &gt;= WINDOW) {</div><div class="ln ln11">    c = { start: now, n: <span class="nu">0</span> };</div><div class="ln ln12">    counts.set(user, c);</div><div class="ln ln13">  }</div></div></div><div class="stack"><div class="file "><div class="fn">server.mjs (이어서)</div><div class="code"><div class="ln ln14">  c.n++;</div><div class="ln ln15">  <span class="kw">if</span> (c.n &gt; LIMIT) {</div><div class="ln ln16">    <span class="kw">const</span> left = c.start + WINDOW - now;</div><div class="ln ln17">    res.writeHead(<span class="nu">429</span>, {</div><div class="ln ln18">      <span class="st">"Retry-After"</span>: Math.ceil(left / <span class="nu">1000</span>),</div><div class="ln ln19">    });</div><div class="ln ln20">    <span class="kw">return</span> res.end();</div><div class="ln ln21">  }</div><div class="ln ln22">  res.end(<span class="st">"ok"</span>);</div><div class="ln ln23">}).listen(<span class="nu">3000</span>, <span class="st">"localhost"</span>);</div></div></div><div class="con sm"><span class="cmd">$ node server.mjs</span></div><div class="note warn n1 lt">연습용 코드: 이름을 그냥 믿고, 횟수도 이 서버에만 적는다</div><div class="note n2 lt">실제로는 <b>로그인으로 확인한 계정</b>을 쓴다 (여러 대면 공용 저장소도)</div></div></div></section>
+<section id="sc-code_client" class="clip scene" data-start="343.490" data-duration="20.055" data-track-index="1"><div class="hd in"><div class="pill">STEP 4 · 직접 확인</div><h2 class="title">kim은 7번, lee는 1번</h2></div><div class="cols in"><div class="file big"><div class="fn">client.mjs</div><div class="code"><div class="ln ln0"><span class="kw">const</span> url = <span class="st">"http://localhost:3000"</span>;</div><div class="ln ln1">&nbsp;</div><div class="ln ln2"><span class="kw">async</span> <span class="kw">function</span> book(user) {</div><div class="ln ln3">  <span class="kw">const</span> res = <span class="kw">await</span> fetch(url, {</div><div class="ln ln4">    headers: { <span class="st">"x-user"</span>: user },</div><div class="ln ln5">  });</div><div class="ln ln6">  console.log(user, res.status);</div><div class="ln ln7">}</div><div class="ln ln8">&nbsp;</div><div class="ln ln9"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt; <span class="nu">7</span>; i++) {</div><div class="ln ln10">  <span class="kw">await</span> book(<span class="st">"kim"</span>);</div><div class="ln ln11">}</div><div class="ln ln12"><span class="kw">await</span> book(<span class="st">"lee"</span>);</div></div></div><div class="stack"><div class="con big"><span class="cmd">$ node client.mjs</span>
+<span class="o0 lt ok">kim 200</span>
+<span class="o1 lt ok">kim 200</span>
+<span class="o2 lt ok">kim 200</span>
+<span class="o3 lt ok">kim 200</span>
+<span class="o4 lt ok">kim 200</span>
+<span class="o5 lt red">kim 429</span>
+<span class="o6 lt red">kim 429</span>
+<span class="o7 lt ok">lee 200</span></div><div class="note n1 lt">횟수는 <b>사용자마다 따로</b> 센다</div></div></div></section>
+<section id="sc-bucket" class="clip scene" data-start="363.545" data-duration="34.191" data-track-index="1"><div class="hd in"><div class="pill">STEP 4 · 게이트웨이</div><h2 class="title">경계에 몰리는 빈틈과 토큰 버킷</h2></div><div class="cv in" style="height:650px"><svg width="1720" height="650"><g class="x29 lt"><polyline points="594,332 510,332" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="490,332 510,321 510,343" fill="#7ee08a"/></g><g class="x31 lt"><polyline points="490,437 574,437" fill="none" stroke="#f29111" stroke-width="5"/><polygon points="594,437 574,448 574,426" fill="#f29111"/></g></svg><div class="nd b x1 lt" style="left:60px;top:60px;width:796px;height:100px"></div><div class="nd b x2 lt" style="left:864px;top:60px;width:796px;height:100px"></div><div class="tx m x3 lt" style="left:60px;top:168px;width:200px">0초</div><div class="tx m rt x4 lt" style="left:530px;top:168px;width:320px">10초</div><div class="tx m rt x5 lt" style="left:1460px;top:168px;width:200px">20초</div><div class="tx b x6 lt" style="left:60px;top:10px;width:600px">첫 번째 10초: 5번까지</div><div class="tx b rt x7 lt" style="left:1060px;top:10px;width:600px">다음 10초: 다시 5번</div><div class="dot o x8 lt" style="left:74px;top:94px;width:32px;height:32px"></div><div class="dot o x9 lt" style="left:684px;top:94px;width:32px;height:32px"></div><div class="dot o x10 lt" style="left:724px;top:94px;width:32px;height:32px"></div><div class="dot o x11 lt" style="left:764px;top:94px;width:32px;height:32px"></div><div class="dot o x12 lt" style="left:804px;top:94px;width:32px;height:32px"></div><div class="dot o x13 lt" style="left:878px;top:94px;width:32px;height:32px"></div><div class="dot o x14 lt" style="left:918px;top:94px;width:32px;height:32px"></div><div class="dot o x15 lt" style="left:958px;top:94px;width:32px;height:32px"></div><div class="dot o x16 lt" style="left:998px;top:94px;width:32px;height:32px"></div><div class="dot o x17 lt" style="left:1038px;top:94px;width:32px;height:32px"></div><div class="nd r ghost x18 lt" style="left:660px;top:52px;width:460px;height:116px"></div><div class="tx r x19 lt" style="left:870px;top:172px;width:500px">짧은 순간에 9번</div><div class="nd b bk lt" style="left:60px;top:290px;width:420px;height:190px"></div><div class="nd coin c0 lt" style="left:82px;top:350px;width:68px;height:68px">T</div><div class="nd coin c1 lt" style="left:159px;top:350px;width:68px;height:68px">T</div><div class="nd coin c2 lt" style="left:236px;top:350px;width:68px;height:68px">T</div><div class="nd coin c3 lt" style="left:313px;top:350px;width:68px;height:68px">T</div><div class="nd coin c4 lt" style="left:390px;top:350px;width:68px;height:68px">T</div><div class="nd coin again lt" style="left:82px;top:350px;width:68px;height:68px">T</div><div class="tx c x27 lt" style="left:60px;top:492px;width:420px"><span class="term">토큰 버킷</span> 최대 5개</div><div class="nd g x28 lt" style="left:600px;top:290px;width:520px;height:85px"><span>2초마다 <b>1개</b>씩 채워짐</span></div><div class="nd o x30 lt" style="left:600px;top:395px;width:520px;height:85px">요청할 때마다 1개 사용</div><div class="nd r fill x32 lt" style="left:1200px;top:290px;width:460px;height:190px"><b>토큰이 없으면</b>막힌다</div><div class="nd b x33 lt" style="left:60px;top:555px;width:1060px;height:80px"><span>한꺼번에는 <b>통의 크기</b>만큼, 그 뒤로는 <b>채워지는 속도</b>만큼</span></div><div class="tx  x34 lt" style="left:1150px;top:575px;width:570px"><small>추가 확인에서 받은 토큰과는 다른 거예요</small></div></div></section>
+<section id="sc-who" class="clip scene" data-start="397.736" data-duration="34.911" data-track-index="1"><div class="hd in"><div class="pill">STEP 5 · 빈틈 메우기</div><h2 class="title">누구를 기준으로 셀까?</h2></div><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x7 lt"><polyline points="540,145 590,145" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="610,145 590,156 590,134" fill="#9aa6bd"/></g></svg><div class="nd  x1 lt" style="left:0px;top:10px;width:820px;height:270px"></div><div class="tx b x2 lt" style="left:30px;top:25px;width:760px">한 IP를 여러 사람이 함께 쓴다</div><div class="nd g p0 lt" style="left:40px;top:90px;width:110px;height:110px"><span class="ic">🙋</span></div><div class="nd g p1 lt" style="left:165px;top:90px;width:110px;height:110px"><span class="ic">🙋</span></div><div class="nd g p2 lt" style="left:290px;top:90px;width:110px;height:110px"><span class="ic">🙋</span></div><div class="nd g p3 lt" style="left:415px;top:90px;width:110px;height:110px"><span class="ic">🙋</span></div><div class="nd b x8 lt" style="left:620px;top:100px;width:180px;height:90px"><b>IP 1개</b></div><div class="tx r x9 lt" style="left:30px;top:220px;width:760px">한 사람 때문에 모두 막힐 수 있다</div><div class="nd  x10 lt" style="left:900px;top:10px;width:820px;height:270px"></div><div class="tx b x11 lt" style="left:930px;top:25px;width:760px">요청이 여러 IP에 흩어져 있다</div><div class="nd o x12 lt" style="left:940px;top:90px;width:135px;height:110px"><b>IP 1</b><small>2번</small></div><div class="nd o x13 lt" style="left:1092px;top:90px;width:135px;height:110px"><b>IP 2</b><small>2번</small></div><div class="nd o x14 lt" style="left:1244px;top:90px;width:135px;height:110px"><b>IP 3</b><small>2번</small></div><div class="nd o x15 lt" style="left:1396px;top:90px;width:135px;height:110px"><b>IP 4</b><small>2번</small></div><div class="nd o x16 lt" style="left:1548px;top:90px;width:135px;height:110px"><b>IP 5</b><small>2번</small></div><div class="tx r x17 lt" style="left:930px;top:220px;width:760px">IP마다 센 횟수는 적어 보인다</div><div class="nd b x18 lt" style="left:0px;top:320px;width:820px;height:120px"><span>로그인 전</span><b>IP: 넉넉하게 제한</b></div><div class="nd g fill x19 lt" style="left:900px;top:320px;width:820px;height:120px"><span>로그인 뒤</span><b>IP + 계정 기준을 더한다</b></div><div class="nd o x20 lt" style="left:0px;top:480px;width:1720px;height:120px"><span>나눠 세거나 집계가 늦어지면 <b>정해 둔 횟수를 넘겨 통과하기도 한다</b></span><small>횟수 제한은 정확한 상한이 아니라 목표에 가깝다</small></div></div></section>
+<section id="sc-tune" class="clip scene" data-start="432.647" data-duration="28.071" data-track-index="1"><div class="hd in"><div class="pill">STEP 5 · 빈틈 메우기</div><h2 class="title">진짜 손님을 막지 않게</h2></div><p class="desc in">새 규칙은 <b>먼저 기록만</b> 하고, 나중에 막는다</p><div class="cv in" style="height:600px"><svg width="1720" height="600"><g class="x3 lt"><polyline points="860,85 510,85" fill="none" stroke="#f29111" stroke-width="5"/><polygon points="490,85 510,74 510,96" fill="#f29111"/></g><g class="x4 lt"><polyline points="860,85 1210,85" fill="none" stroke="#ff5d5d" stroke-width="5"/><polygon points="1230,85 1210,96 1210,74" fill="#ff5d5d"/></g><g class="x8 lt"><polyline points="526,455 574,455" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="594,455 574,466 574,444" fill="#9aa6bd"/></g><g class="x10 lt"><polyline points="1126,455 1174,455" fill="none" stroke="#9aa6bd" stroke-width="5"/><polygon points="1194,455 1174,466 1174,444" fill="#9aa6bd"/></g></svg><div class="nd o x1 lt" style="left:0px;top:20px;width:480px;height:130px"><b>너무 느슨하면</b>매크로가 지나간다</div><div class="nd r x2 lt" style="left:1240px;top:20px;width:480px;height:130px"><b>너무 엄격하면</b>진짜 손님이 막힌다</div><div class="nd r fill x5 lt" style="left:0px;top:200px;width:1720px;height:110px"><span><span class="term">오탐</span> &nbsp;정상 요청을 수상하다고 잘못 막는 것</span></div><div class="nd b fill x6 lt" style="left:0px;top:370px;width:520px;height:170px"><b>1. 기록만 남긴다</b><small>막지 않고 며칠 지켜본다</small></div><div class="nd o fill x7 lt" style="left:600px;top:370px;width:520px;height:170px"><b>2. 규칙을 고친다</b><small>정상 손님이 걸리는지 확인한다</small></div><div class="nd g fill x9 lt" style="left:1200px;top:370px;width:520px;height:170px"><b>3. 실제로 막는다</b><small>확인이 끝난 규칙만 켠다</small></div></div></section>
+<section id="sc-origin" class="clip scene" data-start="460.718" data-duration="24.783" data-track-index="1"><div class="hd in"><div class="pill">STEP 5 · 빈틈 메우기</div><h2 class="title">뒷문 닫기: 원본 서버 직접 접속 막기</h2></div><div class="cv in" style="height:620px"><svg width="1720" height="620"><g class="x3"><polyline points="236,125 314,125" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="334,125 314,136 314,114" fill="#7ee08a"/></g><g class="x5"><polyline points="696,125 774,125" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="794,125 774,136 774,114" fill="#7ee08a"/></g><g class="x6"><polyline points="1156,125 1374,125" fill="none" stroke="#7ee08a" stroke-width="5"/><polygon points="1394,125 1374,136 1374,114" fill="#7ee08a"/></g><g class="by lt"><polyline points="115,216 115,290 1370,290" fill="none" stroke="#ff5d5d" stroke-width="5"/><polygon points="1390,290 1370,301 1370,279" fill="#ff5d5d"/></g></svg><div class="nd g x1" style="left:0px;top:40px;width:230px;height:170px"><span class="ic">🎫</span><b>요청</b></div><div class="nd b x2" style="left:340px;top:40px;width:350px;height:170px"><span class="ic">👮</span><b>CDN · 웹 방화벽</b></div><div class="nd b x4" style="left:800px;top:40px;width:350px;height:170px"><span class="ic">🛎️</span><b>API 게이트웨이</b></div><div class="nd  x7" style="left:1400px;top:40px;width:320px;height:300px"><span class="ic">🖥️</span><b>원본 서버</b></div><div class="tx r x9 lt" style="left:150px;top:305px;width:1000px">원본 서버의 IP로 직접 접속 = 앞의 관문을 건너뛴다</div><div class="nd r solid x10 lt" style="left:1170px;top:245px;width:200px;height:90px"><b>🔒 차단</b></div><div class="nd b fill x11 lt" style="left:0px;top:410px;width:820px;height:170px"><b>1. 바로 앞 관문의 연결만 허용</b><small>다른 곳에서 온 연결은 받지 않는다</small></div><div class="nd g fill x12 lt" style="left:900px;top:410px;width:820px;height:170px"><b>2. 우리 관문을 거쳤는지 인증</b><small>같은 CDN을 쓰는 남의 요청일 수도 있다</small></div></div></section>
+<section id="sc-walk" class="clip scene" data-start="485.501" data-duration="38.151" data-track-index="1"><div class="hd in"><div class="pill">따라가 보기</div><h2 class="title">네 가지 경우, 관문마다 다른 질문</h2></div><div class="cv in" style="height:650px"><svg width="1720" height="650"></svg><div class="nd b x1" style="left:520px;top:0px;width:225px;height:80px"><b>CDN</b></div><div class="nd none pole x2" style="left:628px;top:92px;width:9px;height:548px"></div><div class="nd b x3" style="left:760px;top:0px;width:225px;height:80px"><b>웹 방화벽</b></div><div class="nd none pole x4" style="left:868px;top:92px;width:9px;height:548px"></div><div class="nd b x5" style="left:1000px;top:0px;width:225px;height:80px"><b>추가 확인</b></div><div class="nd none pole x6" style="left:1108px;top:92px;width:9px;height:548px"></div><div class="nd b x7" style="left:1240px;top:0px;width:225px;height:80px"><b>게이트웨이</b></div><div class="nd none pole x8" style="left:1348px;top:92px;width:9px;height:548px"></div><div class="nd ghost x9" style="left:1480px;top:0px;width:225px;height:80px"><b>대기열</b></div><div class="nd r x10 lt" style="left:0px;top:110px;width:430px;height:105px"><b>1. SQL 인젝션 문구</b></div><div class="dot r q0 lt" style="left:453px;top:145px;width:34px;height:34px"></div><div class="nd r solid x12 lt" style="left:777px;top:122px;width:190px;height:80px"><b>✕ 차단</b></div><div class="nd o x13 lt" style="left:0px;top:245px;width:430px;height:105px"><b>2. 자동 프로그램 같음</b></div><div class="dot o q1 lt" style="left:453px;top:280px;width:34px;height:34px"></div><div class="nd r solid x15 lt" style="left:1017px;top:257px;width:190px;height:80px"><b>✕ 실패</b></div><div class="nd o x16 lt" style="left:0px;top:380px;width:430px;height:105px"><b>3. 쉬지 않고 7번 요청</b></div><div class="dot o q2 lt" style="left:453px;top:415px;width:34px;height:34px"></div><div class="nd r solid x18 lt" style="left:1257px;top:392px;width:190px;height:80px"><b>✕ 429</b></div><div class="nd g x19 lt" style="left:0px;top:515px;width:430px;height:105px"><b>4. 평범한 손님</b></div><div class="dot g q3 lt" style="left:453px;top:550px;width:34px;height:34px"></div><div class="nd g solid x21 lt" style="left:1540px;top:527px;width:160px;height:80px"><b>도착</b></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="523.652" data-duration="25.128" data-track-index="1"><div class="hd in"><div class="pill">정리</div><h2 class="title">입구에서 수상한 요청 막기</h2></div><div class="list in"><div class="row r0"><span class="no">1</span><b>CDN</b><span>요청을 나눠 받는다</span></div><div class="row r1"><span class="no">2</span><b>웹 방화벽</b><span>요청 내용을 검사한다</span></div><div class="row r2"><span class="no">3</span><b>봇 판단</b><span>자동 프로그램일 가능성을 본다</span></div><div class="row r3"><span class="no">4</span><b>API 게이트웨이</b><span>인증을 하고 횟수를 센다</span></div><div class="row r4"><span class="no">5</span><b>원본 서버</b><span>뒷문을 닫는다</span></div></div><div class="note n1 lt">완벽한 차단은 없다 → <b>여러 겹으로 걸러</b> 대기열로 보낸다</div><p class="cta lt">👍 구독 · 좋아요</p></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="3.069" data-track-index="2"><span>인기 공연의 예매가 열리는 순간을 떠올려 볼게요.</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="3.319" data-duration="2.985" data-track-index="2"><span>수많은 사람이 같은 시각에 예매 버튼을 눌러요.</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="6.304" data-duration="3.172" data-track-index="2"><span>그런데 그 사이에는 사람이 아닌 요청도 섞여 있어요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="9.476" data-duration="1.511" data-track-index="2"><span>자동으로 예매하는 프로그램,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="10.987" data-duration="1.894" data-track-index="2"><span>매크로가 보낸 요청이에요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="12.881" data-duration="1.987" data-track-index="2"><span>이 요청을 모두 서버까지 들여보내면,</span></div>
+<div id="cap-hook-6" class="clip cap" data-start="14.868" data-duration="2.920" data-track-index="2"><span>서버는 진짜 손님을 받기도 전에 지쳐 버려요.</span></div>
+<div id="cap-hook-7" class="clip cap" data-start="17.787" data-duration="3.284" data-track-index="2"><span>그래서 큰 서비스는 입구에서부터 요청을 살펴봐요.</span></div>
+<div id="cap-hook-8" class="clip cap" data-start="21.071" data-duration="1.716" data-track-index="2"><span>오늘은 요청 하나를 따라가면서,</span></div>
+<div id="cap-hook-9" class="clip cap" data-start="22.787" data-duration="2.543" data-track-index="2"><span>입구에서 어떤 일이 일어나는지 볼게요.</span></div>
+<div id="cap-map-0" class="clip cap" data-start="25.705" data-duration="1.875" data-track-index="2"><span>먼저 전체 지도예요.</span></div>
+<div id="cap-map-1" class="clip cap" data-start="27.580" data-duration="2.948" data-track-index="2"><span>오늘 볼 구조에서는, 요청이 씨디엔, 웹 방화벽,</span></div>
+<div id="cap-map-2" class="clip cap" data-start="30.528" data-duration="3.368" data-track-index="2"><span>에이피아이 게이트웨이를 차례로 지나서 대기열에 도착해요.</span></div>
+<div id="cap-map-3" class="clip cap" data-start="33.895" data-duration="2.761" data-track-index="2"><span>대기열은 통과한 사람을 줄 세우는 곳이에요.</span></div>
+<div id="cap-map-4" class="clip cap" data-start="36.656" data-duration="2.080" data-track-index="2"><span>오늘은 그 앞까지만 다뤄요.</span></div>
+<div id="cap-map-5" class="clip cap" data-start="38.737" data-duration="2.360" data-track-index="2"><span>입구가 하는 일은 크게 두 가지예요.</span></div>
+<div id="cap-map-6" class="clip cap" data-start="41.097" data-duration="1.987" data-track-index="2"><span>하나는 몰려온 요청을 나눠 받는 일이고,</span></div>
+<div id="cap-map-7" class="clip cap" data-start="43.084" data-duration="2.770" data-track-index="2"><span>다른 하나는 수상한 요청을 골라내는 일이에요.</span></div>
+<div id="cap-map-8" class="clip cap" data-start="45.854" data-duration="1.651" data-track-index="2"><span>씨디엔은 주로 나눠 받고,</span></div>
+<div id="cap-map-9" class="clip cap" data-start="47.505" data-duration="2.743" data-track-index="2"><span>웹 방화벽과 게이트웨이는 주로 골라내요.</span></div>
+<div id="cap-map-10" class="clip cap" data-start="50.248" data-duration="3.069" data-track-index="2"><span>실제로는 씨디엔과 웹 방화벽이 같은 곳에서 함께 돌고,</span></div>
+<div id="cap-map-11" class="clip cap" data-start="53.317" data-duration="1.847" data-track-index="2"><span>캐시에서 응답을 찾기 전에 웹 방화벽이</span></div>
+<div id="cap-map-12" class="clip cap" data-start="55.164" data-duration="2.183" data-track-index="2"><span>먼저 검사하는 경우가 많아요.</span></div>
+<div id="cap-map-13" class="clip cap" data-start="57.347" data-duration="2.822" data-track-index="2"><span>여기서는 역할별로 나눠서 차례로 볼게요.</span></div>
+<div id="cap-cdn-0" class="clip cap" data-start="60.544" data-duration="2.192" data-track-index="2"><span>첫 번째 관문은 씨디엔이에요.</span></div>
+<div id="cap-cdn-1" class="clip cap" data-start="62.736" data-duration="2.341" data-track-index="2"><span>여러 지역의 서버에 콘텐츠의 복사본을 두고,</span></div>
+<div id="cap-cdn-2" class="clip cap" data-start="65.078" data-duration="2.938" data-track-index="2"><span>사용자와 가까운 곳에서 전해 주는 서비스예요.</span></div>
+<div id="cap-cdn-3" class="clip cap" data-start="68.016" data-duration="2.948" data-track-index="2"><span>과자 공장과 동네 편의점을 생각하면 쉬워요.</span></div>
+<div id="cap-cdn-4" class="clip cap" data-start="70.964" data-duration="2.481" data-track-index="2"><span>과자를 살 때마다 멀리 있는 공장까지 간다면,</span></div>
+<div id="cap-cdn-5" class="clip cap" data-start="73.445" data-duration="2.388" data-track-index="2"><span>길도 멀고 공장 앞도 붐벼요.</span></div>
+<div id="cap-cdn-6" class="clip cap" data-start="75.833" data-duration="2.267" data-track-index="2"><span>대신 가까운 편의점에 과자를 가져다 두면,</span></div>
+<div id="cap-cdn-7" class="clip cap" data-start="78.100" data-duration="2.649" data-track-index="2"><span>손님은 금방 사고 공장은 한가해져요.</span></div>
+<div id="cap-cdn-8" class="clip cap" data-start="80.749" data-duration="1.735" data-track-index="2"><span>여기서 공장이 원본 서버이고,</span></div>
+<div id="cap-cdn-9" class="clip cap" data-start="82.484" data-duration="1.978" data-track-index="2"><span>편의점이 씨디엔 서버예요.</span></div>
+<div id="cap-cdn-10" class="clip cap" data-start="84.462" data-duration="2.090" data-track-index="2"><span>공연 포스터나 좌석 배치도 그림처럼,</span></div>
+<div id="cap-cdn-11" class="clip cap" data-start="86.551" data-duration="3.897" data-track-index="2"><span>누구에게나 똑같은 파일은 편의점에서 바로 건네줄 수 있어요.</span></div>
+<div id="cap-anycast-0" class="clip cap" data-start="90.823" data-duration="3.125" data-track-index="2"><span>그런데 요청은 어떻게 가까운 서버를 찾아갈까요?</span></div>
+<div id="cap-anycast-1" class="clip cap" data-start="93.948" data-duration="2.565" data-track-index="2"><span>많이 쓰는 방법 하나가 애니캐스트예요.</span></div>
+<div id="cap-anycast-2" class="clip cap" data-start="96.513" data-duration="3.694" data-track-index="2"><span>여러 곳에 있는 서버가 같은 아이피 주소를 함께 쓰는 방식이에요.</span></div>
+<div id="cap-anycast-3" class="clip cap" data-start="100.207" data-duration="2.108" data-track-index="2"><span>어디서 걸어도 번호는 일일이로 같지만,</span></div>
+<div id="cap-anycast-4" class="clip cap" data-start="102.316" data-duration="2.882" data-track-index="2"><span>가까운 상황실이 전화를 받는 것과 비슷해요.</span></div>
+<div id="cap-anycast-5" class="clip cap" data-start="105.198" data-duration="2.733" data-track-index="2"><span>다만 여기서 가깝다는 건 지도 위의 거리가 아니라,</span></div>
+<div id="cap-anycast-6" class="clip cap" data-start="107.931" data-duration="2.304" data-track-index="2"><span>네트워크 경로를 기준으로 한 거예요.</span></div>
+<div id="cap-anycast-7" class="clip cap" data-start="110.235" data-duration="1.520" data-track-index="2"><span>이렇게 하면 여러 지역에서 공격이</span></div>
+<div id="cap-anycast-8" class="clip cap" data-start="111.756" data-duration="1.772" data-track-index="2"><span>몰려와도 여러 곳이 나눠 받아서,</span></div>
+<div id="cap-anycast-9" class="clip cap" data-start="113.528" data-duration="2.351" data-track-index="2"><span>한 서버가 전부 떠안지 않아도 돼요.</span></div>
+<div id="cap-cache-0" class="clip cap" data-start="116.254" data-duration="2.052" data-track-index="2"><span>다시 편의점으로 가 볼게요.</span></div>
+<div id="cap-cache-1" class="clip cap" data-start="118.306" data-duration="2.929" data-track-index="2"><span>편의점에는 음식을 넣어 둘 냉장고가 있어요.</span></div>
+<div id="cap-cache-2" class="clip cap" data-start="121.235" data-duration="1.763" data-track-index="2"><span>이렇게 한 번 받아 둔 것을 보관했다가</span></div>
+<div id="cap-cache-3" class="clip cap" data-start="122.998" data-duration="2.229" data-track-index="2"><span>다시 쓰는 것을 캐시라고 해요.</span></div>
+<div id="cap-cache-4" class="clip cap" data-start="125.228" data-duration="3.778" data-track-index="2"><span>보통 첫 요청이 왔을 때 원본 서버에서 받아 와서 넣어 둬요.</span></div>
+<div id="cap-cache-5" class="clip cap" data-start="129.006" data-duration="2.146" data-track-index="2"><span>냉장고 속 음식에 유통기한이 있듯이,</span></div>
+<div id="cap-cache-6" class="clip cap" data-start="131.151" data-duration="2.127" data-track-index="2"><span>캐시에도 유효 시간이 있어요.</span></div>
+<div id="cap-cache-7" class="clip cap" data-start="133.278" data-duration="2.015" data-track-index="2"><span>이걸 티티엘이라고 불러요.</span></div>
+<div id="cap-cache-8" class="clip cap" data-start="135.293" data-duration="3.666" data-track-index="2"><span>시간이 지나면 원본 서버에 다시 확인하거나 새로 받아 와요.</span></div>
+<div id="cap-cache-9" class="clip cap" data-start="138.959" data-duration="2.882" data-track-index="2"><span>그런데 모든 것을 냉장고에 넣을 수는 없어요.</span></div>
+<div id="cap-cache-10" class="clip cap" data-start="141.842" data-duration="1.287" data-track-index="2"><span>지금 남은 좌석이나,</span></div>
+<div id="cap-cache-11" class="clip cap" data-start="143.129" data-duration="1.539" data-track-index="2"><span>내 예매 결과는 사람마다,</span></div>
+<div id="cap-cache-12" class="clip cap" data-start="144.668" data-duration="1.595" data-track-index="2"><span>순간마다 달라요.</span></div>
+<div id="cap-cache-13" class="clip cap" data-start="146.263" data-duration="2.463" data-track-index="2"><span>그래서 예매 요청은 보통 캐시로 답하지 않고,</span></div>
+<div id="cap-cache-14" class="clip cap" data-start="148.726" data-duration="1.772" data-track-index="2"><span>안쪽 서버까지 보내요.</span></div>
+<div id="cap-cache-15" class="clip cap" data-start="150.498" data-duration="2.341" data-track-index="2"><span>이런 요청은 서버의 힘을 직접 쓰기 때문에,</span></div>
+<div id="cap-cache-16" class="clip cap" data-start="152.840" data-duration="2.774" data-track-index="2"><span>수상한 요청을 골라내는 일이 더 중요해요.</span></div>
+<div id="cap-waf-0" class="clip cap" data-start="155.989" data-duration="2.631" data-track-index="2"><span>이제 수상한 요청을 골라낼 차례예요.</span></div>
+<div id="cap-waf-1" class="clip cap" data-start="158.620" data-duration="1.614" data-track-index="2"><span>두 번째 관문은 웹 방화벽,</span></div>
+<div id="cap-waf-2" class="clip cap" data-start="160.233" data-duration="1.698" data-track-index="2"><span>줄여서 와프라고 해요.</span></div>
+<div id="cap-waf-3" class="clip cap" data-start="161.931" data-duration="3.228" data-track-index="2"><span>건물 입구에서 가방을 확인하는 경비원과 비슷해요.</span></div>
+<div id="cap-waf-4" class="clip cap" data-start="165.159" data-duration="4.058" data-track-index="2"><span>일반적인 네트워크 방화벽은 주로 아이피 주소와 포트 번호를 봐요.</span></div>
+<div id="cap-waf-5" class="clip cap" data-start="169.217" data-duration="1.912" data-track-index="2"><span>웹 방화벽은 한 걸음 더 들어가서,</span></div>
+<div id="cap-waf-6" class="clip cap" data-start="171.129" data-duration="2.118" data-track-index="2"><span>요청에 적힌 내용까지 읽어요.</span></div>
+<div id="cap-waf-7" class="clip cap" data-start="173.246" data-duration="2.864" data-track-index="2"><span>그리고 미리 정해 둔 규칙과 하나씩 비교해요.</span></div>
+<div id="cap-waf-8" class="clip cap" data-start="176.110" data-duration="3.172" data-track-index="2"><span>예를 들어 입력 칸에 데이터베이스 명령을 몰래 끼워 넣는 공격을,</span></div>
+<div id="cap-waf-9" class="clip cap" data-start="179.282" data-duration="2.043" data-track-index="2"><span>에스큐엘 인젝션이라고 해요.</span></div>
+<div id="cap-waf-10" class="clip cap" data-start="181.325" data-duration="2.873" data-track-index="2"><span>이런 알려진 공격 패턴과 맞는 요청을 막아요.</span></div>
+<div id="cap-waf-11" class="clip cap" data-start="184.198" data-duration="2.015" data-track-index="2"><span>규칙에 걸리면 바로 막을 수도 있고,</span></div>
+<div id="cap-waf-12" class="clip cap" data-start="186.213" data-duration="2.920" data-track-index="2"><span>기록만 남기거나 추가 확인을 시킬 수도 있어요.</span></div>
+<div id="cap-bot-0" class="clip cap" data-start="189.508" data-duration="2.313" data-track-index="2"><span>그런데 매크로는 조금 까다로워요.</span></div>
+<div id="cap-bot-1" class="clip cap" data-start="191.821" data-duration="1.660" data-track-index="2"><span>매크로가 보내는 예매 요청은,</span></div>
+<div id="cap-bot-2" class="clip cap" data-start="193.482" data-duration="3.144" data-track-index="2"><span>내용만 보면 사람이 보낸 것과 똑같을 수 있거든요.</span></div>
+<div id="cap-bot-3" class="clip cap" data-start="196.626" data-duration="3.050" data-track-index="2"><span>공격 문구가 없으니 규칙표로는 잘 안 걸려요.</span></div>
+<div id="cap-bot-4" class="clip cap" data-start="199.676" data-duration="1.940" data-track-index="2"><span>그래서 이번에는 무엇을 보냈는지보다,</span></div>
+<div id="cap-bot-5" class="clip cap" data-start="201.616" data-duration="1.828" data-track-index="2"><span>어떻게 보냈는지를 봐요.</span></div>
+<div id="cap-bot-6" class="clip cap" data-start="203.445" data-duration="1.474" data-track-index="2"><span>브라우저가 평소와 다른지,</span></div>
+<div id="cap-bot-7" class="clip cap" data-start="204.918" data-duration="2.668" data-track-index="2"><span>움직임이 지나치게 일정한지 같은 여러 신호를 모아서,</span></div>
+<div id="cap-bot-8" class="clip cap" data-start="207.586" data-duration="2.696" data-track-index="2"><span>자동 프로그램일 가능성을 점수로 매겨요.</span></div>
+<div id="cap-bot-9" class="clip cap" data-start="210.282" data-duration="2.090" data-track-index="2"><span>확정이 아니라 가능성이에요.</span></div>
+<div id="cap-bot-10" class="clip cap" data-start="212.372" data-duration="2.836" data-track-index="2"><span>또 자동 프로그램이 모두 나쁜 것도 아니에요.</span></div>
+<div id="cap-bot-11" class="clip cap" data-start="215.208" data-duration="2.351" data-track-index="2"><span>검색 엔진의 로봇처럼 정체를 밝히고 규칙을</span></div>
+<div id="cap-bot-12" class="clip cap" data-start="217.558" data-duration="2.814" data-track-index="2"><span>지키는 봇은 따로 구분해서 통과시키기도 해요.</span></div>
+<div id="cap-challenge-0" class="clip cap" data-start="220.747" data-duration="2.276" data-track-index="2"><span>점수가 애매하면 어떻게 할까요?</span></div>
+<div id="cap-challenge-1" class="clip cap" data-start="223.023" data-duration="2.799" data-track-index="2"><span>바로 막으면 진짜 손님이 쫓겨날 수 있어요.</span></div>
+<div id="cap-challenge-2" class="clip cap" data-start="225.822" data-duration="1.856" data-track-index="2"><span>그래서 한 번 더 확인해요.</span></div>
+<div id="cap-challenge-3" class="clip cap" data-start="227.678" data-duration="2.369" data-track-index="2"><span>예전에는 그림을 고르는 캡차를 많이 썼는데,</span></div>
+<div id="cap-challenge-4" class="clip cap" data-start="230.047" data-duration="2.183" data-track-index="2"><span>요즘은 기계도 잘 풀고 사람은 불편해서,</span></div>
+<div id="cap-challenge-5" class="clip cap" data-start="232.230" data-duration="3.125" data-track-index="2"><span>브라우저가 뒤에서 조용히 확인하는 방식을 많이 써요.</span></div>
+<div id="cap-challenge-6" class="clip cap" data-start="235.355" data-duration="3.349" data-track-index="2"><span>확인을 통과하면 브라우저는 토큰이라는 확인표를 받아요.</span></div>
+<div id="cap-challenge-7" class="clip cap" data-start="238.704" data-duration="2.882" data-track-index="2"><span>그리고 예매 요청에 이 확인표를 붙여서 보내요.</span></div>
+<div id="cap-challenge-8" class="clip cap" data-start="241.587" data-duration="2.239" data-track-index="2"><span>여기서 꼭 지켜야 할 게 있어요.</span></div>
+<div id="cap-challenge-9" class="clip cap" data-start="243.825" data-duration="3.395" data-track-index="2"><span>확인표가 진짜인지는 반드시 서버가 검사해야 해요.</span></div>
+<div id="cap-challenge-10" class="clip cap" data-start="247.221" data-duration="2.649" data-track-index="2"><span>화면에 확인 창만 띄워 놓고 서버가 검사하지 않으면,</span></div>
+<div id="cap-challenge-11" class="clip cap" data-start="249.870" data-duration="2.584" data-track-index="2"><span>아무 글자나 적어 보내도 통과되거든요.</span></div>
+<div id="cap-challenge-12" class="clip cap" data-start="252.454" data-duration="1.950" data-track-index="2"><span>확인표는 짧은 시간만 쓸 수 있고,</span></div>
+<div id="cap-challenge-13" class="clip cap" data-start="254.404" data-duration="2.967" data-track-index="2"><span>한 번 쓰면 다시 쓸 수 없게 만드는 것이 좋아요.</span></div>
+<div id="cap-auth-0" class="clip cap" data-start="257.746" data-duration="2.612" data-track-index="2"><span>세 번째 관문은 에이피아이 게이트웨이예요.</span></div>
+<div id="cap-auth-1" class="clip cap" data-start="260.358" data-duration="2.080" data-track-index="2"><span>여러 서버로 가는 요청을 한곳에서 받아서,</span></div>
+<div id="cap-auth-2" class="clip cap" data-start="262.438" data-duration="2.649" data-track-index="2"><span>알맞은 서버로 보내 주는 정문 안내소예요.</span></div>
+<div id="cap-auth-3" class="clip cap" data-start="265.087" data-duration="2.631" data-track-index="2"><span>안내소가 맡을 수 있는 첫 번째 일은 출입증 확인,</span></div>
+<div id="cap-auth-4" class="clip cap" data-start="267.718" data-duration="1.978" data-track-index="2"><span>정확한 말로는 인증이에요.</span></div>
+<div id="cap-auth-5" class="clip cap" data-start="269.696" data-duration="1.269" data-track-index="2"><span>로그인한 사용자인지,</span></div>
+<div id="cap-auth-6" class="clip cap" data-start="270.964" data-duration="2.705" data-track-index="2"><span>출입증의 기한이 지나지 않았는지 확인해요.</span></div>
+<div id="cap-auth-7" class="clip cap" data-start="273.669" data-duration="3.675" data-track-index="2"><span>출입증이 없거나 잘못됐으면 사공일 응답으로 돌려보내요.</span></div>
+<div id="cap-auth-8" class="clip cap" data-start="277.345" data-duration="1.875" data-track-index="2"><span>안쪽의 서버들이 저마다 똑같은 검사를</span></div>
+<div id="cap-auth-9" class="clip cap" data-start="279.220" data-duration="2.174" data-track-index="2"><span>되풀이하는 일을 줄일 수 있어요.</span></div>
+<div id="cap-auth-10" class="clip cap" data-start="281.393" data-duration="2.659" data-track-index="2"><span>다만 이 사람이 이 예매를 취소해도 되는지처럼,</span></div>
+<div id="cap-auth-11" class="clip cap" data-start="284.052" data-duration="3.334" data-track-index="2"><span>권한을 확인하는 인가는 안쪽 서버에서도 꼭 해야 해요.</span></div>
+<div id="cap-limit-0" class="clip cap" data-start="287.761" data-duration="2.416" data-track-index="2"><span>출입증이 진짜여도 끝이 아니에요.</span></div>
+<div id="cap-limit-1" class="clip cap" data-start="290.177" data-duration="3.106" data-track-index="2"><span>로그인한 계정으로 매크로를 돌릴 수도 있으니까요.</span></div>
+<div id="cap-limit-2" class="clip cap" data-start="293.283" data-duration="2.099" data-track-index="2"><span>그래서 안내소는 횟수도 세요.</span></div>
+<div id="cap-limit-3" class="clip cap" data-start="295.382" data-duration="3.451" data-track-index="2"><span>정해진 시간 동안 너무 많이 요청하면 잠시 막는 거예요.</span></div>
+<div id="cap-limit-4" class="clip cap" data-start="298.834" data-duration="1.334" data-track-index="2"><span>이걸 요청 횟수 제한,</span></div>
+<div id="cap-limit-5" class="clip cap" data-start="300.168" data-duration="2.220" data-track-index="2"><span>영어로 레이트 리미팅이라고 해요.</span></div>
+<div id="cap-limit-6" class="clip cap" data-start="302.388" data-duration="1.623" data-track-index="2"><span>이때 보내는 응답이 사이구,</span></div>
+<div id="cap-limit-7" class="clip cap" data-start="304.011" data-duration="2.080" data-track-index="2"><span>요청이 너무 많다는 뜻이에요.</span></div>
+<div id="cap-limit-8" class="clip cap" data-start="306.091" data-duration="1.987" data-track-index="2"><span>리트라이 애프터라는 헤더를 함께 보내면,</span></div>
+<div id="cap-limit-9" class="clip cap" data-start="308.078" data-duration="2.747" data-track-index="2"><span>몇 초 뒤에 다시 오라고 알려 줄 수도 있어요.</span></div>
+<div id="cap-code_server-0" class="clip cap" data-start="311.200" data-duration="1.903" data-track-index="2"><span>직접 만들어 볼게요.</span></div>
+<div id="cap-code_server-1" class="clip cap" data-start="313.103" data-duration="2.929" data-track-index="2"><span>내 컴퓨터에서만 도는 작은 노드 서버예요.</span></div>
+<div id="cap-code_server-2" class="clip cap" data-start="316.032" data-duration="1.670" data-track-index="2"><span>규칙은 간단해요.</span></div>
+<div id="cap-code_server-3" class="clip cap" data-start="317.702" data-duration="3.349" data-track-index="2"><span>한 사람이 십 초 동안 다섯 번까지만 요청할 수 있어요.</span></div>
+<div id="cap-code_server-4" class="clip cap" data-start="321.051" data-duration="3.591" data-track-index="2"><span>먼저 사용자마다 시작 시각과 횟수를 적어 둘 표를 만들어요.</span></div>
+<div id="cap-code_server-5" class="clip cap" data-start="324.642" data-duration="1.987" data-track-index="2"><span>요청이 오면 그 사람의 줄을 찾고,</span></div>
+<div id="cap-code_server-6" class="clip cap" data-start="326.629" data-duration="2.938" data-track-index="2"><span>줄이 없거나 십 초가 지났으면 새로 시작해요.</span></div>
+<div id="cap-code_server-7" class="clip cap" data-start="329.568" data-duration="1.987" data-track-index="2"><span>그리고 횟수를 하나 올려요.</span></div>
+<div id="cap-code_server-8" class="clip cap" data-start="331.554" data-duration="1.903" data-track-index="2"><span>다섯 번을 넘었으면 사이구와 함께,</span></div>
+<div id="cap-code_server-9" class="clip cap" data-start="333.457" data-duration="2.453" data-track-index="2"><span>몇 초 뒤에 다시 오면 되는지 알려 줘요.</span></div>
+<div id="cap-code_server-10" class="clip cap" data-start="335.911" data-duration="2.444" data-track-index="2"><span>넘지 않았으면 정상으로 응답해요.</span></div>
+<div id="cap-code_server-11" class="clip cap" data-start="338.355" data-duration="2.024" data-track-index="2"><span>예제라서 이름을 헤더로 그냥 받았지만,</span></div>
+<div id="cap-code_server-12" class="clip cap" data-start="340.379" data-duration="2.861" data-track-index="2"><span>실제로는 로그인으로 확인한 계정을 써야 해요.</span></div>
+<div id="cap-code_client-0" class="clip cap" data-start="343.615" data-duration="1.922" data-track-index="2"><span>이제 요청을 보내 볼게요.</span></div>
+<div id="cap-code_client-1" class="clip cap" data-start="345.537" data-duration="2.155" data-track-index="2"><span>김 씨가 쉬지 않고 일곱 번 요청하고,</span></div>
+<div id="cap-code_client-2" class="clip cap" data-start="347.692" data-duration="2.099" data-track-index="2"><span>이어서 이 씨가 한 번 요청해요.</span></div>
+<div id="cap-code_client-3" class="clip cap" data-start="349.790" data-duration="1.474" data-track-index="2"><span>결과를 볼까요?</span></div>
+<div id="cap-code_client-4" class="clip cap" data-start="351.264" data-duration="3.470" data-track-index="2"><span>김 씨의 요청은 다섯 번째까지 이백, 정상이에요.</span></div>
+<div id="cap-code_client-5" class="clip cap" data-start="354.734" data-duration="3.069" data-track-index="2"><span>여섯 번째와 일곱 번째는 사이구로 막혔어요.</span></div>
+<div id="cap-code_client-6" class="clip cap" data-start="357.803" data-duration="2.901" data-track-index="2"><span>그런데 바로 뒤에 온 이 씨는 이백을 받았어요.</span></div>
+<div id="cap-code_client-7" class="clip cap" data-start="360.705" data-duration="2.590" data-track-index="2"><span>사용자마다 횟수를 따로 세기 때문이에요.</span></div>
+<div id="cap-bucket-0" class="clip cap" data-start="363.670" data-duration="2.519" data-track-index="2"><span>그런데 이 방법에는 빈틈이 있어요.</span></div>
+<div id="cap-bucket-1" class="clip cap" data-start="366.189" data-duration="1.241" data-track-index="2"><span>김 씨가 처음에 한 번,</span></div>
+<div id="cap-bucket-2" class="clip cap" data-start="367.429" data-duration="3.125" data-track-index="2"><span>십 초가 끝나기 직전에 네 번 요청했다고 해 볼게요.</span></div>
+<div id="cap-bucket-3" class="clip cap" data-start="370.554" data-duration="3.815" data-track-index="2"><span>곧바로 새로운 십 초가 시작되면 다시 다섯 번을 쓸 수 있어요.</span></div>
+<div id="cap-bucket-4" class="clip cap" data-start="374.370" data-duration="3.013" data-track-index="2"><span>그러면 아주 짧은 순간에 아홉 번이 몰려요.</span></div>
+<div id="cap-bucket-5" class="clip cap" data-start="377.383" data-duration="3.032" data-track-index="2"><span>이런 쏠림을 줄이는 방법 하나가 토큰 버킷이에요.</span></div>
+<div id="cap-bucket-6" class="clip cap" data-start="380.414" data-duration="3.032" data-track-index="2"><span>동전이 최대 다섯 개 들어가는 통을 떠올려 보세요.</span></div>
+<div id="cap-bucket-7" class="clip cap" data-start="383.446" data-duration="2.155" data-track-index="2"><span>이 동전을 토큰이라고 불러요.</span></div>
+<div id="cap-bucket-8" class="clip cap" data-start="385.601" data-duration="2.705" data-track-index="2"><span>토큰은 이 초마다 하나씩 다시 채워져요.</span></div>
+<div id="cap-bucket-9" class="clip cap" data-start="388.306" data-duration="1.735" data-track-index="2"><span>요청할 때마다 토큰을 하나 쓰고,</span></div>
+<div id="cap-bucket-10" class="clip cap" data-start="390.041" data-duration="1.819" data-track-index="2"><span>토큰이 없으면 막혀요.</span></div>
+<div id="cap-bucket-11" class="clip cap" data-start="391.860" data-duration="3.144" data-track-index="2"><span>그래서 한꺼번에 보낼 수 있는 요청은 통의 크기를 넘지 않고,</span></div>
+<div id="cap-bucket-12" class="clip cap" data-start="395.004" data-duration="2.482" data-track-index="2"><span>그 뒤로는 채워지는 속도에 맞춰져요.</span></div>
+<div id="cap-who-0" class="clip cap" data-start="397.861" data-duration="2.186" data-track-index="2"><span>횟수를 셀 때 가장 어려운 질문은,</span></div>
+<div id="cap-who-1" class="clip cap" data-start="400.047" data-duration="1.956" data-track-index="2"><span>누구를 기준으로 세느냐예요.</span></div>
+<div id="cap-who-2" class="clip cap" data-start="402.003" data-duration="2.416" data-track-index="2"><span>가장 쉬운 기준은 아이피 주소예요.</span></div>
+<div id="cap-who-3" class="clip cap" data-start="404.419" data-duration="1.231" data-track-index="2"><span>하지만 회사나 학교,</span></div>
+<div id="cap-who-4" class="clip cap" data-start="405.650" data-duration="3.619" data-track-index="2"><span>이동통신망에서는 여러 사람이 주소 하나를 함께 쓰기도 해요.</span></div>
+<div id="cap-who-5" class="clip cap" data-start="409.270" data-duration="1.129" data-track-index="2"><span>주소만 보고 세면,</span></div>
+<div id="cap-who-6" class="clip cap" data-start="410.398" data-duration="3.750" data-track-index="2"><span>한 사람 때문에 같은 주소를 쓰는 다른 사람까지 막힐 수 있어요.</span></div>
+<div id="cap-who-7" class="clip cap" data-start="414.148" data-duration="2.062" data-track-index="2"><span>반대로 요청이 여러 주소에 흩어져 있으면,</span></div>
+<div id="cap-who-8" class="clip cap" data-start="416.210" data-duration="2.155" data-track-index="2"><span>주소마다 센 횟수는 적어 보여요.</span></div>
+<div id="cap-who-9" class="clip cap" data-start="418.365" data-duration="2.509" data-track-index="2"><span>그래서 로그인 전에는 주소를 넉넉하게 제한하고,</span></div>
+<div id="cap-who-10" class="clip cap" data-start="420.874" data-duration="2.062" data-track-index="2"><span>로그인 뒤에는 계정 기준을 더하는 식으로,</span></div>
+<div id="cap-who-11" class="clip cap" data-start="422.936" data-duration="1.800" data-track-index="2"><span>여러 기준을 함께 써요.</span></div>
+<div id="cap-who-12" class="clip cap" data-start="424.736" data-duration="3.097" data-track-index="2"><span>그리고 이 숫자는 칼같이 정확하지 않을 수 있어요.</span></div>
+<div id="cap-who-13" class="clip cap" data-start="427.833" data-duration="2.118" data-track-index="2"><span>여러 곳에서 나눠 세거나 집계가 늦어지면,</span></div>
+<div id="cap-who-14" class="clip cap" data-start="429.951" data-duration="2.446" data-track-index="2"><span>정해 둔 횟수를 넘겨 통과하기도 해요.</span></div>
+<div id="cap-tune-0" class="clip cap" data-start="432.772" data-duration="1.459" data-track-index="2"><span>누구를 셀지 정했다면,</span></div>
+<div id="cap-tune-1" class="clip cap" data-start="434.231" data-duration="2.655" data-track-index="2"><span>이제 얼마나 엄격하게 막을지 정해야 해요.</span></div>
+<div id="cap-tune-2" class="clip cap" data-start="436.886" data-duration="1.772" data-track-index="2"><span>너무 느슨하면 매크로가 지나가고,</span></div>
+<div id="cap-tune-3" class="clip cap" data-start="438.658" data-duration="2.481" data-track-index="2"><span>너무 엄격하면 진짜 손님이 막혀요.</span></div>
+<div id="cap-tune-4" class="clip cap" data-start="441.140" data-duration="3.386" data-track-index="2"><span>정상 요청을 수상하다고 잘못 막는 것을 오탐이라고 해요.</span></div>
+<div id="cap-tune-5" class="clip cap" data-start="444.526" data-duration="1.744" data-track-index="2"><span>예매 날에 손님이 오탐으로 막히면,</span></div>
+<div id="cap-tune-6" class="clip cap" data-start="446.270" data-duration="2.285" data-track-index="2"><span>그 자리는 다시 돌려주기 어려워요.</span></div>
+<div id="cap-tune-7" class="clip cap" data-start="448.556" data-duration="2.211" data-track-index="2"><span>그래서 새 규칙은 처음부터 막지 않고,</span></div>
+<div id="cap-tune-8" class="clip cap" data-start="450.766" data-duration="2.043" data-track-index="2"><span>먼저 기록만 남기게 해 봐요.</span></div>
+<div id="cap-tune-9" class="clip cap" data-start="452.809" data-duration="2.351" data-track-index="2"><span>며칠 동안 어떤 요청이 걸리는지 살펴보고,</span></div>
+<div id="cap-tune-10" class="clip cap" data-start="455.160" data-duration="2.901" data-track-index="2"><span>정상 손님이 섞여 있으면 규칙을 고쳐요.</span></div>
+<div id="cap-tune-11" class="clip cap" data-start="458.061" data-duration="2.407" data-track-index="2"><span>그런 다음에 실제로 막기 시작해요.</span></div>
+<div id="cap-origin-0" class="clip cap" data-start="460.843" data-duration="2.491" data-track-index="2"><span>마지막으로 놓치기 쉬운 곳이 있어요.</span></div>
+<div id="cap-origin-1" class="clip cap" data-start="463.334" data-duration="3.629" data-track-index="2"><span>정문을 아무리 잘 지켜도 뒷문이 열려 있으면 소용이 없겠죠.</span></div>
+<div id="cap-origin-2" class="clip cap" data-start="466.962" data-duration="3.965" data-track-index="2"><span>여기서 뒷문은 원본 서버의 아이피 주소로 직접 접속하는 길이에요.</span></div>
+<div id="cap-origin-3" class="clip cap" data-start="470.927" data-duration="1.819" data-track-index="2"><span>누군가 그 주소로 곧장 요청하면,</span></div>
+<div id="cap-origin-4" class="clip cap" data-start="472.746" data-duration="2.323" data-track-index="2"><span>앞에 세운 관문을 건너뛰게 돼요.</span></div>
+<div id="cap-origin-5" class="clip cap" data-start="475.069" data-duration="1.763" data-track-index="2"><span>그래서 원본 서버는 앞쪽 관문에서</span></div>
+<div id="cap-origin-6" class="clip cap" data-start="476.832" data-duration="2.360" data-track-index="2"><span>온 요청만 받도록 막아 둬야 해요.</span></div>
+<div id="cap-origin-7" class="clip cap" data-start="479.192" data-duration="1.996" data-track-index="2"><span>바로 앞 관문에서 온 연결만 허용하고,</span></div>
+<div id="cap-origin-8" class="clip cap" data-start="481.188" data-duration="1.838" data-track-index="2"><span>정말 우리 관문을 거쳐 왔는지 확인하는</span></div>
+<div id="cap-origin-9" class="clip cap" data-start="483.026" data-duration="2.225" data-track-index="2"><span>인증도 함께 두면 더 안전해요.</span></div>
+<div id="cap-walk-0" class="clip cap" data-start="485.626" data-duration="2.817" data-track-index="2"><span>이제 네 가지 경우를 입구에 들여보내 볼게요.</span></div>
+<div id="cap-walk-1" class="clip cap" data-start="488.443" data-duration="3.759" data-track-index="2"><span>첫 번째 요청에는 에스큐엘 인젝션 공격 문구가 들어 있어요.</span></div>
+<div id="cap-walk-2" class="clip cap" data-start="492.202" data-duration="2.519" data-track-index="2"><span>웹 방화벽의 규칙에 걸려서 막혀요.</span></div>
+<div id="cap-walk-3" class="clip cap" data-start="494.721" data-duration="3.377" data-track-index="2"><span>두 번째는 내용은 멀쩡하지만 자동 프로그램 같아 보여요.</span></div>
+<div id="cap-walk-4" class="clip cap" data-start="498.098" data-duration="1.334" data-track-index="2"><span>추가 확인을 요청했는데,</span></div>
+<div id="cap-walk-5" class="clip cap" data-start="499.432" data-duration="1.931" data-track-index="2"><span>통과하지 못해서 돌아가요.</span></div>
+<div id="cap-walk-6" class="clip cap" data-start="501.363" data-duration="1.819" data-track-index="2"><span>세 번째는 로그인까지 마쳤지만,</span></div>
+<div id="cap-walk-7" class="clip cap" data-start="503.182" data-duration="2.435" data-track-index="2"><span>쉬지 않고 일곱 번을 요청했어요.</span></div>
+<div id="cap-walk-8" class="clip cap" data-start="505.617" data-duration="3.815" data-track-index="2"><span>아까 만든 서버의 규칙대로면 여섯 번째부터 사이구를 받아요.</span></div>
+<div id="cap-walk-9" class="clip cap" data-start="509.432" data-duration="2.593" data-track-index="2"><span>네 번째는 평범한 손님의 요청이에요.</span></div>
+<div id="cap-walk-10" class="clip cap" data-start="512.025" data-duration="2.332" data-track-index="2"><span>규칙에도 걸리지 않고, 출입증도 있고,</span></div>
+<div id="cap-walk-11" class="clip cap" data-start="514.357" data-duration="1.651" data-track-index="2"><span>횟수도 넉넉해요.</span></div>
+<div id="cap-walk-12" class="clip cap" data-start="516.008" data-duration="2.416" data-track-index="2"><span>그래서 대기열까지 무사히 도착해요.</span></div>
+<div id="cap-walk-13" class="clip cap" data-start="518.424" data-duration="2.024" data-track-index="2"><span>관문마다 던지는 질문이 다르기 때문에,</span></div>
+<div id="cap-walk-14" class="clip cap" data-start="520.449" data-duration="2.953" data-track-index="2"><span>앞에서 놓친 요청도 뒤에서 걸러낼 수 있어요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="523.777" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="525.270" data-duration="2.136" data-track-index="2"><span>씨디엔은 요청을 나눠 받아요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="527.406" data-duration="2.565" data-track-index="2"><span>웹 방화벽은 요청 내용을 검사해요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="529.971" data-duration="2.771" data-track-index="2"><span>봇 판단은 자동 프로그램일 가능성을 봐요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="532.742" data-duration="2.584" data-track-index="2"><span>게이트웨이는 인증을 하고 횟수를 세요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="535.326" data-duration="2.099" data-track-index="2"><span>원본 서버는 뒷문을 닫아요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="537.424" data-duration="2.388" data-track-index="2"><span>어느 하나도 매크로를 완벽하게 막지는 못해서,</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="539.812" data-duration="1.642" data-track-index="2"><span>여러 겹으로 걸러요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="541.454" data-duration="3.489" data-track-index="2"><span>이렇게 입구를 통과한 요청이 비로소 대기열에 줄을 서요.</span></div>
+<div id="cap-outro-9" class="clip cap" data-start="544.943" data-duration="2.834" data-track-index="2"><span>도움이 됐다면 구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="548.78" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t) {
+  document.querySelectorAll(sel + " .in").forEach((el, i) => {
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, Math.max(0, t - 0.1 / SP) + i * 0.3 / SP);
+  });
+}
+enter("#sc-hook", 0.25);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-map", 25.705);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 25.58);
+enter("#sc-cdn", 60.544);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 60.419);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 60.419);
+enter("#sc-anycast", 90.823);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 90.698);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 90.698);
+enter("#sc-cache", 116.254);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 116.129);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 116.129);
+enter("#sc-waf", 155.989);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 155.864);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 155.864);
+enter("#sc-bot", 189.508);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 189.383);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 189.383);
+enter("#sc-challenge", 220.747);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 220.622);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 220.622);
+enter("#sc-auth", 257.746);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 257.621);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 257.621);
+enter("#sc-limit", 287.761);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 287.636);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 287.636);
+enter("#sc-code_server", 311.2);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 311.075);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 311.075);
+enter("#sc-code_client", 343.615);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 343.49);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 343.49);
+enter("#sc-bucket", 363.67);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 363.545);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 363.545);
+enter("#sc-who", 397.861);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 397.736);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 397.736);
+enter("#sc-tune", 432.772);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 432.647);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 432.647);
+enter("#sc-origin", 460.843);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 460.718);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 460.718);
+enter("#sc-walk", 485.626);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 485.501);
+enter("#sc-outro", 523.777);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 523.652);
+tl.fromTo("#sc-hook .d0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.319);
+tl.to("#sc-hook .d0", {x: 1060, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.075);
+tl.to("#sc-hook .d0", {opacity: 0, duration: 0.25}, 15.075);
+tl.fromTo("#sc-hook .d1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.3689999999999998);
+tl.to("#sc-hook .d1", {x: 1150, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.125);
+tl.to("#sc-hook .d1", {opacity: 0, duration: 0.25}, 15.125);
+tl.fromTo("#sc-hook .d2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.419);
+tl.to("#sc-hook .d2", {x: 1420, y: 145, duration: 0.9, ease: "power2.inOut"}, 14.174999999999999);
+tl.to("#sc-hook .d2", {opacity: 0, duration: 0.25}, 15.174999999999999);
+tl.fromTo("#sc-hook .d3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.469);
+tl.to("#sc-hook .d3", {x: 1060, y: 85, duration: 0.9, ease: "power2.inOut"}, 14.225);
+tl.to("#sc-hook .d3", {opacity: 0, duration: 0.25}, 15.225);
+tl.fromTo("#sc-hook .d4", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.519);
+tl.to("#sc-hook .d4", {x: 1330, y: 25, duration: 0.9, ease: "power2.inOut"}, 14.274999999999999);
+tl.to("#sc-hook .d4", {opacity: 0, duration: 0.25}, 15.274999999999999);
+tl.fromTo("#sc-hook .d5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.569);
+tl.to("#sc-hook .d5", {x: 970, y: -95, duration: 0.9, ease: "power2.inOut"}, 14.325);
+tl.to("#sc-hook .d5", {opacity: 0, duration: 0.25}, 15.325);
+tl.fromTo("#sc-hook .d6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.6189999999999998);
+tl.to("#sc-hook .d6", {x: 1060, y: -95, duration: 0.9, ease: "power2.inOut"}, 14.375);
+tl.to("#sc-hook .d6", {opacity: 0, duration: 0.25}, 15.375);
+tl.fromTo("#sc-hook .d7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.669);
+tl.to("#sc-hook .d7", {x: 880, y: 85, duration: 0.9, ease: "power2.inOut"}, 14.424999999999999);
+tl.to("#sc-hook .d7", {opacity: 0, duration: 0.25}, 15.424999999999999);
+tl.fromTo("#sc-hook .d8", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.719);
+tl.to("#sc-hook .d8", {x: 1240, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.475);
+tl.to("#sc-hook .d8", {opacity: 0, duration: 0.25}, 15.475);
+tl.fromTo("#sc-hook .d9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.769);
+tl.to("#sc-hook .d9", {x: 880, y: -155, duration: 0.9, ease: "power2.inOut"}, 14.524999999999999);
+tl.to("#sc-hook .d9", {opacity: 0, duration: 0.25}, 15.524999999999999);
+tl.fromTo("#sc-hook .d10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.819);
+tl.to("#sc-hook .d10", {x: 1240, y: -215, duration: 0.9, ease: "power2.inOut"}, 14.575);
+tl.to("#sc-hook .d10", {opacity: 0, duration: 0.25}, 15.575);
+tl.fromTo("#sc-hook .d11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.8689999999999998);
+tl.to("#sc-hook .d11", {x: 1420, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.625);
+tl.to("#sc-hook .d11", {opacity: 0, duration: 0.25}, 15.625);
+tl.fromTo("#sc-hook .d12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.919);
+tl.to("#sc-hook .d12", {x: 880, y: 145, duration: 0.9, ease: "power2.inOut"}, 14.075);
+tl.to("#sc-hook .d12", {opacity: 0, duration: 0.25}, 15.075);
+tl.fromTo("#sc-hook .d13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.969);
+tl.to("#sc-hook .d13", {x: 970, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.125);
+tl.to("#sc-hook .d13", {opacity: 0, duration: 0.25}, 15.125);
+tl.fromTo("#sc-hook .d14", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.019);
+tl.to("#sc-hook .d14", {x: 1060, y: 145, duration: 0.9, ease: "power2.inOut"}, 14.174999999999999);
+tl.to("#sc-hook .d14", {opacity: 0, duration: 0.25}, 15.174999999999999);
+tl.fromTo("#sc-hook .d15", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.319);
+tl.to("#sc-hook .d15", {x: 1420, y: 85, duration: 0.9, ease: "power2.inOut"}, 14.225);
+tl.to("#sc-hook .d15", {opacity: 0, duration: 0.25}, 15.225);
+tl.fromTo("#sc-hook .d16", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.3689999999999998);
+tl.to("#sc-hook .d16", {x: 880, y: -95, duration: 0.9, ease: "power2.inOut"}, 14.274999999999999);
+tl.to("#sc-hook .d16", {opacity: 0, duration: 0.25}, 15.274999999999999);
+tl.fromTo("#sc-hook .d17", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.419);
+tl.to("#sc-hook .d17", {x: 1240, y: 25, duration: 0.9, ease: "power2.inOut"}, 14.325);
+tl.to("#sc-hook .d17", {opacity: 0, duration: 0.25}, 15.325);
+tl.fromTo("#sc-hook .d18", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.469);
+tl.to("#sc-hook .d18", {x: 1420, y: -95, duration: 0.9, ease: "power2.inOut"}, 14.375);
+tl.to("#sc-hook .d18", {opacity: 0, duration: 0.25}, 15.375);
+tl.fromTo("#sc-hook .d19", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.519);
+tl.to("#sc-hook .d19", {x: 880, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.424999999999999);
+tl.to("#sc-hook .d19", {opacity: 0, duration: 0.25}, 15.424999999999999);
+tl.fromTo("#sc-hook .d20", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.569);
+tl.to("#sc-hook .d20", {x: 1330, y: -215, duration: 0.9, ease: "power2.inOut"}, 14.475);
+tl.to("#sc-hook .d20", {opacity: 0, duration: 0.25}, 15.475);
+tl.fromTo("#sc-hook .d21", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.6189999999999998);
+tl.to("#sc-hook .d21", {x: 1240, y: 85, duration: 0.9, ease: "power2.inOut"}, 14.524999999999999);
+tl.to("#sc-hook .d21", {opacity: 0, duration: 0.25}, 15.524999999999999);
+tl.fromTo("#sc-hook .d22", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.669);
+tl.to("#sc-hook .d22", {x: 1240, y: 145, duration: 0.9, ease: "power2.inOut"}, 14.575);
+tl.to("#sc-hook .d22", {opacity: 0, duration: 0.25}, 15.575);
+tl.fromTo("#sc-hook .d23", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.719);
+tl.to("#sc-hook .d23", {x: 1240, y: 85, duration: 0.9, ease: "power2.inOut"}, 14.625);
+tl.to("#sc-hook .d23", {opacity: 0, duration: 0.25}, 15.625);
+tl.fromTo("#sc-hook .d24", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.769);
+tl.to("#sc-hook .d24", {x: 1060, y: 25, duration: 0.9, ease: "power2.inOut"}, 14.075);
+tl.to("#sc-hook .d24", {opacity: 0, duration: 0.25}, 15.075);
+tl.fromTo("#sc-hook .d25", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.819);
+tl.to("#sc-hook .d25", {x: 1240, y: 145, duration: 0.9, ease: "power2.inOut"}, 14.125);
+tl.to("#sc-hook .d25", {opacity: 0, duration: 0.25}, 15.125);
+tl.fromTo("#sc-hook .d26", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.8689999999999998);
+tl.to("#sc-hook .d26", {x: 1240, y: 25, duration: 0.9, ease: "power2.inOut"}, 14.174999999999999);
+tl.to("#sc-hook .d26", {opacity: 0, duration: 0.25}, 15.174999999999999);
+tl.fromTo("#sc-hook .d27", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.919);
+tl.to("#sc-hook .d27", {x: 1240, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.225);
+tl.to("#sc-hook .d27", {opacity: 0, duration: 0.25}, 15.225);
+tl.fromTo("#sc-hook .d28", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.969);
+tl.to("#sc-hook .d28", {x: 1240, y: -155, duration: 0.9, ease: "power2.inOut"}, 14.274999999999999);
+tl.to("#sc-hook .d28", {opacity: 0, duration: 0.25}, 15.274999999999999);
+tl.fromTo("#sc-hook .d29", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.019);
+tl.to("#sc-hook .d29", {x: 1150, y: -95, duration: 0.9, ease: "power2.inOut"}, 14.325);
+tl.to("#sc-hook .d29", {opacity: 0, duration: 0.25}, 15.325);
+tl.fromTo("#sc-hook .d30", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.162);
+tl.to("#sc-hook .d30", {x: 1330, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.375);
+tl.to("#sc-hook .d30", {opacity: 0, duration: 0.25}, 15.375);
+tl.fromTo("#sc-hook .d31", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.212);
+tl.to("#sc-hook .d31", {x: 880, y: 25, duration: 0.9, ease: "power2.inOut"}, 14.424999999999999);
+tl.to("#sc-hook .d31", {opacity: 0, duration: 0.25}, 15.424999999999999);
+tl.fromTo("#sc-hook .d32", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.262);
+tl.to("#sc-hook .d32", {x: 1060, y: -155, duration: 0.9, ease: "power2.inOut"}, 14.475);
+tl.to("#sc-hook .d32", {opacity: 0, duration: 0.25}, 15.475);
+tl.fromTo("#sc-hook .d33", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.312);
+tl.to("#sc-hook .d33", {x: 1330, y: -95, duration: 0.9, ease: "power2.inOut"}, 14.524999999999999);
+tl.to("#sc-hook .d33", {opacity: 0, duration: 0.25}, 15.524999999999999);
+tl.fromTo("#sc-hook .d34", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.362);
+tl.to("#sc-hook .d34", {x: 1420, y: 85, duration: 0.9, ease: "power2.inOut"}, 14.575);
+tl.to("#sc-hook .d34", {opacity: 0, duration: 0.25}, 15.575);
+tl.fromTo("#sc-hook .d35", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.412);
+tl.to("#sc-hook .d35", {x: 970, y: 85, duration: 0.9, ease: "power2.inOut"}, 14.625);
+tl.to("#sc-hook .d35", {opacity: 0, duration: 0.25}, 15.625);
+tl.fromTo("#sc-hook .d36", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.462);
+tl.to("#sc-hook .d36", {x: 1060, y: -35, duration: 0.9, ease: "power2.inOut"}, 14.075);
+tl.to("#sc-hook .d36", {opacity: 0, duration: 0.25}, 15.075);
+tl.fromTo("#sc-hook .d37", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.512);
+tl.to("#sc-hook .d37", {x: 880, y: -215, duration: 0.9, ease: "power2.inOut"}, 14.125);
+tl.to("#sc-hook .d37", {opacity: 0, duration: 0.25}, 15.125);
+tl.fromTo("#sc-hook .d38", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.562);
+tl.to("#sc-hook .d38", {x: 1240, y: -95, duration: 0.9, ease: "power2.inOut"}, 14.174999999999999);
+tl.to("#sc-hook .d38", {opacity: 0, duration: 0.25}, 15.174999999999999);
+tl.fromTo("#sc-hook .d39", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.612);
+tl.to("#sc-hook .d39", {x: 1060, y: 145, duration: 0.9, ease: "power2.inOut"}, 14.225);
+tl.to("#sc-hook .d39", {opacity: 0, duration: 0.25}, 15.225);
+tl.fromTo("#sc-hook .d40", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.662);
+tl.to("#sc-hook .d40", {x: 1060, y: -155, duration: 0.9, ease: "power2.inOut"}, 14.274999999999999);
+tl.to("#sc-hook .d40", {opacity: 0, duration: 0.25}, 15.274999999999999);
+tl.fromTo("#sc-hook .d41", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.712);
+tl.to("#sc-hook .d41", {x: 1060, y: -215, duration: 0.9, ease: "power2.inOut"}, 14.325);
+tl.to("#sc-hook .d41", {opacity: 0, duration: 0.25}, 15.325);
+tl.fromTo("#sc-hook .d42", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.7620000000000005);
+tl.to("#sc-hook .d42", {x: 970, y: -215, duration: 0.9, ease: "power2.inOut"}, 14.375);
+tl.to("#sc-hook .d42", {opacity: 0, duration: 0.25}, 15.375);
+tl.fromTo("#sc-hook .d43", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.812);
+tl.to("#sc-hook .d43", {x: 1060, y: 25, duration: 0.9, ease: "power2.inOut"}, 14.424999999999999);
+tl.to("#sc-hook .d43", {opacity: 0, duration: 0.25}, 15.424999999999999);
+tl.fromTo("#sc-hook .d44", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.862);
+tl.to("#sc-hook .d44", {x: 1150, y: -155, duration: 0.9, ease: "power2.inOut"}, 14.475);
+tl.to("#sc-hook .d44", {opacity: 0, duration: 0.25}, 15.475);
+tl.fromTo("#sc-hook .d45", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.162);
+tl.to("#sc-hook .d45", {x: 1330, y: 145, duration: 0.9, ease: "power2.inOut"}, 14.524999999999999);
+tl.to("#sc-hook .d45", {opacity: 0, duration: 0.25}, 15.524999999999999);
+tl.fromTo("#sc-hook .x48", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.319);
+tl.fromTo("#sc-hook .x49", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 10.987);
+tl.fromTo("#sc-hook .x50", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 0.934);
+tl.to("#sc-hook .srv", {borderColor: "#ff5d5d", backgroundColor: "rgba(255,93,93,.18)", duration: 0.35, ease: "power2.inOut"}, 16.481);
+tl.fromTo("#sc-hook .tired", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 16.481);
+tl.fromTo("#sc-hook .x53", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 18.813);
+tl.fromTo("#sc-hook .one", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 21.696);
+tl.to("#sc-hook .one", {x: 820, y: 0, duration: 1.2, ease: "power2.inOut"}, 22.476);
+tl.fromTo("#sc-map .g0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 29.194);
+tl.fromTo("#sc-map .x3", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 29.194);
+tl.fromTo("#sc-map .g1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 29.921);
+tl.fromTo("#sc-map .x5", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 29.921);
+tl.fromTo("#sc-map .g2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 30.528);
+tl.fromTo("#sc-map .x7", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 30.528);
+tl.fromTo("#sc-map .g3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 32.151);
+tl.fromTo("#sc-map .x9", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 32.151);
+tl.fromTo("#sc-map .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.179);
+tl.fromTo("#sc-map .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 41.097);
+tl.fromTo("#sc-map .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 43.084);
+tl.fromTo("#sc-map .x13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 50.248);
+tl.fromTo("#sc-cdn .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.016);
+tl.fromTo("#sc-cdn .fac", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.016);
+tl.fromTo("#sc-cdn .far", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 71.803);
+tl.fromTo("#sc-cdn .fart", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 71.803);
+tl.fromTo("#sc-cdn .x5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 75.833);
+tl.fromTo("#sc-cdn .store", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 76.449);
+tl.fromTo("#sc-cdn .x7", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 78.548);
+tl.fromTo("#sc-cdn .x8", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 76.749);
+tl.fromTo("#sc-cdn .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 76.749);
+tl.fromTo("#sc-cdn .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 75.833);
+tl.fromTo("#sc-cdn .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 81.486);
+tl.fromTo("#sc-cdn .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 82.941);
+tl.fromTo("#sc-cdn .x13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 84.732);
+tl.fromTo("#sc-anycast .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.513);
+tl.fromTo("#sc-anycast .x3", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 98.024);
+tl.fromTo("#sc-anycast .a00", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.429);
+tl.to("#sc-anycast .a00", {x: 340, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.056);
+tl.to("#sc-anycast .a00", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a01", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.509);
+tl.to("#sc-anycast .a01", {x: 326, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.106);
+tl.to("#sc-anycast .a01", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a02", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.589);
+tl.to("#sc-anycast .a02", {x: 312, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.156);
+tl.to("#sc-anycast .a02", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a03", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.669);
+tl.to("#sc-anycast .a03", {x: 298, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.206);
+tl.to("#sc-anycast .a03", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.513);
+tl.fromTo("#sc-anycast .x10", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 98.174);
+tl.fromTo("#sc-anycast .a10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.429);
+tl.to("#sc-anycast .a10", {x: 340, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.056);
+tl.to("#sc-anycast .a10", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.509);
+tl.to("#sc-anycast .a11", {x: 326, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.106);
+tl.to("#sc-anycast .a11", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.589);
+tl.to("#sc-anycast .a12", {x: 312, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.156);
+tl.to("#sc-anycast .a12", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.669);
+tl.to("#sc-anycast .a13", {x: 298, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.206);
+tl.to("#sc-anycast .a13", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .x16", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.513);
+tl.fromTo("#sc-anycast .x17", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 98.324);
+tl.fromTo("#sc-anycast .a20", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.429);
+tl.to("#sc-anycast .a20", {x: 340, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.056);
+tl.to("#sc-anycast .a20", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a21", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.509);
+tl.to("#sc-anycast .a21", {x: 326, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.106);
+tl.to("#sc-anycast .a21", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a22", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.589);
+tl.to("#sc-anycast .a22", {x: 312, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.156);
+tl.to("#sc-anycast .a22", {opacity: 0, duration: 0.25}, 112.956);
+tl.fromTo("#sc-anycast .a23", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.669);
+tl.to("#sc-anycast .a23", {x: 298, y: 0, duration: 0.7, ease: "power2.inOut"}, 112.206);
+tl.to("#sc-anycast .a23", {opacity: 0, duration: 0.25}, 112.956);
+tl.to("#sc-anycast .ip", {backgroundColor: "rgba(242,145,17,.3)", duration: 0.2, ease: "power2.inOut"}, 97.437);
+tl.fromTo("#sc-anycast .x22", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 100.207);
+tl.fromTo("#sc-anycast .x23", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 105.198);
+tl.fromTo("#sc-anycast .x24", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 112.698);
+tl.fromTo("#sc-cache .cn", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 123.866);
+tl.fromTo("#sc-cache .x3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 127.775);
+tl.fromTo("#sc-cache .x5", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 126.515);
+tl.fromTo("#sc-cache .x6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 126.515);
+tl.fromTo("#sc-cache .ttlbar", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 131.646);
+tl.to("#sc-cache .ttlbar", {scaleX: 0, duration: 1.0, ease: "none"}, 134.192);
+tl.fromTo("#sc-cache .x7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 133.577);
+tl.fromTo("#sc-cache .x8", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 135.648);
+tl.fromTo("#sc-cache .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 135.648);
+tl.fromTo("#sc-cache .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 139.286);
+tl.fromTo("#sc-cache .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 146.608);
+tl.fromTo("#sc-cache .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 151.543);
+tl.fromTo("#sc-waf .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 165.159);
+tl.to("#sc-waf .wafc", {backgroundColor: "rgba(63,167,214,.35)", duration: 0.2, ease: "power2.inOut"}, 170.066);
+tl.fromTo("#sc-waf .req", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 173.564);
+tl.fromTo("#sc-waf .rules", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 173.564);
+tl.fromTo("#sc-waf .x5", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 174.59);
+tl.fromTo("#sc-waf .x6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 174.59);
+tl.to("#sc-waf .bad", {backgroundColor: "rgba(255,93,93,.4)", duration: 0.2, ease: "power2.inOut"}, 177.043);
+tl.to("#sc-waf .r1", {backgroundColor: "rgba(255,93,93,.4)", duration: 0.2, ease: "power2.inOut"}, 179.282);
+tl.fromTo("#sc-waf .x7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 179.282);
+tl.fromTo("#sc-waf .x8", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 184.954);
+tl.fromTo("#sc-waf .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 186.213);
+tl.fromTo("#sc-waf .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 187.043);
+tl.fromTo("#sc-bot .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 191.821);
+tl.fromTo("#sc-bot .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 191.821);
+tl.fromTo("#sc-bot .x3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 194.946);
+tl.fromTo("#sc-bot .x4", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 197.558);
+tl.fromTo("#sc-bot .x5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 201.616);
+tl.fromTo("#sc-bot .x6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 203.445);
+tl.fromTo("#sc-bot .x7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 204.918);
+tl.fromTo("#sc-bot .x8", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 206.523);
+tl.fromTo("#sc-bot .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 208.808);
+tl.fromTo("#sc-bot .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 208.808);
+tl.fromTo("#sc-bot .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 208.808);
+tl.fromTo("#sc-bot .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 208.808);
+tl.fromTo("#sc-bot .x13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 208.808);
+tl.fromTo("#sc-bot .x14", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 208.808);
+tl.fromTo("#sc-bot .x15", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 210.282);
+tl.fromTo("#sc-bot .x16", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 215.208);
+tl.fromTo("#sc-challenge .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 227.678);
+tl.fromTo("#sc-challenge .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 232.23);
+tl.fromTo("#sc-challenge .x3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 235.691);
+tl.fromTo("#sc-challenge .x4", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 236.726);
+tl.fromTo("#sc-challenge .x5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 240.187);
+tl.fromTo("#sc-challenge .srv", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 244.898);
+tl.fromTo("#sc-challenge .x7", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 236.726);
+tl.fromTo("#sc-challenge .x8", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 240.187);
+tl.fromTo("#sc-challenge .x9", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 244.898);
+tl.fromTo("#sc-challenge .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 247.221);
+tl.fromTo("#sc-challenge .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 252.958);
+tl.fromTo("#sc-auth .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 269.696);
+tl.fromTo("#sc-auth .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 274.117);
+tl.fromTo("#sc-auth .x5", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 262.438);
+tl.fromTo("#sc-auth .x7", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 262.558);
+tl.fromTo("#sc-auth .x9", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 262.678);
+tl.fromTo("#sc-auth .x10", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 269.696);
+tl.fromTo("#sc-auth .x11", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 274.117);
+tl.fromTo("#sc-auth .x12", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 275.143);
+tl.fromTo("#sc-auth .x13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 275.143);
+tl.fromTo("#sc-auth .x14", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 268.418);
+tl.fromTo("#sc-auth .x15", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 281.393);
+tl.fromTo("#sc-limit .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 290.625);
+tl.fromTo("#sc-limit .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 294.048);
+tl.fromTo("#sc-limit .x3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 295.382);
+tl.fromTo("#sc-limit .x4", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 295.732);
+tl.fromTo("#sc-limit .x5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 296.082);
+tl.fromTo("#sc-limit .x6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 296.432);
+tl.fromTo("#sc-limit .x7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 296.782);
+tl.fromTo("#sc-limit .x8", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 297.132);
+tl.fromTo("#sc-limit .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 297.482);
+tl.fromTo("#sc-limit .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 298.834);
+tl.fromTo("#sc-limit .http", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 303.293);
+tl.fromTo("#sc-limit .h2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 306.091);
+tl.fromTo("#sc-limit .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 303.293);
+tl.fromTo("#sc-limit .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 308.078);
+tl.to("#sc-code_server .ln2", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 316.032);
+tl.to("#sc-code_server .ln2", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 321.051);
+tl.to("#sc-code_server .ln3", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 316.032);
+tl.to("#sc-code_server .ln3", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 321.051);
+tl.to("#sc-code_server .ln4", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 321.051);
+tl.to("#sc-code_server .ln4", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 324.642);
+tl.to("#sc-code_server .ln7", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 324.642);
+tl.to("#sc-code_server .ln7", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 326.629);
+tl.to("#sc-code_server .ln9", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 324.642);
+tl.to("#sc-code_server .ln9", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 326.629);
+tl.to("#sc-code_server .ln10", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 326.629);
+tl.to("#sc-code_server .ln10", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 329.568);
+tl.to("#sc-code_server .ln11", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 326.629);
+tl.to("#sc-code_server .ln11", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 329.568);
+tl.to("#sc-code_server .ln12", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 326.629);
+tl.to("#sc-code_server .ln12", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 329.568);
+tl.to("#sc-code_server .ln13", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 326.629);
+tl.to("#sc-code_server .ln13", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 329.568);
+tl.to("#sc-code_server .ln14", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 329.568);
+tl.to("#sc-code_server .ln14", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln15", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln15", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln16", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln16", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln17", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln17", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln18", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln18", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln19", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln19", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln20", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln20", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln21", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 332.002);
+tl.to("#sc-code_server .ln21", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln22", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 335.911);
+tl.to("#sc-code_server .ln22", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 338.355);
+tl.to("#sc-code_server .ln7", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 338.355);
+tl.to("#sc-code_server .ln7", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 343.24);
+tl.fromTo("#sc-code_server .n1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 338.355);
+tl.fromTo("#sc-code_server .n2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 340.379);
+tl.to("#sc-code_client .ln9", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 346.488);
+tl.to("#sc-code_client .ln9", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 349.79);
+tl.to("#sc-code_client .ln12", {backgroundColor: "rgba(242,145,17,.22)", duration: 0.2, ease: "power2.inOut"}, 347.692);
+tl.to("#sc-code_client .ln12", {backgroundColor: "rgba(242,145,17,0)", duration: 0.2, ease: "power2.inOut"}, 349.79);
+tl.fromTo("#sc-code_client .o0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 352.02);
+tl.fromTo("#sc-code_client .o1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 352.21999999999997);
+tl.fromTo("#sc-code_client .o2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 352.41999999999996);
+tl.fromTo("#sc-code_client .o3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 352.62);
+tl.fromTo("#sc-code_client .o4", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 352.82);
+tl.fromTo("#sc-code_client .o5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 354.734);
+tl.fromTo("#sc-code_client .o6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 355.13399999999996);
+tl.fromTo("#sc-code_client .o7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 358.839);
+tl.fromTo("#sc-code_client .n1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 360.705);
+tl.fromTo("#sc-bucket .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 366.59);
+tl.fromTo("#sc-bucket .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 370.554);
+tl.fromTo("#sc-bucket .x3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 366.59);
+tl.fromTo("#sc-bucket .x4", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 367.429);
+tl.fromTo("#sc-bucket .x5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 370.554);
+tl.fromTo("#sc-bucket .x6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 366.59);
+tl.fromTo("#sc-bucket .x7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 370.554);
+tl.fromTo("#sc-bucket .x8", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 366.59);
+tl.fromTo("#sc-bucket .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 368.521);
+tl.fromTo("#sc-bucket .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 368.621);
+tl.fromTo("#sc-bucket .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 368.721);
+tl.fromTo("#sc-bucket .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 368.821);
+tl.fromTo("#sc-bucket .x13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 372.504);
+tl.fromTo("#sc-bucket .x14", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 372.604);
+tl.fromTo("#sc-bucket .x15", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 372.704);
+tl.fromTo("#sc-bucket .x16", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 372.804);
+tl.fromTo("#sc-bucket .x17", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 372.904);
+tl.fromTo("#sc-bucket .x18", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 375.741);
+tl.fromTo("#sc-bucket .x19", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 375.741);
+tl.fromTo("#sc-bucket .bk", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 379.127);
+tl.fromTo("#sc-bucket .c0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 381.786);
+tl.to("#sc-bucket .c0", {opacity: 0, duration: 0.25}, 389.93);
+tl.fromTo("#sc-bucket .c1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 381.866);
+tl.to("#sc-bucket .c1", {opacity: 0, duration: 0.25}, 389.75);
+tl.fromTo("#sc-bucket .c2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 381.946);
+tl.to("#sc-bucket .c2", {opacity: 0, duration: 0.25}, 389.57);
+tl.fromTo("#sc-bucket .c3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 382.026);
+tl.to("#sc-bucket .c3", {opacity: 0, duration: 0.25}, 389.39);
+tl.fromTo("#sc-bucket .c4", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 382.106);
+tl.to("#sc-bucket .c4", {opacity: 0, duration: 0.25}, 389.21);
+tl.fromTo("#sc-bucket .again", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 395.489);
+tl.fromTo("#sc-bucket .x27", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 379.127);
+tl.fromTo("#sc-bucket .x28", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 386.114);
+tl.fromTo("#sc-bucket .x29", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 386.114);
+tl.fromTo("#sc-bucket .x30", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 388.306);
+tl.fromTo("#sc-bucket .x31", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 388.306);
+tl.fromTo("#sc-bucket .x32", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 390.34);
+tl.fromTo("#sc-bucket .x33", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 392.168);
+tl.fromTo("#sc-bucket .x34", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 383.623);
+tl.fromTo("#sc-who .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 404.764);
+tl.fromTo("#sc-who .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 404.764);
+tl.fromTo("#sc-who .p0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 406.695);
+tl.to("#sc-who .p0", {borderColor: "#ff5d5d", backgroundColor: "rgba(255,93,93,.25)", duration: 0.35, ease: "power2.inOut"}, 412.637);
+tl.fromTo("#sc-who .p1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 406.795);
+tl.to("#sc-who .p1", {borderColor: "#ff5d5d", backgroundColor: "rgba(255,93,93,.25)", duration: 0.35, ease: "power2.inOut"}, 412.687);
+tl.fromTo("#sc-who .p2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 406.895);
+tl.to("#sc-who .p2", {borderColor: "#ff5d5d", backgroundColor: "rgba(255,93,93,.25)", duration: 0.35, ease: "power2.inOut"}, 412.737);
+tl.fromTo("#sc-who .p3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 406.995);
+tl.to("#sc-who .p3", {borderColor: "#ff5d5d", backgroundColor: "rgba(255,93,93,.25)", duration: 0.35, ease: "power2.inOut"}, 412.787);
+tl.fromTo("#sc-who .x7", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 407.413);
+tl.fromTo("#sc-who .x8", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 407.413);
+tl.fromTo("#sc-who .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 412.637);
+tl.fromTo("#sc-who .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 414.148);
+tl.fromTo("#sc-who .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 414.148);
+tl.fromTo("#sc-who .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 415.352);
+tl.fromTo("#sc-who .x13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 415.452);
+tl.fromTo("#sc-who .x14", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 415.552);
+tl.fromTo("#sc-who .x15", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 415.652);
+tl.fromTo("#sc-who .x16", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 415.752);
+tl.fromTo("#sc-who .x17", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 417.105);
+tl.fromTo("#sc-who .x18", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 418.682);
+tl.fromTo("#sc-who .x19", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 421.546);
+tl.fromTo("#sc-who .x20", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 425.445);
+tl.fromTo("#sc-tune .x1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 437.1);
+tl.fromTo("#sc-tune .x2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 438.863);
+tl.fromTo("#sc-tune .x3", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 437.1);
+tl.fromTo("#sc-tune .x4", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 438.863);
+tl.fromTo("#sc-tune .x5", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 441.14);
+tl.fromTo("#sc-tune .x6", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 451.084);
+tl.fromTo("#sc-tune .x7", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 456.382);
+tl.fromTo("#sc-tune .x8", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 456.382);
+tl.fromTo("#sc-tune .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 458.612);
+tl.fromTo("#sc-tune .x10", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 458.612);
+tl.fromTo("#sc-origin .by", {opacity: 0, y: 0}, {opacity: 1, y: 0, duration: 0.25, ease: "power3.out"}, 470.927);
+tl.fromTo("#sc-origin .x9", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 473.642);
+tl.fromTo("#sc-origin .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 477.774);
+tl.fromTo("#sc-origin .x11", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 479.192);
+tl.fromTo("#sc-origin .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 481.188);
+tl.fromTo("#sc-walk .x10", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 488.443);
+tl.fromTo("#sc-walk .q0", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 488.443);
+tl.to("#sc-walk .q0", {x: 280, y: 0, duration: 4.384000000000003, ease: "power2.inOut"}, 489.043);
+tl.fromTo("#sc-walk .x12", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 493.527);
+tl.fromTo("#sc-walk .x13", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 494.721);
+tl.fromTo("#sc-walk .q1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 494.721);
+tl.to("#sc-walk .q1", {x: 520, y: 0, duration: 4.775999999999999, ease: "power2.inOut"}, 495.321);
+tl.fromTo("#sc-walk .x15", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 500.197);
+tl.fromTo("#sc-walk .x16", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 501.363);
+tl.fromTo("#sc-walk .q2", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 501.363);
+tl.to("#sc-walk .q2", {x: 760, y: 0, duration: 5.913999999999976, ease: "power2.inOut"}, 501.963);
+tl.fromTo("#sc-walk .x18", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 507.977);
+tl.fromTo("#sc-walk .x19", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 509.432);
+tl.fromTo("#sc-walk .q3", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 509.432);
+tl.to("#sc-walk .q3", {x: 1040, y: 0, duration: 7.0519999999999525, ease: "power2.inOut"}, 510.03200000000004);
+tl.fromTo("#sc-walk .x21", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 517.184);
+tl.to("#sc-outro .r0", {backgroundColor: "#3a2a12", duration: 0.2, ease: "power2.inOut"}, 525.27);
+tl.to("#sc-outro .r0", {backgroundColor: "#131c2e", duration: 0.2, ease: "power2.inOut"}, 527.406);
+tl.to("#sc-outro .r1", {backgroundColor: "#3a2a12", duration: 0.2, ease: "power2.inOut"}, 527.406);
+tl.to("#sc-outro .r1", {backgroundColor: "#131c2e", duration: 0.2, ease: "power2.inOut"}, 529.971);
+tl.to("#sc-outro .r2", {backgroundColor: "#3a2a12", duration: 0.2, ease: "power2.inOut"}, 529.971);
+tl.to("#sc-outro .r2", {backgroundColor: "#131c2e", duration: 0.2, ease: "power2.inOut"}, 532.742);
+tl.to("#sc-outro .r3", {backgroundColor: "#3a2a12", duration: 0.2, ease: "power2.inOut"}, 532.742);
+tl.to("#sc-outro .r3", {backgroundColor: "#131c2e", duration: 0.2, ease: "power2.inOut"}, 535.326);
+tl.to("#sc-outro .r4", {backgroundColor: "#3a2a12", duration: 0.2, ease: "power2.inOut"}, 535.326);
+tl.to("#sc-outro .r4", {backgroundColor: "#131c2e", duration: 0.2, ease: "power2.inOut"}, 537.424);
+tl.fromTo("#sc-outro .n1", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 537.424);
+tl.fromTo("#sc-outro .cta", {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 544.943);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 548.78, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

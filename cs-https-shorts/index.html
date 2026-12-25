@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 34px; }
+.hook .big { font-size: 150px; }
+.scene:not(.hook) { gap: 26px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 38px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 34px; color: var(--mute); }
+.note b { color: var(--orange); } .warn b { color: var(--red); }
+.lay { display: flex; flex-direction: column; gap: 12px; } .lay p { display: flex; align-items: center; justify-content: space-between; background: var(--panel); border-radius: 20px; padding: 24px 36px; }
+.lay b { font-size: 56px; font-weight: 800; } .lay small { font-size: 42px; color: var(--mute); font-weight: 700; }
+.lay .tls { border: 4px solid var(--orange); } .lay .tls b { color: var(--orange); }
+/* people and keys */
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: 236px; height: 88px; border-radius: 18px; font-size: 42px; font-weight: 800; color: #fff; }
+.who.br { background: #2f86b0; } .who.sv { background: #3b7a45; } .who.at { background: #b83a3a; }
+.ends { display: flex; align-items: center; justify-content: space-between; }
+.key { display: inline-block; background: var(--orange); color: #1a1205; font-size: 40px; font-weight: 800; border-radius: 14px; padding: 10px 26px; }
+/* step 1 */
+.net { background: var(--panel); border-radius: 22px; padding: 26px 28px; display: flex; flex-direction: column; gap: 22px; }
+.wire { border-top: 5px solid #35507c; border-bottom: 5px solid #35507c; background: #0d1525; border-radius: 12px; height: 104px; display: flex; align-items: center; justify-content: center; }
+.pk { font-family: var(--mono); font-size: 42px; font-weight: 800; color: #ffc27a; }
+.ths, .goals, .cks { display: flex; flex-direction: column; gap: 16px; }
+.th { display: flex; align-items: center; gap: 28px; background: rgba(255,93,93,.12); border-left: 12px solid var(--red); border-radius: 18px; padding: 24px 28px; }
+.th b { font-size: 46px; font-weight: 800; color: var(--red); min-width: 200px; } .th span { font-size: 42px; font-weight: 700; } .th code { color: #ffc27a; }
+.goals { gap: 22px; } .goal { display: grid; grid-template-columns: 230px 56px 1fr; align-items: center; gap: 14px; }
+.goal i { font-style: normal; font-size: 50px; color: var(--mute); text-align: center; }
+.goal .bad { background: rgba(255,93,93,.14); color: #ff9a9a; border-radius: 18px; font-size: 42px; font-weight: 800; text-align: center; padding: 50px 0; }
+.goal .ok { background: var(--panel); border-left: 12px solid var(--orange); border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; gap: 6px; }
+.goal .ok b { font-size: 54px; font-weight: 800; color: var(--orange); } .goal .ok small { font-size: 42px; font-weight: 700; }
+/* step 2 */
+.duo { display: flex; align-items: center; justify-content: space-between; background: var(--panel); border-radius: 22px; padding: 28px; }
+.duo > div { display: flex; flex-direction: column; align-items: center; gap: 18px; } .duo .mid p { font-size: 48px; color: var(--mute); font-weight: 800; }
+.enc { background: #0d1525; border: 4px solid #35507c; border-radius: 14px; font-size: 42px; font-weight: 800; padding: 14px 40px; }
+.leak { background: rgba(255,93,93,.10); border: 3px solid rgba(255,93,93,.5); border-radius: 22px; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+.cap2 { font-size: 42px; font-weight: 800; } .got { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 42px; font-weight: 800; color: #ff9a9a; }
+#sc-kex.scene { gap: 18px; } .kex { background: var(--panel); border-radius: 22px; padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; }
+.kr { display: grid; grid-template-columns: 250px 1fr 250px; align-items: center; } .kr > div { display: flex; justify-content: center; } .kr small { font-size: 36px; font-weight: 700; color: var(--mute); }
+.kr .cross { grid-column: 1 / -1; background: #0d1525; border-top: 5px solid #35507c; border-bottom: 5px solid #35507c; border-radius: 12px; padding: 12px 24px; flex-direction: column; gap: 6px; font-size: 40px; font-weight: 800; }
+.cross p { display: flex; align-items: center; gap: 20px; white-space: nowrap; } .cross i { position: relative; flex: 1; height: 6px; border-radius: 3px; background: currentColor; } .cross i::after { content: ""; position: absolute; top: -11px; border: 14px solid transparent; }
+.cross .toS i::after { right: -8px; border-left-color: currentColor; border-right: 0; } .cross .toB i::after { left: -8px; border-right-color: currentColor; border-left: 0; }
+.toS { color: #7cc8ec; } .toB { color: var(--green); }
+.sec, .shr { font-size: 40px; font-weight: 800; border-radius: 14px; padding: 10px 22px; white-space: nowrap; } .kr .sec { border: 3px dashed var(--mute); color: var(--ink); } .shr { border: 3px solid var(--orange); color: var(--orange); } .eq { font-size: 48px; color: var(--mute); }
+/* step 3 */
+.card { background: var(--panel); border: 5px solid var(--violet); border-radius: 24px; padding: 24px 32px; } .card .ct { font-size: 48px; font-weight: 800; color: var(--violet); margin-bottom: 10px; }
+.cr { display: flex; align-items: center; justify-content: space-between; height: 104px; border-top: 2px solid #26334d; } .cr span { font-size: 42px; font-weight: 700; color: var(--mute); } .cr b { font-size: 42px; font-weight: 800; color: var(--ink); }
+.cr code { font-size: 44px; color: var(--green); } .cr b span { border-radius: 12px; padding: 8px 24px; font-size: 40px; font-weight: 800; } .cr .pubk { background: #3b7a45; color: #fff; } .cr .sig { background: #7a5cc0; color: #fff; }
+.ca { background: rgba(195,166,255,.12); border-left: 12px solid var(--violet); border-radius: 18px; padding: 22px 28px; display: flex; flex-direction: column; gap: 6px; word-break: keep-all; } .ca b { font-size: 46px; color: var(--violet); } .ca span { font-size: 38px; font-weight: 700; }
+.chain { display: flex; flex-direction: column; align-items: stretch; gap: 4px; } .chain i { font-style: normal; font-size: 40px; line-height: 1; text-align: center; color: var(--mute); }
+.cn { display: flex; align-items: center; justify-content: space-between; background: var(--panel); border-left: 12px solid var(--violet); border-radius: 18px; padding: 20px 28px; } .cn.sv { border-color: var(--green); }
+.cn b { font-size: 44px; font-weight: 800; } .cn small { font-size: 36px; font-weight: 700; color: var(--mute); } .cn.root { background: rgba(195,166,255,.16); } .cn.root b { color: var(--violet); }
+.ck { display: flex; align-items: center; gap: 22px; font-size: 44px; background: #1d2a44; border-radius: 16px; padding: 18px 26px; } .ck i { font-style: normal; font-weight: 800; color: var(--green); } .ck b { font-weight: 800; }
+/* step 4 */
+.seq { background: var(--panel); border-radius: 22px; padding: 24px 26px; display: flex; flex-direction: column; gap: 20px; }
+.msg p { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; } .msg b { font-family: var(--mono); font-size: 40px; font-weight: 800; white-space: nowrap; } .msg small { font-size: 36px; font-weight: 700; color: var(--mute); white-space: nowrap; }
+.msg i { display: block; position: relative; height: 6px; margin: 14px 0 8px; border-radius: 3px; background: var(--c); } .msg i::after { content: ""; position: absolute; top: -11px; border: 14px solid transparent; }
+.msg.tos { --c: #3fa7d6; } .msg.tos i::after { right: -8px; border-left-color: var(--c); border-right: 0; } .msg.tob { --c: #7ee08a; } .msg.tob i::after { left: -8px; border-right-color: var(--c); border-left: 0; }
+.msg.tos b { color: #7cc8ec; } .msg.tob b { color: var(--green); }
+.ks { display: flex; align-items: center; justify-content: space-between; font-size: 42px; font-weight: 800; }
+.zone { border: 4px solid var(--orange); border-radius: 18px; background: rgba(242,145,17,.08); padding: 16px 22px; display: flex; flex-direction: column; gap: 12px; } .zone > p { font-size: 38px; font-weight: 800; color: var(--orange); text-align: center; }
+#sc-hello .zone { padding: 44px 22px; } #sc-hello .zone > p { font-size: 48px; } #sc-hello .msg b { font-size: 48px; } #sc-hello .msg small { font-size: 42px; } #sc-hello .seq { gap: 30px; }
+#sc-auth.scene { gap: 18px; } #sc-auth .seq { gap: 14px; padding: 18px 22px; } #sc-auth .who { height: 70px; } .done { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 34px; font-weight: 700; color: var(--mute); }
+.msg.req b { font-family: var(--font); color: var(--orange); } .ver { font-size: 38px; font-weight: 800; color: var(--green); text-align: center; background: #1d2a44; border-radius: 12px; padding: 10px; }
+/* step 5 */
+.term.one { padding: 18px 32px; } #sc-probe_cert.scene { gap: 20px; }
+.outs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .outs div { background: var(--panel); border-radius: 18px; padding: 18px 26px; display: flex; align-items: center; justify-content: space-between; } .outs code { font-size: 38px; } .outs b { font-size: 40px; font-weight: 800; }
+#sc-probe_server .code { line-height: 1.45; }
+#sc-probe_client.scene { gap: 16px; } #sc-probe_client .code { padding: 14px 32px; line-height: 1.32; }
+.term.one .cmd { display: flex; justify-content: space-between; align-items: center; } .term.one .cmd i { margin: 0; }
+.rs { --c: var(--red); background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 24px 30px; display: flex; flex-direction: column; gap: 12px; } .rs.good { --c: var(--green); }
+.rs p { font-size: 42px; font-weight: 800; color: var(--mute); } .rs code { font-size: 48px; font-weight: 800; color: var(--c); white-space: nowrap; } .rs small { font-size: 42px; font-weight: 700; } .rs small b { color: var(--c); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="147.87" data-width="1080" data-height="1920">
+  <div class="brand"><b>HTTPS와 <em>TLS</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="10.772" data-track-index="1"><div class="hook"><div class="pill in">CS · 네트워크</div><h1 class="big in">HTTPS와<br/><em>TLS</em></h1><div class="lay in"><p><b>HTTP</b><small>요청과 응답</small></p><p class="tls lt"><b>TLS</b><small>연결을 보호</small></p></div><div class="chips in"><span>암호화</span><span>키 교환</span><span>인증서</span><span>핸드셰이크</span></div><div class="note quiet in"><code>https://</code>의 기본 포트는 443이에요</div></div></section>
+<section id="sc-plain" class="clip scene" data-start="10.772" data-duration="9.183" data-track-index="1"><div class="pill in">STEP 1 · HTTP</div><h2 class="title in">평문은 그대로 보인다</h2><p class="desc in"><b>평문</b> = 암호화하지 않은 내용</p><div class="net in"><div class="ends"><b class="who br">브라우저</b><b class="who at lt">공격자</b><b class="who sv">서버</b></div><div class="wire"><span class="pk lt">POST /login · pw=1234</span></div></div><div class="ths"><div class="th th0 lt"><b>읽기</b><span>비밀번호 <code>pw=1234</code>를 읽는다</span></div><div class="th th1 lt"><b>바꾸기</b><span>오가는 내용을 바꾼다</span></div><div class="th th2 lt"><b>서버인 척</b><span>가짜 서버가 대신 답한다</span></div></div><div class="note quiet in">공격자가 연결 중간에 있는 상황이에요</div></section>
+<section id="sc-goals" class="clip scene" data-start="19.955" data-duration="10.095" data-track-index="1"><div class="pill in">STEP 1 · TLS의 목표</div><h2 class="title in">세 가지를 지킨다</h2><p class="desc in">TLS = <b>연결을 보호</b>하는 프로토콜</p><div class="goals"><div class="goal in"><span class="bad">읽기</span><i>→</i><div class="ok g0 lt"><b>기밀성</b><small>남이 내용을 읽지 못한다</small></div></div><div class="goal in"><span class="bad">바꾸기</span><i>→</i><div class="ok g1 lt"><b>무결성</b><small>내용이 바뀌면 알아챈다</small></div></div><div class="goal in"><span class="bad">서버인 척</span><i>→</i><div class="ok g2 lt"><b>서버 인증</b><small>진짜 서버인지 확인한다</small></div></div></div><div class="note quiet in">무결성은 바꾸지 못하게 막는 게 아니라<br/>바뀐 것을 알아채고 받아들이지 않는 거예요</div></section>
+<section id="sc-symmetric" class="clip scene" data-start="30.050" data-duration="9.471" data-track-index="1"><div class="pill in">STEP 2 · 대칭키 암호</div><h2 class="title in">같은 키로 잠그고 푼다</h2><p class="desc in"><b>대칭키 암호</b> = 양쪽이 같은 키를 쓴다</p><div class="duo same in"><div><b class="who br">브라우저</b><span class="key lt">대칭키</span></div><div class="mid"><span class="enc lt">암호문</span><p>↔</p></div><div><b class="who sv">서버</b><span class="key lt">대칭키</span></div></div><div class="leak lt"><p class="cap2">처음 만난 서버에 키를 그냥 보내면?</p><div class="ends"><b class="who br">브라우저</b><span class="mv lt"><span class="key">대칭키</span></span><b class="who sv">서버</b></div><div class="got lt"><b class="who at">공격자</b><span>중간에서 같은 키를 얻는다</span></div></div><div class="note quiet in">TLS 1.3의 암호는 내용이 바뀌었는지도<br/>함께 검사해요(AEAD)</div></section>
+<section id="sc-kex" class="clip scene" data-start="39.521" data-duration="16.119" data-track-index="1"><div class="pill in">STEP 2 · 키 교환</div><h2 class="title in">키를 보내지 않고 만든다</h2><p class="desc in">대표 방식은 <b>디피-헬먼</b>(Diffie-Hellman)</p><div class="kex in"><div class="kr "><div><b class="who br">브라우저</b></div><div class="m"><small>연결</small></div><div><b class="who sv">서버</b></div></div><div class="kr k1 lt"><div><span class="sec">비밀 값 a</span></div><div class="m"><small>보내지 않음</small></div><div><span class="sec">비밀 값 b</span></div></div><div class="kr"><div class="cross"><p class="toS lt"><b>공개 값 A</b><i></i></p><p class="toB lt"><i></i><b>공개 값 B</b></p></div></div><div class="kr k3 lt"><div><span class="shr">같은 비밀</span></div><div class="m"><b class="eq">=</b></div><div><span class="shr">같은 비밀</span></div></div><div class="kr k4 lt"><div><span class="key">대칭키</span></div><div class="m"><b class="eq">=</b></div><div><span class="key">대칭키</span></div></div></div><div class="warn no lt"><b>공격자</b>는 A와 B를 봐도, 지금의 컴퓨터로는<br/>비밀을 계산하기 아주 어렵다</div><div class="note quiet in">양자 컴퓨터에 대비해 ML-KEM을 함께 쓰는 방식이 권장돼요</div><div class="note quiet in">서버의 공개키로 키를 암호화해 보내는 RSA 키 교환은<br/>TLS 1.3에서 빠졌고, 1.2에서도 이제 쓰지 않아야 해요</div></section>
+<section id="sc-cert" class="clip scene" data-start="55.640" data-duration="10.311" data-track-index="1"><div class="pill in">STEP 3 · 인증서</div><h2 class="title in">상대가 진짜인지 확인</h2><p class="desc in">키를 나눈 상대가 <b>공격자</b>일 수도 있다</p><div class="card lt"><p class="ct">인증서</p><div class="cr c0 lt"><span>도메인</span><b><code>example.com</code></b></div><div class="cr c1 lt"><span>서버의 공개키</span><b><span class="pubk">공개키</span></b></div><div class="cr c2 lt"><span>유효 기간</span><b>시작일 ~ 만료일</b></div><div class="cr c3 lt"><span>CA의 서명</span><b><span class="sig">서명</span></b></div></div><div class="ca lt"><b>인증 기관(CA)</b><span>이 공개키가 이 도메인의 것이라고 서명으로 보증</span></div><div class="note quiet in">공개키와 짝인 <b>개인키</b>는 서버만 가지고 있어요</div></section>
+<section id="sc-verify" class="clip scene" data-start="65.951" data-duration="8.559" data-track-index="1"><div class="pill in">STEP 3 · 인증서 검증</div><h2 class="title in">브라우저가 확인하는 것</h2><p class="desc in">서명을 따라 <b>신뢰하는 CA</b>까지 간다</p><div class="chain in"><div class="cn sv n0 lt"><b>서버 인증서</b><small>중간 CA가 서명</small></div><i class="n1 lt">↓</i><div class="cn n1 lt"><b>중간 CA</b><small>루트 CA가 서명</small></div><i class="n2 lt">↓</i><div class="cn root n2 lt"><b>루트 CA</b><small>브라우저의 신뢰 목록에 있음</small></div></div><div class="cks"><div class="ck v0 lt"><i>✓</i><b>신뢰하는 CA까지 서명이 이어진다</b></div><div class="ck v1 lt"><i>✓</i><b>접속한 도메인과 같다</b></div><div class="ck v2 lt"><i>✓</i><b>유효 기간 안이다</b></div></div><div class="note quiet in">운영자가 믿을 만한 사람이라는 뜻은 아니에요</div></section>
+<section id="sc-hello" class="clip scene" data-start="74.510" data-duration="11.439" data-track-index="1"><div class="pill in">STEP 4 · TLS 핸드셰이크</div><h2 class="title in">먼저 키 교환</h2><p class="desc in"><b>핸드셰이크</b> = 보호를 시작하기 전의 준비</p><div class="seq in"><div class="ends"><b class="who br">브라우저</b><b class="who sv">서버</b></div><div class="msg tos m0 lt"><p><b>ClientHello</b><small>공개 값</small></p><i></i></div><div class="msg tob m1 lt"><p><b>ServerHello</b><small>공개 값</small></p><i></i></div><div class="ks lt"><span class="key">대칭키</span><span>같은 키가 생김</span><span class="key">대칭키</span></div><div class="zone lt"><p>여기부터 암호화</p></div></div><div class="note quiet in">HTTP/1.1과 2는 TCP 연결을 먼저 맺어요</div></section>
+<section id="sc-auth" class="clip scene" data-start="85.949" data-duration="16.599" data-track-index="1"><div class="pill in">STEP 4 · 서버 인증</div><h2 class="title in">개인키를 가졌는지 확인</h2><p class="desc in">인증서의 <b>공개키</b>로 서명을 확인한다</p><div class="seq in"><div class="ends"><b class="who br">브라우저</b><b class="who sv">서버</b></div><div class="done"><span>ClientHello →</span><span>← ServerHello</span></div><div class="zone"><p>여기부터 암호화</p><div class="msg tob a0 lt"><p><b>Certificate</b><small>인증서</small></p><i></i></div><div class="msg tob a1 lt"><p><b>CertificateVerify</b><small>개인키로 만든 서명</small></p><i></i></div><div class="ver lt">✓ 서명 확인 = 서버가 개인키를 가졌다</div><div class="msg tob a2 lt"><p><b>Finished</b><small>내용이 그대로인지 확인</small></p><i></i></div><div class="msg tos a3 lt"><p><b>Finished</b><small>내용이 그대로인지 확인</small></p><i></i></div><div class="msg tos a4 req lt"><p><b>HTTP 요청</b><small>pw=1234도 암호문으로</small></p><i></i></div></div></div><div class="note rtt lt"><b>1-RTT</b> = 한 번 왕복한 뒤 요청을 보낸다</div><div class="note quiet in">EncryptedExtensions 메시지는 생략한 그림이에요</div></section>
+<section id="sc-probe_cert" class="clip scene" data-start="102.548" data-duration="8.487" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">연습용 인증서 만들기</h2><p class="desc in"><b>localhost</b>용, 하루만 유효하다</p><div class="jsfile in"><div class="fn">cert.sh</div><div class="code sm"><div class="ln mk">openssl req -x509 -nodes \</div><div class="ln">  -newkey rsa:<span class="nu">3072</span> -days <span class="nu">1</span> \</div><div class="ln">  -subj <span class="st">"/CN=localhost"</span> \</div><div class="ln mk">  -keyout key.pem -out cert.pem \</div><div class="ln">  -addext \</div><div class="ln">  <span class="st">"subjectAltName=DNS:localhost"</span></div></div></div><div class="term one in"><div class="cmd">$ sh cert.sh</div></div><div class="outs"><div class="o0 lt"><code>key.pem</code><b>개인키</b></div><div class="o1 lt"><code>cert.pem</code><b>인증서</b></div></div><div class="note self lt"><b>자체 서명</b> = CA 대신 스스로 서명</div><div class="warn in"><code>key.pem</code>은 공유하거나 커밋하지 마세요</div></section>
+<section id="sc-probe_server" class="clip scene" data-start="111.035" data-duration="7.479" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">HTTPS 서버 띄우기</h2><p class="desc in"><b>개인키와 인증서</b>를 함께 넣는다</p><div class="jsfile in"><div class="fn">server.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> https <span class="kw">from</span> <span class="st">"node:https"</span>;</div><div class="ln"><span class="kw">import</span> fs <span class="kw">from</span> <span class="st">"node:fs"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> key =</div><div class="ln">  fs.readFileSync(<span class="st">"key.pem"</span>);</div><div class="ln"><span class="kw">const</span> cert =</div><div class="ln">  fs.readFileSync(<span class="st">"cert.pem"</span>);</div><div class="ln">&nbsp;</div><div class="ln">https.createServer(</div><div class="ln mk">  { key, cert },</div><div class="ln">  (req, res) <span class="ar">=&gt;</span> {</div><div class="ln">    res.end(<span class="st">"hello"</span>);</div><div class="ln">  }</div><div class="ln mk">).listen(<span class="nu">3443</span>);</div></div></div><div class="term one in"><div class="cmd">$ node server.mjs</div></div><div class="note quiet in">서버는 켜 둔 채 새 터미널에서 다음 코드를 실행해요</div></section>
+<section id="sc-probe_client" class="clip scene" data-start="118.514" data-duration="7.071" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">두 번 접속해 보기</h2><div class="jsfile in"><div class="fn">client.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> https <span class="kw">from</span> <span class="st">"node:https"</span>;</div><div class="ln"><span class="kw">import</span> fs <span class="kw">from</span> <span class="st">"node:fs"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> port = <span class="nu">3443</span>;</div><div class="ln"><span class="kw">function</span> visit(name, ca) {</div><div class="ln">  <span class="kw">const</span> req =</div><div class="ln mk">    https.get({ port, ca });</div><div class="ln">  req.on(<span class="st">"response"</span>, (res) <span class="ar">=&gt;</span> {</div><div class="ln">    <span class="kw">const</span> s = res.socket;</div><div class="ln">    console.log(name,</div><div class="ln">      s.getProtocol());</div><div class="ln">    res.resume();</div><div class="ln">  });</div><div class="ln">  req.on(<span class="st">"error"</span>, (e) <span class="ar">=&gt;</span></div><div class="ln">    console.log(name, e.code));</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln mk">visit(<span class="st">"등록 전"</span>);</div><div class="ln mk">visit(<span class="st">"등록 후"</span>,</div><div class="ln mk">  fs.readFileSync(<span class="st">"cert.pem"</span>));</div></div></div><div class="note quiet in"><code>ca</code>는 믿을 인증서를 직접 정하는 옵션이에요<br/>(기본 CA 목록을 대신해요)</div></section>
+<section id="sc-probe_run" class="clip scene" data-start="125.585" data-duration="7.359" data-track-index="1"><div class="pill in">STEP 5 · 실행 결과</div><h2 class="title in">모르는 인증서는 거절</h2><p class="desc in">믿을 근거가 없으면 <b>연결하지 않는다</b></p><div class="term one in"><div class="cmd">$ node client.mjs<i>실제 실행 결과</i></div></div><div class="rs r0 bad lt"><p>등록 전</p><code>DEPTH_ZERO_SELF_SIGNED_CERT</code><small>스스로 서명한 인증서라서 <b>거절</b></small></div><div class="rs r1 good lt"><p>등록 후</p><code>TLSv1.3</code><small>이 인증서를 믿기로 해서 <b>연결</b></small></div><div class="note quiet in">연습용이라 직접 등록했어요<br/>실제 사이트는 CA가 서명한 인증서를 써요</div></section>
+<section id="sc-outro" class="clip scene" data-start="132.944" data-duration="14.926" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">HTTPS와 TLS</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>데이터 = 대칭키 암호로 보호</b></div><div class="row" id="ex2"><span class="no">2</span><b>대칭키 = 키 교환으로 만들기</b></div><div class="row" id="ex3"><span class="no">3</span><b>진짜 서버인지 = 인증서와 서명</b></div><div class="row" id="ex4"><span class="no">4</span><b>이 준비 = TLS 핸드셰이크</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.509" data-track-index="2"><span>씨에스, 에이치티티피에스와 티엘에스!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.759" data-duration="1.791" data-track-index="2"><span>에이치티티피에스는 티엘에스로 보호한</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.550" data-duration="2.500" data-track-index="2"><span>연결에서 주고받는 에이치티티피예요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="7.050" data-duration="1.315" data-track-index="2"><span>처음 만난 서버와 어떻게</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.366" data-duration="2.156" data-track-index="2"><span>안전하게 이야기하는지 볼게요.</span></div>
+<div id="cap-plain-0" class="clip cap" data-start="10.897" data-duration="1.188" data-track-index="2"><span>에이치티티피는 내용을</span></div>
+<div id="cap-plain-1" class="clip cap" data-start="12.085" data-duration="2.152" data-track-index="2"><span>암호화하지 않은 평문으로 보내요.</span></div>
+<div id="cap-plain-2" class="clip cap" data-start="14.237" data-duration="1.371" data-track-index="2"><span>그래서 중간에 있는 공격자가</span></div>
+<div id="cap-plain-3" class="clip cap" data-start="15.608" data-duration="1.213" data-track-index="2"><span>비밀번호를 읽거나,</span></div>
+<div id="cap-plain-4" class="clip cap" data-start="16.820" data-duration="1.045" data-track-index="2"><span>내용을 바꾸거나,</span></div>
+<div id="cap-plain-5" class="clip cap" data-start="17.865" data-duration="1.840" data-track-index="2"><span>서버인 척할 수 있어요.</span></div>
+<div id="cap-goals-0" class="clip cap" data-start="20.080" data-duration="2.015" data-track-index="2"><span>티엘에스는 세 가지로 막아요.</span></div>
+<div id="cap-goals-1" class="clip cap" data-start="22.095" data-duration="2.071" data-track-index="2"><span>기밀성은 남이 내용을 읽지 못하게 하고,</span></div>
+<div id="cap-goals-2" class="clip cap" data-start="24.166" data-duration="2.584" data-track-index="2"><span>무결성은 내용이 바뀌면 알아채게 해요.</span></div>
+<div id="cap-goals-3" class="clip cap" data-start="26.750" data-duration="3.050" data-track-index="2"><span>서버 인증은 상대가 진짜 서버인지 확인해요.</span></div>
+<div id="cap-symmetric-0" class="clip cap" data-start="30.175" data-duration="2.463" data-track-index="2"><span>데이터는 대칭키 암호로 보호해요.</span></div>
+<div id="cap-symmetric-1" class="clip cap" data-start="32.638" data-duration="2.509" data-track-index="2"><span>양쪽이 같은 키로 암호화하고 풀어요.</span></div>
+<div id="cap-symmetric-2" class="clip cap" data-start="35.147" data-duration="1.409" data-track-index="2"><span>그런데 처음 만난 사이라,</span></div>
+<div id="cap-symmetric-3" class="clip cap" data-start="36.556" data-duration="2.715" data-track-index="2"><span>키를 그냥 보내면 공격자도 키를 얻어요.</span></div>
+<div id="cap-kex-0" class="clip cap" data-start="39.646" data-duration="1.828" data-track-index="2"><span>그래서 키 교환을 해요.</span></div>
+<div id="cap-kex-1" class="clip cap" data-start="41.474" data-duration="2.192" data-track-index="2"><span>대표 방식이 디피 헬먼이에요.</span></div>
+<div id="cap-kex-2" class="clip cap" data-start="43.667" data-duration="2.397" data-track-index="2"><span>비밀 값은 숨기고 공개 값만 주고받은 뒤,</span></div>
+<div id="cap-kex-3" class="clip cap" data-start="46.064" data-duration="2.463" data-track-index="2"><span>양쪽이 같은 비밀을 각자 계산해요.</span></div>
+<div id="cap-kex-4" class="clip cap" data-start="48.527" data-duration="2.202" data-track-index="2"><span>이 비밀로 대칭키를 만들어요.</span></div>
+<div id="cap-kex-5" class="clip cap" data-start="50.728" data-duration="2.090" data-track-index="2"><span>공개 값만 본 공격자가 지금의 컴퓨터로</span></div>
+<div id="cap-kex-6" class="clip cap" data-start="52.818" data-duration="2.572" data-track-index="2"><span>그 비밀을 계산하기는 아주 어려워요.</span></div>
+<div id="cap-cert-0" class="clip cap" data-start="55.765" data-duration="1.291" data-track-index="2"><span>하지만 키를 나눈 상대가</span></div>
+<div id="cap-cert-1" class="clip cap" data-start="57.056" data-duration="1.806" data-track-index="2"><span>공격자일 수도 있어요.</span></div>
+<div id="cap-cert-2" class="clip cap" data-start="58.862" data-duration="1.996" data-track-index="2"><span>그래서 인증서가 필요해요.</span></div>
+<div id="cap-cert-3" class="clip cap" data-start="60.858" data-duration="1.446" data-track-index="2"><span>인증서에는 도메인과 서버의</span></div>
+<div id="cap-cert-4" class="clip cap" data-start="62.304" data-duration="1.166" data-track-index="2"><span>공개키가 들어 있고,</span></div>
+<div id="cap-cert-5" class="clip cap" data-start="63.470" data-duration="2.231" data-track-index="2"><span>인증 기관인 씨에이가 서명해요.</span></div>
+<div id="cap-verify-0" class="clip cap" data-start="66.076" data-duration="2.463" data-track-index="2"><span>브라우저는 크게 세 가지를 확인해요.</span></div>
+<div id="cap-verify-1" class="clip cap" data-start="68.539" data-duration="2.369" data-track-index="2"><span>서명을 따라가면 신뢰하는 씨에이가 나오는지,</span></div>
+<div id="cap-verify-2" class="clip cap" data-start="70.908" data-duration="1.558" data-track-index="2"><span>접속한 도메인과 같은지,</span></div>
+<div id="cap-verify-3" class="clip cap" data-start="72.466" data-duration="1.794" data-track-index="2"><span>유효 기간 안인지예요.</span></div>
+<div id="cap-hello-0" class="clip cap" data-start="74.635" data-duration="2.528" data-track-index="2"><span>이 과정을 티엘에스 핸드셰이크로 해요.</span></div>
+<div id="cap-hello-1" class="clip cap" data-start="77.163" data-duration="1.856" data-track-index="2"><span>먼저 브라우저는 클라이언트 헬로에,</span></div>
+<div id="cap-hello-2" class="clip cap" data-start="79.019" data-duration="2.789" data-track-index="2"><span>서버는 서버 헬로에 공개 값을 담아 보내요.</span></div>
+<div id="cap-hello-3" class="clip cap" data-start="81.809" data-duration="1.744" data-track-index="2"><span>이제 양쪽에 같은 키가 생겨서,</span></div>
+<div id="cap-hello-4" class="clip cap" data-start="83.553" data-duration="2.146" data-track-index="2"><span>이 뒤의 메시지는 암호화돼요.</span></div>
+<div id="cap-auth-0" class="clip cap" data-start="86.074" data-duration="1.533" data-track-index="2"><span>서버는 인증서와 함께,</span></div>
+<div id="cap-auth-1" class="clip cap" data-start="87.607" data-duration="2.133" data-track-index="2"><span>개인키로 만든 서명을 보내요.</span></div>
+<div id="cap-auth-2" class="clip cap" data-start="89.740" data-duration="1.035" data-track-index="2"><span>브라우저는 인증서의</span></div>
+<div id="cap-auth-3" class="clip cap" data-start="90.775" data-duration="1.465" data-track-index="2"><span>공개키로 서명을 확인해서,</span></div>
+<div id="cap-auth-4" class="clip cap" data-start="92.240" data-duration="2.537" data-track-index="2"><span>서버가 그 개인키를 가졌는지 알아내요.</span></div>
+<div id="cap-auth-5" class="clip cap" data-start="94.777" data-duration="1.660" data-track-index="2"><span>그리고 양쪽이 피니시드로 핸드셰이크</span></div>
+<div id="cap-auth-6" class="clip cap" data-start="96.438" data-duration="2.248" data-track-index="2"><span>내용이 바뀌지 않았는지 확인해요.</span></div>
+<div id="cap-auth-7" class="clip cap" data-start="98.686" data-duration="1.521" data-track-index="2"><span>이렇게 한 번 왕복한 뒤에,</span></div>
+<div id="cap-auth-8" class="clip cap" data-start="100.206" data-duration="2.092" data-track-index="2"><span>에이치티티피 요청을 보내요.</span></div>
+<div id="cap-probe_cert-0" class="clip cap" data-start="102.673" data-duration="1.819" data-track-index="2"><span>직접 확인해 볼게요.</span></div>
+<div id="cap-probe_cert-1" class="clip cap" data-start="104.492" data-duration="1.399" data-track-index="2"><span>오픈에스에스엘로 연습용</span></div>
+<div id="cap-probe_cert-2" class="clip cap" data-start="105.891" data-duration="2.127" data-track-index="2"><span>개인키와 인증서를 만들어요.</span></div>
+<div id="cap-probe_cert-3" class="clip cap" data-start="108.018" data-duration="2.767" data-track-index="2"><span>씨에이 대신 스스로 서명한 인증서예요.</span></div>
+<div id="cap-probe_server-0" class="clip cap" data-start="111.160" data-duration="2.640" data-track-index="2"><span>노드로 에이치티티피에스 서버를 띄워요.</span></div>
+<div id="cap-probe_server-1" class="clip cap" data-start="113.800" data-duration="2.164" data-track-index="2"><span>방금 만든 개인키와 인증서를 넣고,</span></div>
+<div id="cap-probe_server-2" class="clip cap" data-start="115.964" data-duration="2.300" data-track-index="2"><span>삼사사삼 번 포트에서 기다려요.</span></div>
+<div id="cap-probe_client-0" class="clip cap" data-start="118.639" data-duration="1.838" data-track-index="2"><span>이제 두 번 접속해요.</span></div>
+<div id="cap-probe_client-1" class="clip cap" data-start="120.477" data-duration="1.465" data-track-index="2"><span>한 번은 그냥 접속하고,</span></div>
+<div id="cap-probe_client-2" class="clip cap" data-start="121.941" data-duration="1.511" data-track-index="2"><span>한 번은 이 인증서를 믿겠다고</span></div>
+<div id="cap-probe_client-3" class="clip cap" data-start="123.452" data-duration="1.883" data-track-index="2"><span>등록한 뒤 접속해요.</span></div>
+<div id="cap-probe_run-0" class="clip cap" data-start="125.710" data-duration="3.657" data-track-index="2"><span>그냥 접속하면, 스스로 서명한 인증서라서 오류가 나요.</span></div>
+<div id="cap-probe_run-1" class="clip cap" data-start="129.367" data-duration="3.327" data-track-index="2"><span>등록한 뒤에는, 티엘에스 일 점 삼으로 연결돼요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="133.069" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="134.562" data-duration="2.388" data-track-index="2"><span>데이터는 대칭키 암호로 보호해요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="136.950" data-duration="2.230" data-track-index="2"><span>대칭키는 키 교환으로 만들어요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="139.179" data-duration="1.623" data-track-index="2"><span>서버가 진짜인지는 인증서와</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="140.802" data-duration="1.548" data-track-index="2"><span>서명으로 확인해요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="142.351" data-duration="2.547" data-track-index="2"><span>이 준비를 티엘에스 핸드셰이크가 해요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="144.897" data-duration="1.972" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="147.87" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 12 ? 0.11 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 10.272);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-plain", 10.897, 8.808);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 10.772);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 10.772);
+enter("#sc-goals", 20.08, 9.72);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 19.955);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 19.955);
+enter("#sc-symmetric", 30.175, 9.096);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 30.05);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 30.05);
+enter("#sc-kex", 39.646, 15.744);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 39.521);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 39.521);
+enter("#sc-cert", 55.765, 9.936);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 55.64);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 55.64);
+enter("#sc-verify", 66.076, 8.184);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 65.951);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 65.951);
+enter("#sc-hello", 74.635, 11.064);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 74.51);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 74.51);
+enter("#sc-auth", 86.074, 16.224);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 85.949);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 85.949);
+enter("#sc-probe_cert", 102.673, 8.112);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 102.548);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 102.548);
+enter("#sc-probe_server", 111.16, 7.104);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 111.035);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 111.035);
+enter("#sc-probe_client", 118.639, 6.696);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 118.514);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 118.514);
+enter("#sc-probe_run", 125.71, 6.984);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 125.585);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 125.585);
+enter("#sc-outro", 133.069, 13.8);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 132.944);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 134.562);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 136.95);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 136.95);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 139.179);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 139.179);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 142.491);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 142.491);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 144.897 + 0.6);
+tl.fromTo("#sc-hook .tls", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.627);
+tl.fromTo("#sc-plain .th0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 15.608);
+tl.fromTo("#sc-plain .th1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 16.82);
+tl.fromTo("#sc-plain .th2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 17.865);
+tl.fromTo("#sc-plain .pk", {opacity: 0, x: -260}, {opacity: 1, x: 0, duration: 0.6, ease: "power2.out"}, 12.766);
+tl.fromTo("#sc-plain .at", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 14.535);
+tl.fromTo("#sc-goals .g0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 22.095);
+tl.fromTo("#sc-goals .g1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 24.166);
+tl.fromTo("#sc-goals .g2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 26.75);
+tl.fromTo("#sc-symmetric .same .key", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 32.638);
+tl.fromTo("#sc-symmetric .enc", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 33.533);
+tl.fromTo("#sc-symmetric .leak", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 35.147);
+tl.fromTo("#sc-symmetric .leak .mv", {opacity: 0, x: -260}, {opacity: 1, x: 0, duration: 0.6, ease: "power2.out"}, 36.556);
+tl.fromTo("#sc-symmetric .got", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.404);
+tl.fromTo("#sc-kex .k1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 43.667);
+tl.fromTo("#sc-kex .toS", {opacity: 0, x: -200}, {opacity: 1, x: 0, duration: 0.6, ease: "power2.out"}, 44.655);
+tl.fromTo("#sc-kex .toB", {opacity: 0, x: 200}, {opacity: 1, x: 0, duration: 0.6, ease: "power2.out"}, 44.955);
+tl.fromTo("#sc-kex .k3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 46.428);
+tl.fromTo("#sc-kex .k4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 49.049);
+tl.fromTo("#sc-kex .no", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 51.4);
+tl.fromTo("#sc-cert .card", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 59.17);
+tl.fromTo("#sc-cert .c0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 61.511);
+tl.fromTo("#sc-cert .c1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 61.978);
+tl.fromTo("#sc-cert .c2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 62.761);
+tl.fromTo("#sc-cert .c3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 64.496);
+tl.fromTo("#sc-cert .ca", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 63.47);
+tl.fromTo("#sc-verify .v0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.539);
+tl.fromTo("#sc-verify .v1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 70.908);
+tl.fromTo("#sc-verify .v2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 72.466);
+tl.fromTo("#sc-verify .n0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.539);
+tl.fromTo("#sc-verify .n1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.989);
+tl.fromTo("#sc-verify .n2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 69.439);
+tl.fromTo("#sc-hello .m0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 77.452);
+tl.fromTo("#sc-hello .m1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 79.019);
+tl.fromTo("#sc-hello .ks", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 81.809);
+tl.fromTo("#sc-hello .zone", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 83.684);
+tl.fromTo("#sc-auth .a0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 86.525);
+tl.fromTo("#sc-auth .a1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 87.607);
+tl.fromTo("#sc-auth .ver", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 91.55);
+tl.fromTo("#sc-auth .a2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 95.514);
+tl.fromTo("#sc-auth .a3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.014);
+tl.fromTo("#sc-auth .rtt", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 99.246);
+tl.fromTo("#sc-auth .a4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 100.206);
+tl.fromTo("#sc-probe_cert .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 105.891);
+tl.fromTo("#sc-probe_cert .o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 106.376);
+tl.fromTo("#sc-probe_cert .self", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 108.018);
+tl.fromTo("#sc-probe_run .r0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 128.092);
+tl.fromTo("#sc-probe_run .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 130.346);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 147.87, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

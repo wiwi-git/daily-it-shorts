@@ -1,0 +1,58 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 한 폴더에서 sh cert.sh로 연습용 인증서를 만들고 node server.mjs를 켜 둔 뒤, 다른 터미널에서 node client.mjs
+// key.pem은 개인키이므로 공유하거나 커밋하지 않는다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 직접 확인] cert.sh (sh cert.sh) → 실행:
+//   key.pem, cert.pem 생성
+openssl req -x509 -nodes \
+  -newkey rsa:3072 -days 1 \
+  -subj "/CN=localhost" \
+  -keyout key.pem -out cert.pem \
+  -addext \
+  "subjectAltName=DNS:localhost"
+
+
+// [5. 직접 확인] server.mjs (node server.mjs) → 실행:
+//   (출력 없음, 계속 실행됨)
+import https from "node:https";
+import fs from "node:fs";
+
+const key =
+  fs.readFileSync("key.pem");
+const cert =
+  fs.readFileSync("cert.pem");
+
+https.createServer(
+  { key, cert },
+  (req, res) => {
+    res.end("hello");
+  }
+).listen(3443);
+
+
+// [5. 직접 확인] client.mjs (node client.mjs) → 실제 출력:
+//   등록 전 DEPTH_ZERO_SELF_SIGNED_CERT
+//   등록 후 TLSv1.3
+import https from "node:https";
+import fs from "node:fs";
+
+const port = 3443;
+function visit(name, ca) {
+  const req =
+    https.get({ port, ca });
+  req.on("response", (res) => {
+    const s = res.socket;
+    console.log(name,
+      s.getProtocol());
+    res.resume();
+  });
+  req.on("error", (e) =>
+    console.log(name, e.code));
+}
+
+visit("등록 전");
+visit("등록 후",
+  fs.readFileSync("cert.pem"));
+

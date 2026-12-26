@@ -1,0 +1,87 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 명령마다 터미널을 따로 열어 켜 두고, 다른 터미널에서 curl localhost:3000을 네 번 실행한다
+// server2.mjs는 먼저 띄운 server.mjs 두 개를 끈 뒤 실행한다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 직접 확인] server.mjs (node server.mjs A 3001 / node server.mjs B 3002) → 실행:
+//   (출력 없음, 계속 실행됨)
+import http from "node:http";
+
+const [name, port] =
+  process.argv.slice(2);
+let cart = 0; // 이 서버의 메모리
+
+http.createServer((req, res) => {
+  cart++;
+  res.end(`${name}: ${cart}개\n`);
+}).listen(port);
+
+
+// [5. 직접 확인] lb.mjs (node lb.mjs) → 실행:
+//   (출력 없음, 계속 실행됨)
+import http from "node:http";
+
+const ports = [3001, 3002];
+let n = 0;
+
+http.createServer(
+  async (req, res) => {
+    const i = n++ % ports.length;
+    const r = await fetch(
+      "http://localhost:" +
+      ports[i]);
+    res.end(await r.text());
+  }).listen(3000);
+
+
+// [5. 공유 저장소] store.mjs (node store.mjs) → 실행:
+//   (출력 없음, 계속 실행됨)
+import http from "node:http";
+
+let cart = 0; // 모두가 쓰는 값
+
+http.createServer((req, res) => {
+  cart++;
+  res.end(String(cart));
+}).listen(4000);
+
+
+// [5. 공유 저장소] server2.mjs (node server2.mjs A 3001 / node server2.mjs B 3002) → 실행:
+//   (출력 없음, 계속 실행됨)
+import http from "node:http";
+
+const [name, port] =
+  process.argv.slice(2);
+
+http.createServer(
+  async (req, res) => {
+    const r = await fetch(
+      "http://localhost:4000");
+    const cart = await r.text();
+    res.end(
+      `${name}: ${cart}개\n`);
+  }).listen(port);
+
+
+// [5. 직접 확인] curl localhost:3000 네 번 → 실제 출력:
+//   A: 1개
+//   B: 1개
+//   A: 2개
+//   B: 2개
+curl localhost:3000
+curl localhost:3000
+curl localhost:3000
+curl localhost:3000
+
+
+// [5. 공유 저장소] curl localhost:3000 네 번 → 실제 출력:
+//   A: 1개
+//   B: 2개
+//   A: 3개
+//   B: 4개
+curl localhost:3000
+curl localhost:3000
+curl localhost:3000
+curl localhost:3000
+

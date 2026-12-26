@@ -83,6 +83,7 @@
 | 2026-12-24 | CS: HTTP 버전 (HTTP/1.0 요청마다 새 연결 · 1.1 지속 연결 · Head-of-Line 블로킹 · HTTP/2 프레임·스트림·멀티플렉싱 · HPACK 헤더 압축 · Node.js로 1.1과 2의 도착 순서 비교 · TCP의 막힘 · HTTP/3과 QUIC) | 2:21 | [cs-http-versions-shorts](cs-http-versions-shorts) | [YouTube](https://www.youtube.com/watch?v=rKp7qrDUyOE) |
 | 2026-12-24 | CS: 입구에서 수상한 요청 막기 — 긴 가로 영상 (CDN · Anycast · 캐시 · 웹 방화벽 · 봇 판단 · API 게이트웨이 · 요청 횟수 제한) | 9:09 | [cs-edge-defense](cs-edge-defense) | 업로드 완료 |
 | 2026-12-25 | CS: HTTPS와 TLS (평문의 위험 · 기밀성·무결성·서버 인증 · 대칭키 암호 · 디피-헬먼 키 교환 · 인증서와 CA · 인증서 검증 · TLS 1.3 핸드셰이크 · OpenSSL 자체 서명 인증서와 Node.js HTTPS 서버로 확인) | 2:28 | [cs-https-shorts](cs-https-shorts) | [YouTube](https://www.youtube.com/watch?v=D4gGHuzJ7BU) |
+| 2026-12-26 | CS: 로드밸런서 (스케일 업·아웃 · 라운드 로빈·가중치·최소 연결 · L4와 L7 · 헬스 체크 · 단일 장애점과 이중화 · 스티키 세션 · 무상태와 공유 저장소 · Node.js 서버 두 대로 장바구니가 갈리는 문제와 해결 확인) | 2:38 | [cs-load-balancer-shorts](cs-load-balancer-shorts) | [YouTube](https://www.youtube.com/watch?v=tZNn4Ro01nc) |
 
 ## 제작 방식
 

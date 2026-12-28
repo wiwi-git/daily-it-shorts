@@ -1,0 +1,59 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 세 파일을 같은 폴더에 두고 node lag.mjs, node route.mjs를 실행한다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 직접 확인] db.mjs → 설명:
+//   (다른 파일이 불러와 쓴다)
+export const primary = new Map();
+export const replica = new Map();
+primary.set("name", "민지");
+replica.set("name", "민지");
+
+export function save(value) {
+  primary.set("name", value);
+  setTimeout(() => {
+    replica.set("name", value);
+  }, 100);
+}
+
+
+// [5. 직접 확인] lag.mjs (node lag.mjs) → 실제 출력:
+//   바로: 민지
+//   나중: 하늘
+import { replica, save }
+  from "./db.mjs";
+
+function show(when) {
+  console.log(when,
+    replica.get("name"));
+}
+
+save("하늘");
+show("바로:");
+setTimeout(show, 200, "나중:");
+
+
+// [5. 직접 확인] route.mjs (node route.mjs) → 실제 출력:
+//   바로: 프라이머리 하늘
+//   나중: 레플리카 하늘
+import { primary, replica, save }
+  from "./db.mjs";
+
+let last = 0;
+function show(when) {
+  const ago = Date.now() - last;
+  if (ago < 1000) {
+    console.log(when, "프라이머리",
+      primary.get("name"));
+  } else {
+    console.log(when, "레플리카",
+      replica.get("name"));
+  }
+}
+
+save("하늘");
+last = Date.now();
+show("바로:");
+setTimeout(show, 2000, "나중:");
+

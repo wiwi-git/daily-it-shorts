@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .big { font-size: 165px; line-height: 1.1; }
+.scene:not(.hook) { gap: 28px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 40px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 36px; color: var(--mute); }
+.note b { color: var(--orange); } .warn b { color: var(--red); }
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: 250px; height: 96px; padding: 0 26px; border-radius: 18px; font-size: 44px; font-weight: 800; color: #fff; white-space: nowrap; }
+.who.us { background: #2f86b0; } .who.px { background: #44516e; }
+.topo, .pnl { background: var(--panel); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.topo { align-items: center; gap: 14px; } .topo > .two { width: 100%; }
+.arw { font-style: normal; font-size: 48px; line-height: 1; font-weight: 800; color: var(--mute); text-align: center; white-space: nowrap; }
+.fork { width: 800px; height: 70px; display: block; margin: 0 auto; } .fork path { stroke: var(--mute); stroke-width: 6; fill: none; stroke-linecap: round; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .two > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.two small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.mid { position: relative; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.pnl.pick { box-shadow: inset 0 0 0 4px var(--orange); }
+.ct { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 50px; font-weight: 800; } .ct small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.pick .ct { color: var(--orange); } .pick .ct small { color: var(--mute); }
+.plain { font-size: 44px; font-weight: 700; word-break: keep-all; }
+.badp, .goodp { font-size: 42px; font-weight: 800; text-align: center; word-break: keep-all; } .badp { color: #ff9a9a; } .goodp { color: var(--green); }
+/* a database box */
+.dbx { width: 100%; background: #0d1525; border: 4px solid var(--green); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 146px; } .dbx.b { border-color: var(--violet); } .dbx.p { border-color: var(--orange); } .dbx.bad { border-color: var(--red); } .dbx.half { width: 50%; }
+.dbx b { font-size: 46px; font-weight: 800; color: var(--green); } .dbx.b b { color: var(--violet); } .dbx.p b { color: var(--orange); } .dbx b.no, .dbx.p b.no { color: #ff9a9a; }
+/* one stored line */
+.ln2 { background: #1d2a44; border-left: 10px solid var(--mute); border-radius: 14px; padding: 20px 28px; font-size: 44px; font-weight: 800; }
+.ln2.a { border-color: var(--green); } .ln2.b { border-color: var(--violet); } .ln2.bad { border-color: var(--red); color: #ff9a9a; } .ln2.off { color: var(--mute); text-decoration: line-through; }
+.term.one { padding: 18px 32px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+.dbx small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.full { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.full > .two { width: 100%; }
+.midl { font-size: 40px; font-weight: 800; color: var(--mute); margin-top: -10px; }
+.dots { display: flex; flex-wrap: wrap; gap: 16px; } .dots i { width: 56px; height: 56px; border-radius: 14px; background: #2f86b0; } .dots.wr i { background: var(--orange); }
+/* request → database */
+.rt { --c: var(--green); background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 28px 32px; display: flex; align-items: center; gap: 24px; font-size: 46px; font-weight: 800; white-space: nowrap; }
+.rt.p { --c: var(--orange); } .rt.b { --c: var(--violet); } .rt.new { --c: var(--mute); }
+.rt small { font-size: 44px; font-weight: 700; } .rt i { font-style: normal; margin-left: auto; color: var(--mute); } .rt b { color: var(--c); min-width: 270px; }
+.tag { font-size: 42px; font-weight: 800; padding: 14px 28px; border-radius: 14px; border: 4px solid var(--green); color: var(--green); } .tag.p { border-color: var(--orange); color: var(--orange); }
+.sub2 { font-size: 38px; font-weight: 700; color: var(--mute); }
+.fnc { font-size: 40px; font-weight: 700; color: #7cc8ec; background: #0d1525; border-radius: 12px; padding: 16px 20px; white-space: nowrap; }
+/* time chart */
+.barl { font-size: 42px; font-weight: 700; color: var(--mute); margin-bottom: 12px; }
+.tbar { display: flex; height: 100px; border-radius: 14px; overflow: hidden; } .tbar b { display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: #0b1220; white-space: nowrap; }
+.tbar .old { background: #33415f; color: var(--ink); } .tbar .p { background: var(--orange); } .tbar .a { background: var(--green); }
+.mark { font-size: 40px; font-weight: 800; color: var(--orange); }
+.zone { border-top: 6px solid var(--orange); color: var(--orange); font-size: 42px; font-weight: 800; text-align: center; padding-top: 10px; } .zone.bad { border-color: var(--red); color: #ff9a9a; }
+.ol { font-family: var(--mono, Menlo, monospace); font-size: 44px; font-weight: 800; margin-top: 12px; color: var(--green); } .ol.x { color: #ff9a9a; } .ol.p { color: var(--orange); }
+#sc-probe_route .code { line-height: 1.2; } #sc-probe_route .term { padding: 12px 32px; } #sc-probe_route .ol { margin-top: 2px; } #sc-probe_route.scene { gap: 18px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="136.68" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>읽기 부하 분산</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="11.732" data-track-index="1"><div class="hook"><div class="pill in">CS · 데이터베이스</div><h1 class="big in"><em>읽기</em><br/>부하 분산</h1><div class="topo in"><div class="dbx p half"><small>프라이머리</small><b>쓰기</b></div><div class="full w lt"><svg class="fork" viewBox="0 0 800 70"><path d="M400 0 L200 62 M400 0 L600 62" /></svg><div class="two "><div><div class="dbx a "><small>레플리카 1</small><b class="r lt">읽기</b></div></div><div><div class="dbx b "><small>레플리카 2</small><b class="r lt">읽기</b></div></div></div></div></div><div class="chips in"><span>프라이머리</span><span>레플리카</span><span>복제 지연</span></div></div></section>
+<section id="sc-limit" class="clip scene" data-start="11.732" data-duration="9.639" data-track-index="1"><div class="pill in">STEP 1 · 쇼핑몰</div><h2 class="title in">읽기가 훨씬 많다</h2><p class="desc in"><b>읽기</b> = 조회, <b>쓰기</b> = 저장 · 변경</p><div class="pnl q1 lt"><p class="ct">읽기<small>상품 구경</small></p><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="pnl q2 lt"><p class="ct">쓰기<small>주문</small></p><div class="dots wr"><i></i></div></div><div class="topo one lt"><i class="arw">↓</i><div class="dbx p "><small>데이터베이스 한 대</small><b class="no hot lt">모두 혼자 처리</b></div></div></section>
+<section id="sc-copy" class="clip scene" data-start="21.371" data-duration="7.407" data-track-index="1"><div class="pill in">STEP 2 · 복제</div><h2 class="title in">원본과 복제본</h2><p class="desc in">같은 데이터를 <b>여러 대</b>에 둔다</p><div class="topo in"><div class="full p lt"><div class="dbx p "><small>프라이머리(Primary)</small><b>원본 · 쓰기를 받음</b></div></div><div class="full r lt"><svg class="fork" viewBox="0 0 800 70"><path d="M400 0 L200 62 M400 0 L600 62" /></svg><p class="midl">복제</p><div class="two "><div><div class="dbx a "><small>레플리카 1</small><b>읽기 전용</b></div></div><div><div class="dbx b "><small>레플리카 2</small><b>읽기 전용</b></div></div></div></div></div><div class="note quiet in">MySQL은 소스, PostgreSQL은 스탠바이라는 말도 써요</div></section>
+<section id="sc-split" class="clip scene" data-start="28.778" data-duration="6.447" data-track-index="1"><div class="pill in">STEP 2 · 나누기</div><h2 class="title in">쓰기와 읽기를 따로</h2><p class="desc in">요청의 <b>종류</b>를 보고 보낸다</p><div class="topo in"><b class="who us">애플리케이션</b></div><div class="rt p w lt"><small>쓰기</small><i>→</i><b>프라이머리</b></div><div class="rt a r lt"><small>읽기</small><i>→</i><b>레플리카 1</b></div><div class="rt b r lt"><small>읽기</small><i>→</i><b>레플리카 2</b></div><div class="rt new more lt"><small>읽기</small><i>→</i><b>+ 레플리카 추가</b></div></section>
+<section id="sc-who" class="clip scene" data-start="35.225" data-duration="5.343" data-track-index="1"><div class="pill in">STEP 2 · 누가 나눌까</div><h2 class="title in">직접 또는 프록시</h2><p class="desc in"><b>프록시</b> = 중간에서 대신 전달하는 서버</p><div class="pnl c1 lt"><p class="ct">애플리케이션이 직접<small>연결 두 개</small></p><div class="mid"><b class="who us">애플리케이션</b></div><i class="arw">↓</i><div class="mid"><b class="tag p">프라이머리</b><b class="tag a">레플리카</b></div></div><div class="pnl c2 lt"><p class="ct">프록시가 대신<small>예: MySQL Router</small></p><div class="mid"><b class="who us">애플리케이션</b><i class="arw">→</i><b class="who px">프록시</b></div><i class="arw">↓</i><div class="mid"><b class="tag p">프라이머리</b><b class="tag a">레플리카</b></div></div></section>
+<section id="sc-write" class="clip scene" data-start="40.568" data-duration="8.343" data-track-index="1"><div class="pill in">STEP 2 · 쓰기</div><h2 class="title in">쓰기는 늘지 않는다</h2><p class="desc in">레플리카를 늘려도 <b>쓰기 처리량은 그대로</b></p><div class="topo in"><b class="who us">쓰기 100개</b><i class="arw">↓</i><div class="full p lt"><div class="dbx p "><small>프라이머리</small><b>100개 처리</b></div></div><div class="full r lt"><svg class="fork" viewBox="0 0 800 70"><path d="M400 0 L200 62 M400 0 L600 62" /></svg><div class="two "><div><div class="dbx a "><small>레플리카 1</small><b>100개 적용</b></div></div><div><div class="dbx b "><small>레플리카 2</small><b>100개 적용</b></div></div></div></div></div><div class="warn vd lt">쓰기는 <b>나눠지지 않는다</b></div><div class="note quiet in">데이터베이스 전체를 복제하는 구성 기준이에요</div></section>
+<section id="sc-lag" class="clip scene" data-start="48.911" data-duration="11.319" data-track-index="1"><div class="pill in">STEP 3 · 복제 지연</div><h2 class="title in">조금 늦게 따라온다</h2><p class="desc in"><b>비동기</b> = 상대를 기다리지 않는 방식</p><div class="pnl in"><p class="ct">이름을 바꿀 때<small>시간 →</small></p><div class="b1 lt"><p class="barl">프라이머리</p><div class="tbar"><b class="old" style="width:20%">민지</b><b class="p" style="width:80%">하늘</b></div></div><p class="mark c lt" style="padding-left:20%">↑ 커밋 완료</p><div class="b2 lt"><p class="barl">레플리카</p><div class="tbar"><b class="old" style="width:60%">민지</b><b class="a" style="width:40%">하늘</b></div></div><div class="zone z lt" style="margin-left:20%;width:40%">복제 지연</div></div><div class="note quiet in">PostgreSQL 문서: 부하를 따라가면 보통 1초 미만</div></section>
+<section id="sc-stale" class="clip scene" data-start="60.230" data-duration="9.063" data-track-index="1"><div class="pill in">STEP 3 · 옛날 값</div><h2 class="title in">바꿨는데 그대로</h2><p class="desc in">이름을 <b>민지 → 하늘</b>로 바꾼 직후</p><div class="topo in"><div class="two "><div><div class="dbx p "><small>프라이머리</small><b class="s1 lt">하늘</b></div></div><div><div class="dbx bad "><small>레플리카</small><b class="no">민지</b></div></div></div></div><div class="pnl s2 lt"><p class="ct">내 프로필<small>새로고침 · 레플리카에서 읽음</small></p><div class="ln2 bad s3 lt">이름: 민지</div></div><div class="warn s4 lt">저장됐는데 <b>안 된 것처럼</b> 보인다</div></section>
+<section id="sc-fix_primary" class="clip scene" data-start="69.293" data-duration="9.087" data-track-index="1"><div class="pill in">STEP 4 · 방법 1</div><h2 class="title in">프라이머리에서 읽기</h2><p class="desc in"><b>꼭 최신</b>이어야 하는 조회만</p><div class="rt p r1 lt"><small>방금 바꾼 내 프로필</small><i>→</i><b>프라이머리</b></div><div class="rt a r2 lt"><small>상품 목록</small><i>→</i><b>레플리카</b></div><div class="pnl pick def lt"><p class="ct">쓰기 후 읽기 일관성</p><p class="plain">방금 내가 쓴 값이 바로 보이는 성질</p><p class="sub2">read-after-write · read-your-writes</p></div><div class="note quiet in">모두 프라이머리에서 읽으면 나누는 의미가 없어요</div></section>
+<section id="sc-fix_wait" class="clip scene" data-start="78.380" data-duration="10.167" data-track-index="1"><div class="pill in">STEP 4 · 방법 2</div><h2 class="title in">적용될 때까지 대기</h2><p class="desc in"><b>레플리카가 따라온 뒤</b>에 진행한다</p><div class="pnl c1 lt"><p class="ct">읽을 때 기다리기<small>MySQL</small></p><p class="plain">레플리카가 내 변경을 적용하면 읽는다</p><code class="fnc">WAIT_FOR_EXECUTED_GTID_SET()</code></div><div class="pnl c2 lt"><p class="ct">커밋할 때 기다리기<small>PostgreSQL</small></p><p class="plain">동기 스탠바이가 적용하면 커밋이 끝난다</p><code class="fnc">synchronous_commit = remote_apply</code></div><div class="warn vd lt">기다리는 만큼 <b>느려진다</b></div></section>
+<section id="sc-probe_db" class="clip scene" data-start="88.547" data-duration="9.663" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">복제 지연 흉내 내기</h2><p class="desc in">레플리카는 <b>0.1초 뒤</b>에 바뀐다</p><div class="jsfile in"><div class="fn">db.mjs</div><div class="code sm"><div class="ln mk"><span class="kw">export</span> <span class="kw">const</span> primary = <span class="kw">new</span> Map();</div><div class="ln mk"><span class="kw">export</span> <span class="kw">const</span> replica = <span class="kw">new</span> Map();</div><div class="ln">primary.set(<span class="st">"name"</span>, <span class="st">"민지"</span>);</div><div class="ln">replica.set(<span class="st">"name"</span>, <span class="st">"민지"</span>);</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">export</span> <span class="kw">function</span> save(value) {</div><div class="ln">  primary.set(<span class="st">"name"</span>, value);</div><div class="ln">  setTimeout(() <span class="ar">=&gt;</span> {</div><div class="ln">    replica.set(<span class="st">"name"</span>, value);</div><div class="ln mk">  }, <span class="nu">100</span>);</div><div class="ln">}</div></div></div><div class="note quiet in">진짜 DB가 아니라 원리만 보여 주는 코드예요</div></section>
+<section id="sc-probe_lag" class="clip scene" data-start="98.210" data-duration="6.831" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">레플리카에서 읽기</h2><p class="desc in">db.mjs와 <b>같은 폴더</b>에 만든다</p><div class="jsfile in"><div class="fn">lag.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> { replica, save }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./db.mjs"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">function</span> show(when) {</div><div class="ln">  console.log(when,</div><div class="ln mk">    replica.get(<span class="st">"name"</span>));</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln">save(<span class="st">"하늘"</span>);</div><div class="ln mk">show(<span class="st">"바로:"</span>);</div><div class="ln">setTimeout(show, <span class="nu">200</span>, <span class="st">"나중:"</span>);</div></div></div><div class="term one in"><div class="cmd">$ node lag.mjs</div><div class="ol x o0 lt">바로: 민지</div><div class="ol a o1 lt">나중: 하늘</div></div></section>
+<section id="sc-probe_route" class="clip scene" data-start="105.041" data-duration="7.839" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">1초는 프라이머리</h2><div class="jsfile in"><div class="fn">route.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> { primary, replica, save }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./db.mjs"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">let</span> last = <span class="nu">0</span>;</div><div class="ln"><span class="kw">function</span> show(when) {</div><div class="ln">  <span class="kw">const</span> ago = Date.now() - last;</div><div class="ln mk">  <span class="kw">if</span> (ago &lt; <span class="nu">1000</span>) {</div><div class="ln">    console.log(when, <span class="st">"프라이머리"</span>,</div><div class="ln">      primary.get(<span class="st">"name"</span>));</div><div class="ln">  } <span class="kw">else</span> {</div><div class="ln">    console.log(when, <span class="st">"레플리카"</span>,</div><div class="ln">      replica.get(<span class="st">"name"</span>));</div><div class="ln">  }</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln">save(<span class="st">"하늘"</span>);</div><div class="ln mk">last = Date.now();</div><div class="ln">show(<span class="st">"바로:"</span>);</div><div class="ln">setTimeout(show, <span class="nu">2000</span>, <span class="st">"나중:"</span>);</div></div></div><div class="term one in"><div class="cmd">$ node route.mjs</div><div class="ol p o0 lt">바로: 프라이머리 하늘</div><div class="ol a o1 lt">나중: 레플리카 하늘</div></div></section>
+<section id="sc-limit_time" class="clip scene" data-start="112.880" data-duration="7.167" data-track-index="1"><div class="pill in">STEP 5 · 지연이 더 길다면</div><h2 class="title in">1초로 부족할 때</h2><p class="desc in">정해 둔 시간은 <b>보장이 아니다</b></p><div class="pnl in"><p class="ct">저장한 뒤<small>시간 →</small></p><div class="b1 lt"><p class="barl">읽는 곳 (1초에 바뀜)</p><div class="tbar"><b class="p" style="width:40%">프라이머리</b><b class="a" style="width:60%">레플리카</b></div></div><div class="b2 lt"><p class="barl">레플리카의 값</p><div class="tbar"><b class="old" style="width:72%">민지</b><b class="a" style="width:28%">하늘</b></div></div><div class="zone bad z lt" style="margin-left:40%;width:32%">옛날 값</div></div><div class="note mon lt"><b>복제 지연</b>을 지표로 지켜본다<br/>예: Amazon RDS의 ReplicaLag</div></section>
+<section id="sc-outro" class="clip scene" data-start="120.047" data-duration="16.633" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">읽기 부하 분산</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>쓰기는 프라이머리, 읽기는 레플리카</b></div><div class="row" id="ex2"><span class="no">2</span><b>레플리카를 늘려도 쓰기는 그대로</b></div><div class="row" id="ex3"><span class="no">3</span><b>비동기 복제 = 옛날 값이 보일 수 있음</b></div><div class="row" id="ex4"><span class="no">4</span><b>꼭 최신이면 프라이머리에서 읽기</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.332" data-track-index="2"><span>씨에스, 읽기 부하 분산!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.582" data-duration="2.407" data-track-index="2"><span>읽기 부하 분산은 데이터베이스를 복제해서,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.989" data-duration="1.026" data-track-index="2"><span>조회 요청을 여러 대에</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.015" data-duration="1.754" data-track-index="2"><span>나눠 보내는 방법이에요.</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.769" data-duration="1.502" data-track-index="2"><span>나누면 무엇이 좋아지고,</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="9.271" data-duration="2.211" data-track-index="2"><span>무엇을 조심해야 하는지 볼게요.</span></div>
+<div id="cap-limit-0" class="clip cap" data-start="11.857" data-duration="1.959" data-track-index="2"><span>쇼핑몰을 떠올려 보세요.</span></div>
+<div id="cap-limit-1" class="clip cap" data-start="13.816" data-duration="1.707" data-track-index="2"><span>상품을 구경하는 조회는 많고,</span></div>
+<div id="cap-limit-2" class="clip cap" data-start="15.523" data-duration="2.146" data-track-index="2"><span>주문하는 쓰기는 훨씬 적어요.</span></div>
+<div id="cap-limit-3" class="clip cap" data-start="17.669" data-duration="1.213" data-track-index="2"><span>데이터베이스가 한 대면 이</span></div>
+<div id="cap-limit-4" class="clip cap" data-start="18.881" data-duration="2.240" data-track-index="2"><span>요청을 혼자 다 처리해야 해요.</span></div>
+<div id="cap-copy-0" class="clip cap" data-start="21.496" data-duration="2.332" data-track-index="2"><span>그래서 데이터베이스를 복제해요.</span></div>
+<div id="cap-copy-1" class="clip cap" data-start="23.828" data-duration="1.586" data-track-index="2"><span>쓰기를 받는 원본이 프라이머리,</span></div>
+<div id="cap-copy-2" class="clip cap" data-start="25.414" data-duration="1.241" data-track-index="2"><span>원본을 복제해서 읽기만</span></div>
+<div id="cap-copy-3" class="clip cap" data-start="26.655" data-duration="1.873" data-track-index="2"><span>받는 쪽이 레플리카예요.</span></div>
+<div id="cap-split-0" class="clip cap" data-start="28.903" data-duration="1.281" data-track-index="2"><span>쓰기는 프라이머리로,</span></div>
+<div id="cap-split-1" class="clip cap" data-start="30.184" data-duration="1.993" data-track-index="2"><span>읽기는 레플리카로 보내요.</span></div>
+<div id="cap-split-2" class="clip cap" data-start="32.177" data-duration="2.798" data-track-index="2"><span>읽기가 더 늘면 레플리카를 더 두면 돼요.</span></div>
+<div id="cap-who-0" class="clip cap" data-start="35.350" data-duration="2.298" data-track-index="2"><span>나누는 일은 애플리케이션이 직접 하거나,</span></div>
+<div id="cap-who-1" class="clip cap" data-start="37.648" data-duration="2.670" data-track-index="2"><span>데이터베이스 앞에 둔 프록시가 대신 해요.</span></div>
+<div id="cap-write-0" class="clip cap" data-start="40.693" data-duration="2.752" data-track-index="2"><span>단, 쓰기 처리량은 늘지 않아요.</span></div>
+<div id="cap-write-1" class="clip cap" data-start="43.445" data-duration="2.062" data-track-index="2"><span>쓰기는 여전히 프라이머리 한 대가 받고,</span></div>
+<div id="cap-write-2" class="clip cap" data-start="45.506" data-duration="1.362" data-track-index="2"><span>레플리카도 그 변경을 모두</span></div>
+<div id="cap-write-3" class="clip cap" data-start="46.868" data-duration="1.793" data-track-index="2"><span>따라 적용해야 하거든요.</span></div>
+<div id="cap-lag-0" class="clip cap" data-start="49.036" data-duration="2.257" data-track-index="2"><span>조심할 점은 복제 지연이에요.</span></div>
+<div id="cap-lag-1" class="clip cap" data-start="51.293" data-duration="2.313" data-track-index="2"><span>복제는 기본적으로 비동기예요.</span></div>
+<div id="cap-lag-2" class="clip cap" data-start="53.607" data-duration="1.119" data-track-index="2"><span>프라이머리는 레플리카를</span></div>
+<div id="cap-lag-3" class="clip cap" data-start="54.726" data-duration="2.155" data-track-index="2"><span>기다리지 않고 커밋을 끝내요.</span></div>
+<div id="cap-lag-4" class="clip cap" data-start="56.881" data-duration="0.961" data-track-index="2"><span>그래서 레플리카에는</span></div>
+<div id="cap-lag-5" class="clip cap" data-start="57.842" data-duration="2.138" data-track-index="2"><span>변경이 조금 늦게 보여요.</span></div>
+<div id="cap-stale-0" class="clip cap" data-start="60.355" data-duration="1.160" data-track-index="2"><span>이름을 민지에서 하늘로</span></div>
+<div id="cap-stale-1" class="clip cap" data-start="61.515" data-duration="1.772" data-track-index="2"><span>바꾸고 바로 새로고침했는데,</span></div>
+<div id="cap-stale-2" class="clip cap" data-start="63.287" data-duration="2.832" data-track-index="2"><span>레플리카가 아직 민지를 돌려줄 수 있어요.</span></div>
+<div id="cap-stale-3" class="clip cap" data-start="66.120" data-duration="2.923" data-track-index="2"><span>저장은 됐는데, 안 된 것처럼 보이는 거예요.</span></div>
+<div id="cap-fix_primary-0" class="clip cap" data-start="69.418" data-duration="1.766" data-track-index="2"><span>첫 번째 방법은 꼭 최신이어야 하는</span></div>
+<div id="cap-fix_primary-1" class="clip cap" data-start="71.184" data-duration="2.291" data-track-index="2"><span>조회만 프라이머리에서 읽는 거예요.</span></div>
+<div id="cap-fix_primary-2" class="clip cap" data-start="73.476" data-duration="2.230" data-track-index="2"><span>방금 내가 쓴 값이 바로 보이는 성질을,</span></div>
+<div id="cap-fix_primary-3" class="clip cap" data-start="75.705" data-duration="2.425" data-track-index="2"><span>쓰기 후 읽기 일관성이라고 해요.</span></div>
+<div id="cap-fix_wait-0" class="clip cap" data-start="78.505" data-duration="2.071" data-track-index="2"><span>두 번째는 기다리는 거예요.</span></div>
+<div id="cap-fix_wait-1" class="clip cap" data-start="80.576" data-duration="1.465" data-track-index="2"><span>레플리카가 내 변경을 적용할</span></div>
+<div id="cap-fix_wait-2" class="clip cap" data-start="82.040" data-duration="1.483" data-track-index="2"><span>때까지 기다렸다가 읽거나,</span></div>
+<div id="cap-fix_wait-3" class="clip cap" data-start="83.524" data-duration="2.761" data-track-index="2"><span>커밋할 때 레플리카의 적용까지 기다려요.</span></div>
+<div id="cap-fix_wait-4" class="clip cap" data-start="86.285" data-duration="2.012" data-track-index="2"><span>대신 그만큼 느려져요.</span></div>
+<div id="cap-probe_db-0" class="clip cap" data-start="88.672" data-duration="1.819" data-track-index="2"><span>직접 확인해 볼게요.</span></div>
+<div id="cap-probe_db-1" class="clip cap" data-start="90.491" data-duration="1.166" data-track-index="2"><span>맵 두 개를 프라이머리와</span></div>
+<div id="cap-probe_db-2" class="clip cap" data-start="91.657" data-duration="1.716" data-track-index="2"><span>레플리카라고 할게요.</span></div>
+<div id="cap-probe_db-3" class="clip cap" data-start="93.373" data-duration="1.968" data-track-index="2"><span>저장하면 프라이머리는 바로 바뀌고,</span></div>
+<div id="cap-probe_db-4" class="clip cap" data-start="95.342" data-duration="2.618" data-track-index="2"><span>레플리카는 영점일 초 뒤에 바뀌어요.</span></div>
+<div id="cap-probe_lag-0" class="clip cap" data-start="98.335" data-duration="3.004" data-track-index="2"><span>이름을 하늘로 저장하고 레플리카에서 읽어요.</span></div>
+<div id="cap-probe_lag-1" class="clip cap" data-start="101.339" data-duration="1.427" data-track-index="2"><span>바로 읽으면 아직 민지,</span></div>
+<div id="cap-probe_lag-2" class="clip cap" data-start="102.766" data-duration="2.025" data-track-index="2"><span>나중에 읽으면 하늘이에요.</span></div>
+<div id="cap-probe_route-0" class="clip cap" data-start="105.166" data-duration="1.216" data-track-index="2"><span>이번에는 저장하고 일 초</span></div>
+<div id="cap-probe_route-1" class="clip cap" data-start="106.382" data-duration="2.123" data-track-index="2"><span>동안은 프라이머리에서 읽어요.</span></div>
+<div id="cap-probe_route-2" class="clip cap" data-start="108.506" data-duration="1.194" data-track-index="2"><span>바로 읽어도 하늘이고,</span></div>
+<div id="cap-probe_route-3" class="clip cap" data-start="109.700" data-duration="2.930" data-track-index="2"><span>일 초가 지나면 다시 레플리카에서 읽어요.</span></div>
+<div id="cap-limit_time-0" class="clip cap" data-start="113.005" data-duration="2.289" data-track-index="2"><span>단, 복제 지연이 일 초보다 길어지면</span></div>
+<div id="cap-limit_time-1" class="clip cap" data-start="115.294" data-duration="1.816" data-track-index="2"><span>옛날 값이 또 보여요.</span></div>
+<div id="cap-limit_time-2" class="clip cap" data-start="117.109" data-duration="2.688" data-track-index="2"><span>그래서 복제 지연을 계속 지켜봐야 해요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="120.172" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="121.665" data-duration="1.203" data-track-index="2"><span>쓰기는 프라이머리로,</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="122.868" data-duration="2.052" data-track-index="2"><span>읽기는 레플리카로 나눠요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="124.920" data-duration="1.185" data-track-index="2"><span>레플리카를 늘려도 쓰기</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="126.105" data-duration="1.810" data-track-index="2"><span>처리량은 늘지 않아요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="127.915" data-duration="1.315" data-track-index="2"><span>비동기 복제에서는 옛날</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="129.230" data-duration="1.744" data-track-index="2"><span>값이 보일 수 있어요.</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="130.974" data-duration="2.733" data-track-index="2"><span>꼭 최신이어야 하면 프라이머리에서 읽어요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="133.707" data-duration="1.969" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="136.68" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 8 ? 0.11 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 11.232);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-limit", 11.857, 9.264);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 11.732);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 11.732);
+enter("#sc-copy", 21.496, 7.032);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 21.371);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 21.371);
+enter("#sc-split", 28.903, 6.072);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 28.778);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 28.778);
+enter("#sc-who", 35.35, 4.968);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 35.225);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 35.225);
+enter("#sc-write", 40.693, 7.968);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 40.568);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 40.568);
+enter("#sc-lag", 49.036, 10.944);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 48.911);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 48.911);
+enter("#sc-stale", 60.355, 8.688);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 60.23);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 60.23);
+enter("#sc-fix_primary", 69.418, 8.712);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 69.293);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 69.293);
+enter("#sc-fix_wait", 78.505, 9.792);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 78.38);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 78.38);
+enter("#sc-probe_db", 88.672, 9.288);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 88.547);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 88.547);
+enter("#sc-probe_lag", 98.335, 6.456);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 98.21);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 98.21);
+enter("#sc-probe_route", 105.166, 7.464);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 105.041);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 105.041);
+enter("#sc-limit_time", 113.005, 6.792);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 112.88);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 112.88);
+enter("#sc-outro", 120.172, 15.504);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 120.047);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 121.665);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 124.92);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 124.92);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 127.915);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 127.915);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 130.974);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 130.974);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 133.707 + 0.6);
+tl.fromTo("#sc-hook .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.196);
+tl.fromTo("#sc-hook .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.989);
+tl.fromTo("#sc-limit .q1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 14.646);
+tl.fromTo("#sc-limit .q2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 15.523);
+tl.fromTo("#sc-limit .one", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 17.669);
+tl.fromTo("#sc-limit .hot", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 19.245);
+tl.fromTo("#sc-copy .p", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 23.828);
+tl.fromTo("#sc-copy .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 25.414);
+tl.fromTo("#sc-split .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 28.99);
+tl.fromTo("#sc-split .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 30.184);
+tl.fromTo("#sc-split .more", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 33.073);
+tl.fromTo("#sc-who .c1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 36.118);
+tl.fromTo("#sc-who .c2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.648);
+tl.fromTo("#sc-write .p", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 43.874);
+tl.fromTo("#sc-write .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 45.506);
+tl.fromTo("#sc-write .vd", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 46.626);
+tl.fromTo("#sc-lag .b1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 53.607);
+tl.fromTo("#sc-lag .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 55.417);
+tl.fromTo("#sc-lag .b2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 56.881);
+tl.fromTo("#sc-lag .z", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 58.383);
+tl.fromTo("#sc-stale .s1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 61.198);
+tl.fromTo("#sc-stale .s2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 62.299);
+tl.fromTo("#sc-stale .s3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 63.931);
+tl.fromTo("#sc-stale .s4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 66.12);
+tl.fromTo("#sc-fix_primary .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 70.317);
+tl.fromTo("#sc-fix_primary .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 72.229);
+tl.fromTo("#sc-fix_primary .def", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 73.476);
+tl.fromTo("#sc-fix_wait .c1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 80.576);
+tl.fromTo("#sc-fix_wait .c2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 83.524);
+tl.fromTo("#sc-fix_wait .vd", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 86.285);
+tl.fromTo("#sc-probe_lag .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 101.339);
+tl.fromTo("#sc-probe_lag .o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 102.766);
+tl.fromTo("#sc-probe_route .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 108.506);
+tl.fromTo("#sc-probe_route .o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 110.474);
+tl.fromTo("#sc-limit_time .b1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 114.221);
+tl.fromTo("#sc-limit_time .b2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 114.687);
+tl.fromTo("#sc-limit_time .z", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 115.294);
+tl.fromTo("#sc-limit_time .mon", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 117.109);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 136.68, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

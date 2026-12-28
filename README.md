@@ -84,6 +84,7 @@
 | 2026-12-24 | CS: 입구에서 수상한 요청 막기 — 긴 가로 영상 (CDN · Anycast · 캐시 · 웹 방화벽 · 봇 판단 · API 게이트웨이 · 요청 횟수 제한) | 9:09 | [cs-edge-defense](cs-edge-defense) | 업로드 완료 |
 | 2026-12-25 | CS: HTTPS와 TLS (평문의 위험 · 기밀성·무결성·서버 인증 · 대칭키 암호 · 디피-헬먼 키 교환 · 인증서와 CA · 인증서 검증 · TLS 1.3 핸드셰이크 · OpenSSL 자체 서명 인증서와 Node.js HTTPS 서버로 확인) | 2:28 | [cs-https-shorts](cs-https-shorts) | [YouTube](https://www.youtube.com/watch?v=D4gGHuzJ7BU) |
 | 2026-12-26 | CS: 로드밸런서 (스케일 업·아웃 · 라운드 로빈·가중치·최소 연결 · L4와 L7 · 헬스 체크 · 단일 장애점과 이중화 · 스티키 세션 · 무상태와 공유 저장소 · Node.js 서버 두 대로 장바구니가 갈리는 문제와 해결 확인) | 2:38 | [cs-load-balancer-shorts](cs-load-balancer-shorts) | [YouTube](https://www.youtube.com/watch?v=tZNn4Ro01nc) |
+| 2026-12-28 | CS: 분산 트랜잭션 (구매 한 번에 생기는 주문·결제 기록 · DB가 하나일 때와 둘일 때 · 2단계 커밋 · 사가와 보상 트랜잭션 · 주문 상태 · 멱등 키 · Node.js 결제 서버로 주문이 확정·취소되는 것 확인) | 2:46 | [cs-distributed-transaction-shorts](cs-distributed-transaction-shorts) | [YouTube](https://www.youtube.com/watch?v=kdzf0AzCJ6U) |
 
 ## 제작 방식
 

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .big { font-size: 165px; line-height: 1.1; }
+.scene:not(.hook) { gap: 28px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 40px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 36px; color: var(--mute); }
+.note b { color: var(--orange); } .warn b { color: var(--red); }
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: 250px; height: 96px; padding: 0 26px; border-radius: 18px; font-size: 44px; font-weight: 800; color: #fff; white-space: nowrap; }
+.who.us { background: #2f86b0; } .who.lb { background: var(--orange); color: #1a1205; } .who.sa { background: #3b7a45; } .who.sb { background: #7a5cc0; } .who.dead, .who.dead2 { background: #b83a3a; }
+.topo, .pnl { background: var(--panel); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.topo { align-items: center; gap: 14px; } .topo > .two { width: 100%; }
+.arw { font-style: normal; font-size: 48px; line-height: 1; font-weight: 800; color: var(--mute); text-align: center; white-space: nowrap; }
+.fork { width: 800px; height: 70px; display: block; margin: 0 auto; } .fork path { stroke: var(--mute); stroke-width: 6; fill: none; stroke-linecap: round; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .two > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.two small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.ov .dead { position: absolute; top: 0; left: 50%; margin-left: -165px; width: 330px; }
+.mid { position: relative; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.pnl.pick { box-shadow: inset 0 0 0 4px var(--orange); }
+.ct { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 50px; font-weight: 800; } .ct small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.pick .ct { color: var(--orange); } .pick .ct small { color: var(--mute); }
+.plain { font-size: 44px; font-weight: 700; word-break: keep-all; }
+.badp, .goodp { font-size: 42px; font-weight: 800; text-align: center; word-break: keep-all; } .badp { color: #ff9a9a; } .goodp { color: var(--green); }
+.lockp { font-size: 40px; font-weight: 800; color: #ffc27a; }
+/* a database under its server */
+.dbx { width: 100%; background: #0d1525; border: 4px solid var(--green); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 146px; } .dbx.b { border-color: var(--violet); }
+.dbx b { font-size: 46px; font-weight: 800; color: var(--green); } .dbx b.v { color: var(--violet); } .dbx b.no { color: #ff9a9a; }
+/* one stored line */
+.ln2 { background: #1d2a44; border-left: 10px solid var(--mute); border-radius: 14px; padding: 20px 28px; font-size: 44px; font-weight: 800; }
+.ln2.a { border-color: var(--green); } .ln2.b { border-color: var(--violet); } .ln2.bad { border-color: var(--red); color: #ff9a9a; } .ln2.off { color: var(--mute); text-decoration: line-through; }
+.cks { display: flex; flex-direction: column; gap: 16px; } .ck { display: flex; align-items: center; gap: 24px; font-size: 46px; background: #1d2a44; border-radius: 16px; padding: 22px 28px; }
+.ck i { font-style: normal; font-weight: 800; color: var(--orange); } .ck b { font-weight: 800; white-space: nowrap; } .ck small { margin-left: auto; font-size: 38px; font-weight: 700; color: var(--mute); white-space: nowrap; }
+.ck.bad b { color: #ff9a9a; } .ck.a b { color: var(--green); } .ck.comp { box-shadow: inset 0 0 0 4px var(--orange); } .ck.comp b { color: var(--orange); }
+.big2 .ck { padding: 34px 28px; font-size: 50px; }
+.keyl { font-size: 42px; font-weight: 700; color: var(--mute); } .keyl code { font-size: 46px; font-weight: 800; color: #7cc8ec; margin-left: 12px; }
+.term.one { padding: 18px 32px; }
+#sc-probe_order .code { line-height: 1.3; } #sc-probe_order.scene { gap: 18px; }
+.rs { --c: var(--green); background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; } .rs.w { --c: var(--orange); } .rs.x { --c: var(--red); }
+.rs small { font-size: 46px; font-weight: 700; } .rs code { font-size: 58px; font-weight: 800; color: var(--c); }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="166.43" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>분산 트랜잭션</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="10.148" data-track-index="1"><div class="hook"><div class="pill in">CS · 데이터베이스</div><h1 class="big in"><em>분산</em><br/>트랜잭션</h1><div class="topo in"><div class="two"><div><b class="who sa">주문 서버</b><div class="dbx a"><small>주문 DB</small><b class="h1 lt">주문 저장됨</b></div></div><div><b class="who sb">결제 서버</b><div class="dbx b"><small>결제 DB</small><b class="no h2 lt">✕ 결제 실패</b></div></div></div></div><div class="chips in"><span>2단계 커밋</span><span>사가</span><span>멱등 키</span></div></div></section>
+<section id="sc-buy" class="clip scene" data-start="10.148" data-duration="8.679" data-track-index="1"><div class="pill in">STEP 1 · 책 한 권 사기</div><h2 class="title in">구매 한 번, 기록 두 개</h2><p class="desc in">구매 버튼은 <b>한 번</b> 눌렀다</p><div class="topo in"><b class="who us">책 구매 · 7,000원</b><i class="arw">↓</i></div><div class="pnl rec lt"><p class="ct">저장할 기록<small>2개</small></p><div class="ln2 a r1 lt">주문 기록: 책 1권</div><div class="ln2 b p lt">결제 기록: 7,000원</div></div></section>
+<section id="sc-one" class="clip scene" data-start="18.827" data-duration="11.463" data-track-index="1"><div class="pill in">STEP 1 · 작은 쇼핑몰</div><h2 class="title in">DB 하나에 모두 저장</h2><p class="desc in"><b>트랜잭션</b> = 한 덩어리로 처리하는 작업</p><div class="pnl pick tx lt"><p class="ct">쇼핑몰 DB<small class="pack lt">트랜잭션 하나로 묶음</small></p><div class="ln2 a ">주문 기록: 책 1권</div><div class="ln2 b ">결제 기록: 7,000원</div></div><div class="pnl rb lt"><p class="ct">결제 저장이 실패하면<small>롤백</small></p><div class="ln2 bad">✕ 결제 기록</div><div class="ln2 off all lt">주문 기록: 책 1권</div><p class="goodp all lt">주문도 함께 취소된다</p></div></section>
+<section id="sc-apart" class="clip scene" data-start="30.290" data-duration="9.927" data-track-index="1"><div class="pill in">STEP 1 · 커진 쇼핑몰</div><h2 class="title in">서버도 DB도 따로</h2><p class="desc in">주문과 결제를 <b>따로 운영</b>한다</p><div class="topo srv lt"><div class="two"><div><b class="who sa">주문 서버</b><div class="dbx a d lt"><small>주문 DB</small><b class="r lt">책 1권</b></div></div><div><b class="who sb">결제 서버</b><div class="dbx b d lt"><small>결제 DB</small><b class="r v lt">7,000원</b></div></div></div></div><div class="note far lt">기록 두 개가 <b>서로 다른 DB</b>에 있다</div></section>
+<section id="sc-split" class="clip scene" data-start="40.217" data-duration="10.215" data-track-index="1"><div class="pill in">STEP 1 · 문제</div><h2 class="title in">주문만 남았다</h2><p class="desc in"><b>커밋</b> = 저장한 내용을 확정하는 것</p><div class="topo in"><div class="two"><div><b class="who sa">주문 서버</b><div class="dbx a"><small>주문 DB</small><b class="c1 lt">책 1권 · 커밋</b></div></div><div><b class="who sb">결제 서버</b><div class="dbx b"><small>결제 DB</small><b class="no c2 lt">✕ 결제 실패</b></div></div></div></div><div class="warn cant lt">커밋한 주문은 <b>롤백할 수 없다</b></div><div class="pnl only lt"><div class="ln2 a">주문: 있음</div><div class="ln2 bad">결제: 없음</div></div></section>
+<section id="sc-define" class="clip scene" data-start="50.432" data-duration="8.631" data-track-index="1"><div class="pill in">STEP 1 · 분산 트랜잭션</div><h2 class="title in">둘을 하나처럼</h2><p class="desc in">DB는 둘이어도 결과는 <b>함께</b></p><div class="topo in"><div class="two"><div><b class="who sa">주문 서버</b><div class="dbx a"><small>주문 DB</small><b>책 1권</b></div></div><div><b class="who sb">결제 서버</b><div class="dbx b"><small>결제 DB</small><b class="v">7,000원</b></div></div></div></div><div class="cks grp lt"><div class="ck a g1 lt"><i>○</i><b>모두 성공</b><small>주문도 결제도 저장</small></div><div class="ck bad g2 lt"><i>✕</i><b>모두 취소</b><small>둘 다 취소</small></div></div><div class="pnl pick def lt"><p class="ct">분산 트랜잭션</p><p class="plain">여러 DB의 작업을 하나처럼 처리하는 것</p></div></section>
+<section id="sc-twopc" class="clip scene" data-start="59.063" data-duration="12.519" data-track-index="1"><div class="pill in">STEP 2 · 2단계 커밋</div><h2 class="title in">물어보고, 함께 커밋</h2><p class="desc in">영어로 <b>Two-Phase Commit</b>, 줄여서 2PC</p><div class="topo in"><b class="who lb ">코디네이터</b><svg class="fork" viewBox="0 0 800 70"><path d="M400 0 L200 62 M400 0 L600 62" /></svg><div class="two"><div><b class="who sa">주문 서버</b><p class="goodp rdy lt">준비됨</p></div><div><b class="who sb">결제 서버</b><p class="goodp rdy lt">준비됨</p></div></div></div><div class="cks"><div class="ck  p1 lt"><i>1</i><b>커밋할 준비가 됐나요?</b><small>준비</small></div><div class="ck  p2 lt"><i>2</i><b>모두 준비됨 → 모두 커밋</b><small>커밋</small></div><div class="ck bad p3 lt"><i>2</i><b>하나라도 안 됨 → 모두 롤백</b><small>롤백</small></div></div></section>
+<section id="sc-block" class="clip scene" data-start="71.582" data-duration="11.823" data-track-index="1"><div class="pill in">STEP 2 · 2단계 커밋의 단점</div><h2 class="title in">결정이 올 때까지 대기</h2><p class="desc in">준비를 마치면 <b>혼자 결정할 수 없다</b></p><div class="topo in"><div class="mid ov"><b class="who lb ">코디네이터</b><b class="who dead x lt">✕ 멈춤</b></div><svg class="fork" viewBox="0 0 800 70"><path d="M400 0 L200 62 M400 0 L600 62" /></svg><div class="two"><div><b class="who sa">주문 서버</b><p class="lockp lock lt">잠금 유지 · 대기</p></div><div><b class="who sb">결제 서버</b><p class="lockp lock lt">잠금 유지 · 대기</p></div></div><p class="badp wait lt">잠긴 데이터를 쓰는 다른 작업도 밀린다</p></div><div class="pnl ext lt"><p class="ct">외부 결제 서비스<small>카드사 · 결제 대행사</small></p><p class="badp">2단계 커밋에 보통 참여할 수 없다</p></div></section>
+<section id="sc-saga" class="clip scene" data-start="83.405" data-duration="12.327" data-track-index="1"><div class="pill in">STEP 3 · 사가</div><h2 class="title in">따로 커밋, 실패하면 취소</h2><p class="desc in"><b>사가(Saga)</b> = 각자 차례로 저장하는 방법</p><div class="cks big2"><div class="ck a s1 lt"><i>1</i><b>주문 저장</b><small>주문 DB에 커밋</small></div><div class="ck bad s2 lt"><i>2</i><b>✕ 결제 실패</b><small>결제 DB</small></div><div class="ck comp s3 lt"><i>3</i><b>주문 취소</b><small>주문 DB에 커밋</small></div></div><div class="pnl pick def lt"><p class="ct">보상 트랜잭션</p><p class="plain">앞에서 커밋한 일을 취소하는 새 트랜잭션</p></div><div class="note quiet in">그동안 다른 요청이 중간 상태를 볼 수 있어요</div></section>
+<section id="sc-state" class="clip scene" data-start="95.732" data-duration="10.239" data-track-index="1"><div class="pill in">STEP 3 · 주문 상태</div><h2 class="title in">대기부터 저장한다</h2><p class="desc in">결제 결과에 따라 <b>상태를 바꾼다</b></p><div class="topo in"><b class="who lb w lt">대기</b><svg class="fork" viewBox="0 0 800 70"><path d="M400 0 L200 62 M400 0 L600 62" /></svg><div class="two"><div><small>결제 성공</small><b class="who sa ok lt">확정</b></div><div><small>결제 실패</small><b class="who dead2 ng lt">취소</b></div></div></div><div class="cks"><div class="ck r1 lt"><b>롤백</b><small>주문이 저장된 적 없다</small></div><div class="ck comp r2 lt"><b>보상</b><small>취소된 주문으로 남는다</small></div></div></section>
+<section id="sc-probe_pay" class="clip scene" data-start="105.971" data-duration="7.455" data-track-index="1"><div class="pill in">STEP 4 · 직접 확인</div><h2 class="title in">결제 서버</h2><p class="desc in">잔액 <b>10,000원</b>, 모자라면 실패</p><div class="jsfile in"><div class="fn">pay.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> http <span class="kw">from</span> <span class="st">"node:http"</span>;</div><div class="ln mk"><span class="kw">let</span> money = <span class="nu">10000</span>;</div><div class="ln">&nbsp;</div><div class="ln">http.createServer((req, res) <span class="ar">=&gt;</span> {</div><div class="ln">  <span class="kw">const</span> price =</div><div class="ln">    Number(req.url.slice(<span class="nu">1</span>));</div><div class="ln mk">  <span class="kw">if</span> (price &gt; money) {</div><div class="ln mk">    res.statusCode = <span class="nu">402</span>;</div><div class="ln">    <span class="kw">return</span> res.end(<span class="st">"잔액 부족"</span>);</div><div class="ln">  }</div><div class="ln">  money -= price;</div><div class="ln">  res.end(<span class="st">"결제 완료"</span>);</div><div class="ln">}).listen(<span class="nu">4000</span>);</div></div></div><div class="term one in"><div class="cmd">$ node pay.mjs</div></div><div class="note quiet in">새 터미널에서 실행하고 켜 두세요</div></section>
+<section id="sc-probe_order" class="clip scene" data-start="113.426" data-duration="9.447" data-track-index="1"><div class="pill in">STEP 4 · 직접 확인</div><h2 class="title in">주문 서버</h2><div class="jsfile in"><div class="fn">order.mjs</div><div class="code sm"><div class="ln"><span class="kw">const</span> PAY =</div><div class="ln">  <span class="st">"http://localhost:4000/"</span>;</div><div class="ln"><span class="kw">const</span> POST = { method: <span class="st">"POST"</span> };</div><div class="ln"><span class="kw">const</span> orders = <span class="kw">new</span> Map();</div><div class="ln"><span class="kw">function</span> save(id, state) {</div><div class="ln">  orders.set(id, state);</div><div class="ln">  console.log(id, state);</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">async</span> <span class="kw">function</span> order(id, price) {</div><div class="ln mk">  save(id, <span class="st">"대기"</span>);</div><div class="ln">  <span class="kw">const</span> r = <span class="kw">await</span> fetch(</div><div class="ln">    PAY + price, POST);</div><div class="ln mk">  <span class="kw">if</span> (r.ok) save(id, <span class="st">"확정"</span>);</div><div class="ln mk">  <span class="kw">else</span> save(id, <span class="st">"취소"</span>);</div><div class="ln">}</div><div class="ln"><span class="kw">await</span> order(<span class="st">"1번 주문"</span>, <span class="nu">7000</span>);</div><div class="ln"><span class="kw">await</span> order(<span class="st">"2번 주문"</span>, <span class="nu">7000</span>);</div></div></div><div class="term one in"><div class="cmd">$ node order.mjs</div></div><div class="note quiet in">orders가 주문 DB 역할 · 무응답은 처리하지 않아요</div></section>
+<section id="sc-probe_run" class="clip scene" data-start="122.873" data-duration="6.759" data-track-index="1"><div class="pill in">STEP 4 · 실행 결과</div><h2 class="title in">실패한 주문은 취소</h2><p class="desc in">잔액 10,000원에 <b>7,000원 주문 두 번</b></p><div class="term one in"><div class="cmd">$ node order.mjs</div></div><div class="rs w r0 lt"><small>1번 주문</small><code>대기</code></div><div class="rs a r1 lt"><small>1번 주문</small><code>확정</code></div><div class="rs w r2 lt"><small>2번 주문</small><code>대기</code></div><div class="rs x r3 lt"><small>2번 주문</small><code>취소</code></div><div class="note vd lt">결제 안 된 주문이 <b>취소로 정리</b>됐어요</div><div class="note quiet in">다시 실행할 때는 결제 서버도 껐다 켜세요</div></section>
+<section id="sc-timeout" class="clip scene" data-start="129.632" data-duration="10.935" data-track-index="1"><div class="pill in">STEP 5 · 응답이 없을 때</div><h2 class="title in">응답이 없으면 실패?</h2><p class="desc in">성공했는지 실패했는지 <b>알 수 없는</b> 상태</p><div class="pnl in"><div class="mid wide"><b class="who sa">주문 서버</b><i class="arw">요청 →</i><b class="who sb">결제 서버</b></div><div class="ln2 b paid lt">결제 서버: 7,000원 결제 완료</div><div class="ln2 bad lost lt">✕ 응답이 오다가 사라짐</div></div><div class="pnl bad2 lt"><p class="ct">이때 주문만 취소하면</p><div class="two"><div><small>주문</small><b class="who dead2">취소</b></div><div><small>결제</small><b class="who sb">7,000원 완료</b></div></div><p class="badp gone lt">돈만 빠져나간다</p></div></section>
+<section id="sc-idem" class="clip scene" data-start="140.567" data-duration="7.791" data-track-index="1"><div class="pill in">STEP 5 · 멱등 키</div><h2 class="title in">같은 키로 다시 요청</h2><p class="desc in"><b>멱등</b> = 여러 번 해도 한 번 한 것과 같다</p><div class="pnl in"><p class="ct">첫 번째 요청<small>응답을 못 받음</small></p><p class="keyl">멱등 키 <code>order-1</code></p><div class="ln2 b">7,000원 결제 · 키와 결과 저장</div></div><div class="pnl pick q2 lt"><p class="ct">다시 요청<small>같은 키</small></p><p class="keyl">멱등 키 <code>order-1</code></p><div class="ln2 same lt">이미 처리한 키 → 결제하지 않음</div><div class="ln2 a ret lt">처음 결과를 응답: 결제 완료</div></div><div class="note quiet in">예: Stripe는 Idempotency-Key 헤더로 받아요</div></section>
+<section id="sc-outro" class="clip scene" data-start="148.358" data-duration="18.072" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">분산 트랜잭션</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>분산 트랜잭션 = 여러 DB를 하나처럼</b></div><div class="row" id="ex2"><span class="no">2</span><b>2단계 커밋 = 준비 확인 후 커밋</b></div><div class="row" id="ex3"><span class="no">3</span><b>사가 = 실패하면 보상 트랜잭션</b></div><div class="row" id="ex4"><span class="no">4</span><b>응답이 없으면 = 멱등 키로 재요청</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.407" data-track-index="2"><span>씨에스, 분산 트랜잭션!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.657" data-duration="1.278" data-track-index="2"><span>주문은 저장됐는데,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="3.935" data-duration="2.024" data-track-index="2"><span>결제 서버가 실패했어요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.959" data-duration="1.642" data-track-index="2"><span>데이터베이스가 서로 다를 때,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.601" data-duration="2.297" data-track-index="2"><span>어떻게 데이터를 맞추는지 볼게요.</span></div>
+<div id="cap-buy-0" class="clip cap" data-start="10.273" data-duration="1.710" data-track-index="2"><span>쇼핑몰에서 책을 한 권 사면,</span></div>
+<div id="cap-buy-1" class="clip cap" data-start="11.983" data-duration="1.676" data-track-index="2"><span>기록이 두 개 생겨요.</span></div>
+<div id="cap-buy-2" class="clip cap" data-start="13.659" data-duration="2.127" data-track-index="2"><span>무엇을 샀는지 적은 주문 기록과,</span></div>
+<div id="cap-buy-3" class="clip cap" data-start="15.786" data-duration="2.791" data-track-index="2"><span>얼마를 냈는지 적은 결제 기록이에요.</span></div>
+<div id="cap-one-0" class="clip cap" data-start="18.952" data-duration="1.440" data-track-index="2"><span>작은 쇼핑몰은 두 기록을</span></div>
+<div id="cap-one-1" class="clip cap" data-start="20.392" data-duration="2.058" data-track-index="2"><span>데이터베이스 하나에 저장해요.</span></div>
+<div id="cap-one-2" class="clip cap" data-start="22.450" data-duration="2.612" data-track-index="2"><span>그래서 한 트랜잭션으로 묶을 수 있어요.</span></div>
+<div id="cap-one-3" class="clip cap" data-start="25.062" data-duration="1.343" data-track-index="2"><span>결제 저장이 실패하면,</span></div>
+<div id="cap-one-4" class="clip cap" data-start="26.405" data-duration="2.052" data-track-index="2"><span>주문 저장도 함께 취소돼요.</span></div>
+<div id="cap-one-5" class="clip cap" data-start="28.458" data-duration="1.582" data-track-index="2"><span>이게 롤백이에요.</span></div>
+<div id="cap-apart-0" class="clip cap" data-start="30.415" data-duration="1.636" data-track-index="2"><span>쇼핑몰이 커지면 주문 서버와</span></div>
+<div id="cap-apart-1" class="clip cap" data-start="32.051" data-duration="1.965" data-track-index="2"><span>결제 서버를 나누기도 해요.</span></div>
+<div id="cap-apart-2" class="clip cap" data-start="34.016" data-duration="2.472" data-track-index="2"><span>이때 보통 데이터베이스도 따로 둬요.</span></div>
+<div id="cap-apart-3" class="clip cap" data-start="36.488" data-duration="1.511" data-track-index="2"><span>이제 주문 기록과 결제 기록이</span></div>
+<div id="cap-apart-4" class="clip cap" data-start="37.999" data-duration="1.968" data-track-index="2"><span>서로 다른 곳에 저장돼요.</span></div>
+<div id="cap-split-0" class="clip cap" data-start="40.342" data-duration="1.931" data-track-index="2"><span>문제는 여기서 생겨요.</span></div>
+<div id="cap-split-1" class="clip cap" data-start="42.273" data-duration="1.390" data-track-index="2"><span>주문을 저장하고 커밋,</span></div>
+<div id="cap-split-2" class="clip cap" data-start="43.663" data-duration="2.295" data-track-index="2"><span>그러니까 확정했는데 결제가 실패하면,</span></div>
+<div id="cap-split-3" class="clip cap" data-start="45.958" data-duration="1.838" data-track-index="2"><span>주문은 그대로 남아요.</span></div>
+<div id="cap-split-4" class="clip cap" data-start="47.795" data-duration="2.387" data-track-index="2"><span>돈은 안 냈는데 주문만 있는 거예요.</span></div>
+<div id="cap-define-0" class="clip cap" data-start="50.557" data-duration="1.319" data-track-index="2"><span>그래서 여러 데이터베이스의</span></div>
+<div id="cap-define-1" class="clip cap" data-start="51.876" data-duration="2.142" data-track-index="2"><span>작업을 하나처럼 묶어야 해요.</span></div>
+<div id="cap-define-2" class="clip cap" data-start="54.018" data-duration="1.119" data-track-index="2"><span>모두 성공하거나,</span></div>
+<div id="cap-define-3" class="clip cap" data-start="55.137" data-duration="1.577" data-track-index="2"><span>모두 취소되게요.</span></div>
+<div id="cap-define-4" class="clip cap" data-start="56.714" data-duration="2.099" data-track-index="2"><span>이게 분산 트랜잭션이에요.</span></div>
+<div id="cap-twopc-0" class="clip cap" data-start="59.188" data-duration="2.037" data-track-index="2"><span>첫 번째 방법은 투 페이즈 커밋,</span></div>
+<div id="cap-twopc-1" class="clip cap" data-start="61.225" data-duration="1.676" data-track-index="2"><span>이단계 커밋이에요.</span></div>
+<div id="cap-twopc-2" class="clip cap" data-start="62.901" data-duration="2.108" data-track-index="2"><span>진행을 맡은 코디네이터가 먼저 양쪽에</span></div>
+<div id="cap-twopc-3" class="clip cap" data-start="65.009" data-duration="2.248" data-track-index="2"><span>커밋할 준비가 됐는지 물어봐요.</span></div>
+<div id="cap-twopc-4" class="clip cap" data-start="67.257" data-duration="1.688" data-track-index="2"><span>둘 다 준비됐으면 함께 커밋,</span></div>
+<div id="cap-twopc-5" class="clip cap" data-start="68.945" data-duration="2.387" data-track-index="2"><span>하나라도 안 되면 모두 롤백해요.</span></div>
+<div id="cap-block-0" class="clip cap" data-start="71.707" data-duration="1.819" data-track-index="2"><span>단점은 기다림이에요.</span></div>
+<div id="cap-block-1" class="clip cap" data-start="73.526" data-duration="1.315" data-track-index="2"><span>준비를 마친 쪽은 잠금을</span></div>
+<div id="cap-block-2" class="clip cap" data-start="74.841" data-duration="2.080" data-track-index="2"><span>잡은 채 결정을 기다려요.</span></div>
+<div id="cap-block-3" class="clip cap" data-start="76.922" data-duration="1.315" data-track-index="2"><span>이때 코디네이터가 멈추면</span></div>
+<div id="cap-block-4" class="clip cap" data-start="78.237" data-duration="1.716" data-track-index="2"><span>계속 기다려야 해요.</span></div>
+<div id="cap-block-5" class="clip cap" data-start="79.953" data-duration="1.474" data-track-index="2"><span>외부 결제 서비스는 보통</span></div>
+<div id="cap-block-6" class="clip cap" data-start="81.427" data-duration="1.728" data-track-index="2"><span>참여할 수도 없어요.</span></div>
+<div id="cap-saga-0" class="clip cap" data-start="83.530" data-duration="2.015" data-track-index="2"><span>두 번째 방법은 사가예요.</span></div>
+<div id="cap-saga-1" class="clip cap" data-start="85.545" data-duration="1.091" data-track-index="2"><span>주문과 결제를 각자</span></div>
+<div id="cap-saga-2" class="clip cap" data-start="86.636" data-duration="2.332" data-track-index="2"><span>데이터베이스에 차례로 커밋해요.</span></div>
+<div id="cap-saga-3" class="clip cap" data-start="88.968" data-duration="1.110" data-track-index="2"><span>결제가 실패하면,</span></div>
+<div id="cap-saga-4" class="clip cap" data-start="90.079" data-duration="2.202" data-track-index="2"><span>앞에서 저장한 주문을 취소해요.</span></div>
+<div id="cap-saga-5" class="clip cap" data-start="92.280" data-duration="1.091" data-track-index="2"><span>이렇게 취소하는 작업을</span></div>
+<div id="cap-saga-6" class="clip cap" data-start="93.371" data-duration="2.111" data-track-index="2"><span>보상 트랜잭션이라고 해요.</span></div>
+<div id="cap-state-0" class="clip cap" data-start="95.857" data-duration="2.491" data-track-index="2"><span>주문은 먼저 대기 상태로 저장해요.</span></div>
+<div id="cap-state-1" class="clip cap" data-start="98.348" data-duration="1.474" data-track-index="2"><span>결제가 성공하면 확정,</span></div>
+<div id="cap-state-2" class="clip cap" data-start="99.822" data-duration="2.024" data-track-index="2"><span>실패하면 취소로 바꿔요.</span></div>
+<div id="cap-state-3" class="clip cap" data-start="101.846" data-duration="1.875" data-track-index="2"><span>롤백처럼 없던 일이 되는 게 아니라,</span></div>
+<div id="cap-state-4" class="clip cap" data-start="103.721" data-duration="2.000" data-track-index="2"><span>취소했다는 기록이 남아요.</span></div>
+<div id="cap-probe_pay-0" class="clip cap" data-start="106.096" data-duration="1.819" data-track-index="2"><span>직접 확인해 볼게요.</span></div>
+<div id="cap-probe_pay-1" class="clip cap" data-start="107.915" data-duration="2.519" data-track-index="2"><span>결제 서버에는 잔액이 만 원 있어요.</span></div>
+<div id="cap-probe_pay-2" class="clip cap" data-start="110.434" data-duration="2.742" data-track-index="2"><span>금액이 잔액보다 크면 결제는 실패해요.</span></div>
+<div id="cap-probe_order-0" class="clip cap" data-start="113.551" data-duration="1.347" data-track-index="2"><span>주문 서버는 주문을 대기로</span></div>
+<div id="cap-probe_order-1" class="clip cap" data-start="114.898" data-duration="2.124" data-track-index="2"><span>저장하고 결제를 요청해요.</span></div>
+<div id="cap-probe_order-2" class="clip cap" data-start="117.021" data-duration="3.340" data-track-index="2"><span>성공하면 확정, 실패하면 취소로 저장해요.</span></div>
+<div id="cap-probe_order-3" class="clip cap" data-start="120.361" data-duration="2.262" data-track-index="2"><span>칠천 원짜리 주문을 두 번 넣어요.</span></div>
+<div id="cap-probe_run-0" class="clip cap" data-start="122.998" data-duration="2.229" data-track-index="2"><span>첫 번째 주문은 확정됐어요.</span></div>
+<div id="cap-probe_run-1" class="clip cap" data-start="125.227" data-duration="1.959" data-track-index="2"><span>두 번째 주문은 잔액이 부족해서,</span></div>
+<div id="cap-probe_run-2" class="clip cap" data-start="127.186" data-duration="2.196" data-track-index="2"><span>대기에서 취소로 바뀌었어요.</span></div>
+<div id="cap-timeout-0" class="clip cap" data-start="129.757" data-duration="1.057" data-track-index="2"><span>그런데 결제 서버가</span></div>
+<div id="cap-timeout-1" class="clip cap" data-start="130.814" data-duration="1.974" data-track-index="2"><span>응답이 없으면 실패일까요?</span></div>
+<div id="cap-timeout-2" class="clip cap" data-start="132.789" data-duration="1.604" data-track-index="2"><span>꼭 그렇진 않아요.</span></div>
+<div id="cap-timeout-3" class="clip cap" data-start="134.393" data-duration="3.032" data-track-index="2"><span>결제는 됐는데 응답만 사라졌을 수도 있어요.</span></div>
+<div id="cap-timeout-4" class="clip cap" data-start="137.425" data-duration="1.306" data-track-index="2"><span>이때 주문만 취소하면,</span></div>
+<div id="cap-timeout-5" class="clip cap" data-start="138.731" data-duration="1.586" data-track-index="2"><span>돈만 빠져나가요.</span></div>
+<div id="cap-idem-0" class="clip cap" data-start="140.692" data-duration="2.677" data-track-index="2"><span>그래서 같은 멱등 키로 다시 요청해요.</span></div>
+<div id="cap-idem-1" class="clip cap" data-start="143.369" data-duration="1.203" data-track-index="2"><span>결제 서버는 이미 처리한</span></div>
+<div id="cap-idem-2" class="clip cap" data-start="144.573" data-duration="1.623" data-track-index="2"><span>키라면 또 결제하지 않고,</span></div>
+<div id="cap-idem-3" class="clip cap" data-start="146.196" data-duration="1.912" data-track-index="2"><span>처음 결과를 돌려줘요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="148.483" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="149.976" data-duration="1.940" data-track-index="2"><span>분산 트랜잭션은 여러 데이터베이스의</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="151.916" data-duration="2.015" data-track-index="2"><span>작업을 하나처럼 처리해요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="153.931" data-duration="1.157" data-track-index="2"><span>투 페이즈 커밋은 준비를</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="155.087" data-duration="2.034" data-track-index="2"><span>확인하고 함께 커밋해요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="157.121" data-duration="3.172" data-track-index="2"><span>사가는 실패하면 보상 트랜잭션으로 취소해요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="160.293" data-duration="1.455" data-track-index="2"><span>응답이 없으면 같은 멱등</span></div>
+<div id="cap-outro-7" class="clip cap" data-start="161.748" data-duration="1.707" data-track-index="2"><span>키로 다시 요청해요.</span></div>
+<div id="cap-outro-8" class="clip cap" data-start="163.455" data-duration="1.972" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="166.43" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 8 ? 0.11 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 9.648);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-buy", 10.273, 8.304);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 10.148);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 10.148);
+enter("#sc-one", 18.952, 11.088);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 18.827);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 18.827);
+enter("#sc-apart", 30.415, 9.552);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 30.29);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 30.29);
+enter("#sc-split", 40.342, 9.84);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 40.217);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 40.217);
+enter("#sc-define", 50.557, 8.256);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 50.432);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 50.432);
+enter("#sc-twopc", 59.188, 12.144);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 59.063);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 59.063);
+enter("#sc-block", 71.707, 11.448);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 71.582);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 71.582);
+enter("#sc-saga", 83.53, 11.952);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 83.405);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 83.405);
+enter("#sc-state", 95.857, 9.864);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 95.732);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 95.732);
+enter("#sc-probe_pay", 106.096, 7.08);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 105.971);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 105.971);
+enter("#sc-probe_order", 113.551, 9.072);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 113.426);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 113.426);
+enter("#sc-probe_run", 122.998, 6.384);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 122.873);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 122.873);
+enter("#sc-timeout", 129.757, 10.56);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 129.632);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 129.632);
+enter("#sc-idem", 140.692, 7.416);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 140.567);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 140.567);
+enter("#sc-outro", 148.483, 16.944);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 148.358);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 149.976);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 153.931);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 153.931);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 157.121);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 157.121);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 160.293);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 160.293);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 163.455 + 0.6);
+tl.fromTo("#sc-hook .h1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.021);
+tl.fromTo("#sc-hook .h2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.56);
+tl.fromTo("#sc-buy .rec", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 11.983);
+tl.fromTo("#sc-buy .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 13.659);
+tl.fromTo("#sc-buy .p", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 15.786);
+tl.fromTo("#sc-one .tx", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 19.879);
+tl.fromTo("#sc-one .pack", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 22.45);
+tl.fromTo("#sc-one .rb", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 25.062);
+tl.fromTo("#sc-one .all", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 26.405);
+tl.fromTo("#sc-apart .srv", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 31.351);
+tl.fromTo("#sc-apart .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 34.659);
+tl.fromTo("#sc-apart .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 36.488);
+tl.fromTo("#sc-apart .far", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.999);
+tl.fromTo("#sc-split .c1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 42.273);
+tl.fromTo("#sc-split .c2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 44.689);
+tl.fromTo("#sc-split .cant", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 45.958);
+tl.fromTo("#sc-split .only", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 47.795);
+tl.fromTo("#sc-define .grp", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 52.258);
+tl.fromTo("#sc-define .g1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 54.288);
+tl.fromTo("#sc-define .g2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 55.408);
+tl.fromTo("#sc-define .def", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 56.714);
+tl.fromTo("#sc-twopc .p1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 64.235);
+tl.fromTo("#sc-twopc .rdy", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 67.346);
+tl.fromTo("#sc-twopc .p2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 67.546);
+tl.fromTo("#sc-twopc .p3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.945);
+tl.fromTo("#sc-block .lock", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 74.45);
+tl.to("#sc-block .ov .lb", {opacity: 0, duration: 0.3}, 77.489);
+tl.fromTo("#sc-block .x", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 77.789);
+tl.fromTo("#sc-block .wait", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 78.237);
+tl.fromTo("#sc-block .ext", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 79.953);
+tl.fromTo("#sc-saga .s1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 85.545);
+tl.fromTo("#sc-saga .s2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 88.968);
+tl.fromTo("#sc-saga .s3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 90.079);
+tl.fromTo("#sc-saga .def", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 92.28);
+tl.fromTo("#sc-state .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.588);
+tl.fromTo("#sc-state .ok", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 99.225);
+tl.fromTo("#sc-state .ng", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 100.4);
+tl.fromTo("#sc-state .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 101.846);
+tl.fromTo("#sc-state .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 103.721);
+tl.fromTo("#sc-probe_run .r0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 123.085);
+tl.fromTo("#sc-probe_run .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 123.841);
+tl.fromTo("#sc-probe_run .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 125.227);
+tl.fromTo("#sc-probe_run .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 127.662);
+tl.fromTo("#sc-probe_run .vd", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 128.162);
+tl.fromTo("#sc-timeout .paid", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 134.393);
+tl.fromTo("#sc-timeout .lost", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 135.326);
+tl.fromTo("#sc-timeout .bad2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 137.425);
+tl.fromTo("#sc-timeout .gone", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 138.731);
+tl.fromTo("#sc-idem .q2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 141.927);
+tl.fromTo("#sc-idem .same", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 144.032);
+tl.fromTo("#sc-idem .ret", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 146.196);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 166.43, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

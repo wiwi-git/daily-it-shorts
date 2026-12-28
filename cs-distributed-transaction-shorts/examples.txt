@@ -1,0 +1,47 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: node pay.mjs를 켜 두고, 다른 터미널에서 node order.mjs를 실행한다
+// 다시 실행하려면 pay.mjs를 껐다 켠다(잔액이 메모리에 있다)
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [4. 직접 확인] pay.mjs (node pay.mjs) → 실행:
+//   (출력 없음, 계속 실행됨)
+import http from "node:http";
+let money = 10000;
+
+http.createServer((req, res) => {
+  const price =
+    Number(req.url.slice(1));
+  if (price > money) {
+    res.statusCode = 402;
+    return res.end("잔액 부족");
+  }
+  money -= price;
+  res.end("결제 완료");
+}).listen(4000);
+
+
+// [4. 직접 확인] order.mjs (node order.mjs) → 실제 출력:
+//   1번 주문 대기
+//   1번 주문 확정
+//   2번 주문 대기
+//   2번 주문 취소
+const PAY =
+  "http://localhost:4000/";
+const POST = { method: "POST" };
+const orders = new Map();
+function save(id, state) {
+  orders.set(id, state);
+  console.log(id, state);
+}
+
+async function order(id, price) {
+  save(id, "대기");
+  const r = await fetch(
+    PAY + price, POST);
+  if (r.ok) save(id, "확정");
+  else save(id, "취소");
+}
+await order("1번 주문", 7000);
+await order("2번 주문", 7000);
+

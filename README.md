@@ -86,6 +86,7 @@
 | 2026-12-26 | CS: 로드밸런서 (스케일 업·아웃 · 라운드 로빈·가중치·최소 연결 · L4와 L7 · 헬스 체크 · 단일 장애점과 이중화 · 스티키 세션 · 무상태와 공유 저장소 · Node.js 서버 두 대로 장바구니가 갈리는 문제와 해결 확인) | 2:38 | [cs-load-balancer-shorts](cs-load-balancer-shorts) | [YouTube](https://www.youtube.com/watch?v=tZNn4Ro01nc) |
 | 2026-12-28 | CS: 분산 트랜잭션 (구매 한 번에 생기는 주문·결제 기록 · DB가 하나일 때와 둘일 때 · 2단계 커밋 · 사가와 보상 트랜잭션 · 주문 상태 · 멱등 키 · Node.js 결제 서버로 주문이 확정·취소되는 것 확인) | 2:46 | [cs-distributed-transaction-shorts](cs-distributed-transaction-shorts) | [YouTube](https://www.youtube.com/watch?v=kdzf0AzCJ6U) |
 | 2026-12-28 | CS: 읽기 부하 분산 (읽기가 많은 서비스 · 프라이머리와 레플리카 · 애플리케이션 직접 분산과 프록시 · 쓰기 처리량은 그대로 · 비동기 복제와 복제 지연 · 쓰기 후 읽기 일관성 · 적용될 때까지 기다리기 · Node.js로 복제 지연을 흉내 내 옛날 값과 해결 확인) | 2:17 | [cs-read-replica-shorts](cs-read-replica-shorts) | [YouTube](https://www.youtube.com/watch?v=o5F7cZn6Eio) |
+| 2026-12-29 | CS: 캐시 정합성 (캐시 어사이드 · 데이터베이스만 바뀌면 남는 옛날 값 · 캐시 무효화 · 고치지 않고 지우는 이유 · 데이터베이스 먼저 바꾸는 순서 · 남는 틈과 TTL · 정확해야 하는 값은 원본에서 확인 · Node.js로 옛날 값과 해결 확인) | 2:13 | [cs-cache-consistency-shorts](cs-cache-consistency-shorts) | [YouTube](https://www.youtube.com/watch?v=iXnpMdvs_yo) |
 
 ## 제작 방식
 

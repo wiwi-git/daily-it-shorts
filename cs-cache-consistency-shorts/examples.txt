@@ -1,0 +1,53 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 세 파일을 같은 폴더에 두고 node stale.mjs, node fix.mjs를 실행한다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 직접 확인] store.mjs → 설명:
+//   (다른 파일이 불러와 쓴다)
+export const db = new Map();
+export const cache = new Map();
+db.set("price", 10000);
+
+export function read() {
+  if (cache.has("price")) {
+    return cache.get("price");
+  }
+  const value = db.get("price");
+  cache.set("price", value);
+  return value;
+}
+
+
+// [5. 직접 확인] stale.mjs (node stale.mjs) → 실제 출력:
+//   처음: 10000
+//   DB: 8000
+//   조회: 10000
+import { db, read }
+  from "./store.mjs";
+
+console.log("처음:", read());
+
+db.set("price", 8000);
+
+console.log("DB:",
+  db.get("price"));
+console.log("조회:", read());
+
+
+// [5. 직접 확인] fix.mjs (node fix.mjs) → 실제 출력:
+//   처음: 10000
+//   DB: 8000
+//   조회: 8000
+import { db, cache, read }
+  from "./store.mjs";
+
+console.log("처음:", read());
+
+db.set("price", 8000);
+cache.delete("price");
+
+console.log("DB:",
+  db.get("price"));
+console.log("조회:", read());
+

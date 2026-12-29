@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .big { font-size: 165px; line-height: 1.1; }
+.scene:not(.hook) { gap: 28px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 40px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 36px; color: var(--mute); }
+.note b { color: var(--orange); } .warn b { color: var(--red); }
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: 250px; height: 96px; padding: 0 26px; border-radius: 18px; font-size: 44px; font-weight: 800; color: #fff; white-space: nowrap; }
+.who.us { background: #2f86b0; } .who.px { background: #44516e; }
+.topo, .pnl { background: var(--panel); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.topo { align-items: center; gap: 14px; } .topo > .two { width: 100%; }
+.arw { font-style: normal; font-size: 48px; line-height: 1; font-weight: 800; color: var(--mute); text-align: center; white-space: nowrap; }
+.fork { width: 800px; height: 70px; display: block; margin: 0 auto; } .fork path { stroke: var(--mute); stroke-width: 6; fill: none; stroke-linecap: round; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .two > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.two small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.mid { position: relative; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.pnl.pick { box-shadow: inset 0 0 0 4px var(--orange); }
+.ct { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 50px; font-weight: 800; } .ct small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.pick .ct { color: var(--orange); } .pick .ct small { color: var(--mute); }
+.plain { font-size: 44px; font-weight: 700; word-break: keep-all; }
+.badp, .goodp { font-size: 42px; font-weight: 800; text-align: center; word-break: keep-all; } .badp { color: #ff9a9a; } .goodp { color: var(--green); }
+/* a database box */
+.dbx { width: 100%; background: #0d1525; border: 4px solid var(--green); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 146px; } .dbx.b { border-color: var(--violet); } .dbx.p { border-color: var(--orange); } .dbx.bad { border-color: var(--red); } .dbx.half { width: 50%; }
+.dbx b { font-size: 46px; font-weight: 800; color: var(--green); } .dbx.b b { color: var(--violet); } .dbx.p b { color: var(--orange); } .dbx b.no, .dbx.p b.no { color: #ff9a9a; }
+/* one stored line */
+.ln2 { background: #1d2a44; border-left: 10px solid var(--mute); border-radius: 14px; padding: 20px 28px; font-size: 44px; font-weight: 800; }
+.ln2.a { border-color: var(--green); } .ln2.b { border-color: var(--violet); } .ln2.bad { border-color: var(--red); color: #ff9a9a; } .ln2.off { color: var(--mute); text-decoration: line-through; }
+.term.one { padding: 18px 32px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+.dbx small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.full { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.full > .two { width: 100%; }
+.midl { font-size: 40px; font-weight: 800; color: var(--mute); margin-top: -10px; }
+.dots { display: flex; flex-wrap: wrap; gap: 16px; } .dots i { width: 56px; height: 56px; border-radius: 14px; background: #2f86b0; } .dots.wr i { background: var(--orange); }
+/* request → database */
+.rt { --c: var(--green); background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 28px 32px; display: flex; align-items: center; gap: 24px; font-size: 46px; font-weight: 800; white-space: nowrap; }
+.rt.p { --c: var(--orange); } .rt.b { --c: var(--violet); } .rt.new { --c: var(--mute); }
+.rt small { font-size: 44px; font-weight: 700; } .rt i { font-style: normal; margin-left: auto; color: var(--mute); } .rt b { color: var(--c); min-width: 270px; }
+.tag { font-size: 42px; font-weight: 800; padding: 14px 28px; border-radius: 14px; border: 4px solid var(--green); color: var(--green); } .tag.p { border-color: var(--orange); color: var(--orange); }
+.sub2 { font-size: 38px; font-weight: 700; color: var(--mute); }
+.fnc { font-size: 40px; font-weight: 700; color: #7cc8ec; background: #0d1525; border-radius: 12px; padding: 16px 20px; white-space: nowrap; }
+/* time chart */
+.barl { font-size: 42px; font-weight: 700; color: var(--mute); margin-bottom: 12px; }
+.tbar { display: flex; height: 100px; border-radius: 14px; overflow: hidden; } .tbar b { display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: #0b1220; white-space: nowrap; }
+.tbar .old { background: #33415f; color: var(--ink); } .tbar .p { background: var(--orange); } .tbar .a { background: var(--green); }
+.mark { font-size: 40px; font-weight: 800; color: var(--orange); }
+.zone { border-top: 6px solid var(--orange); color: var(--orange); font-size: 42px; font-weight: 800; text-align: center; padding-top: 10px; } .zone.bad { border-color: var(--red); color: #ff9a9a; }
+.ol { font-family: var(--mono, Menlo, monospace); font-size: 44px; font-weight: 800; margin-top: 12px; color: var(--green); } .ol.x { color: #ff9a9a; } .ol.p { color: var(--orange); }
+.ol.o { color: var(--ink); }
+.rt.bad { --c: #ff9a9a; border-left-color: var(--red); } .rt b { min-width: 0; }
+.tag.bad { border-color: var(--red); color: #ff9a9a; } .tag { white-space: nowrap; }
+.tbar .bad { background: var(--red); }
+.dbx.off { border-color: var(--mute); opacity: .55; } .dbx.off b { color: var(--mute); }
+#sc-gap .mid { gap: 14px; } #sc-gap .tag { font-size: 40px; padding: 14px 18px; }
+#sc-probe_stale .code, #sc-probe_fix .code { line-height: 1.3; }
+#sc-probe_stale .ol, #sc-probe_fix .ol { margin-top: 4px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="132.63" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>캐시 정합성</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="10.556" data-track-index="1"><div class="hook"><div class="pill in">CS · 데이터베이스</div><h1 class="big in"><em>캐시</em><br/>정합성</h1><div class="topo in"><div class="two "><div><div class="dbx p "><small>데이터베이스 · 원본</small><b class="d lt">8,000원</b></div></div><div><div class="dbx a "><small>캐시 · 복사본</small><b class="c lt">10,000원</b></div></div></div><p class="badp v lt">왜 다를까?</p></div><div class="chips in"><span>캐시 어사이드</span><span>캐시 무효화</span><span>TTL</span></div></div></section>
+<section id="sc-aside" class="clip scene" data-start="10.556" data-duration="9.423" data-track-index="1"><div class="pill in">STEP 1 · 조회</div><h2 class="title in">캐시를 먼저 본다</h2><p class="desc in"><b>캐시</b> = 빨리 꺼내려고 둔 복사본</p><div class="topo in"><b class="who us">애플리케이션</b></div><div class="rt a r1 lt"><small>① 캐시 확인</small><i>→</i><b>캐시 · 값 없음</b></div><div class="rt p r2 lt"><small>② 없으면 읽기</small><i>→</i><b>DB · 10,000원</b></div><div class="rt a r3 lt"><small>③ 넣어 두기</small><i>→</i><b>캐시 · 10,000원</b></div><div class="pnl pick def_ lt"><p class="ct">캐시 어사이드<small>Cache-Aside</small></p><p class="plain">캐시에 없을 때만 원본에서 읽어 채운다</p></div></section>
+<section id="sc-hit" class="clip scene" data-start="19.979" data-duration="7.215" data-track-index="1"><div class="pill in">STEP 1 · 다음 조회</div><h2 class="title in">캐시에서 바로</h2><p class="desc in">같은 값을 <b>다시 조회</b>할 때</p><div class="topo in"><b class="who us">애플리케이션</b><div class="full a lt"><i class="arw">↓</i><div class="dbx a "><small>캐시</small><b>10,000원</b></div></div><div class="full b lt"><i class="arw">✕</i><div class="dbx off "><small>데이터베이스</small><b>읽지 않음</b></div></div></div><div class="chips"><span class="v lt">빠른 응답</span><span class="w lt">데이터베이스 부하 감소</span></div></section>
+<section id="sc-stale" class="clip scene" data-start="27.194" data-duration="9.495" data-track-index="1"><div class="pill in">STEP 2 · 어긋남</div><h2 class="title in">옛날 값이 남는다</h2><p class="desc in">가격을 <b>10,000원 → 8,000원</b>으로 바꾼 직후</p><div class="topo in"><div class="two "><div><div class="dbx p "><small>데이터베이스</small><b class="d lt">8,000원</b></div></div><div><div class="dbx bad "><small>캐시</small><b class="no c lt">10,000원</b></div></div></div></div><div class="pnl s lt"><p class="ct">손님 화면<small>캐시에서 읽음</small></p><div class="ln2 bad">가격: 10,000원</div></div><div class="warn v lt">원본은 바뀌었는데 <b>복사본은 그대로</b></div></section>
+<section id="sc-delete" class="clip scene" data-start="36.689" data-duration="10.599" data-track-index="1"><div class="pill in">STEP 3 · 맞추기</div><h2 class="title in">바꾸고, 지운다</h2><p class="desc in">캐시 값을 <b>지우면</b> 다시 읽어 온다</p><div class="rt p r1 lt"><small>① DB 변경</small><i>→</i><b>8,000원</b></div><div class="rt bad r2 lt"><small>② 캐시 삭제</small><i>→</i><b><s>10,000원</s></b></div><div class="pnl pick def_ lt"><p class="ct">캐시 무효화<small>invalidation</small></p><p class="plain">캐시의 옛날 값을 못 쓰게 만드는 일</p></div><div class="rt a r3 lt"><small>③ 다음 조회</small><i>→</i><b>캐시에 값 없음</b></div><div class="rt p r4 lt"><small>④ DB에서 읽기</small><i>→</i><b>8,000원</b></div></section>
+<section id="sc-why" class="clip scene" data-start="47.288" data-duration="10.983" data-track-index="1"><div class="pill in">STEP 3 · 고치면 안 될까</div><h2 class="title in">고치기보다 지우기</h2><p class="desc in">두 요청이 <b>동시에</b> 캐시를 고친다면</p><div class="pnl q lt"><p class="ct">A는 9,000원, B는 8,000원<small>시간 →</small></p><div class="b1 lt"><p class="barl">데이터베이스</p><div class="tbar"><b class="old" style="width:50%">A 9,000원</b><b class="p" style="width:50%">B 8,000원</b></div></div><div class="b2 lt"><p class="barl">캐시 (순서가 뒤바뀜)</p><div class="tbar"><b class="old" style="width:50%">B 8,000원</b><b class="bad" style="width:50%">A 9,000원</b></div></div><p class="badp v lt">캐시에 옛날 값 9,000원이 남는다</p></div><div class="note g lt">삭제는 <b>여러 번 해도 결과가 같다</b> (멱등)</div></section>
+<section id="sc-order" class="clip scene" data-start="58.271" data-duration="10.503" data-track-index="1"><div class="pill in">STEP 3 · 순서</div><h2 class="title in">데이터베이스 먼저</h2><p class="desc in">캐시를 <b>먼저</b> 지우면 생기는 일</p><div class="rt a r1 lt"><small>① 캐시 삭제</small><i>→</i><b>값 없음</b></div><div class="rt bad r2 lt"><small>② 다른 조회가 끼어듦</small><i>→</i><b>DB 10,000원</b></div><div class="full r3 lt"><div class="rt bad" style="width:100%"><small>③ 캐시에 다시 넣음</small><i>→</i><b>10,000원</b></div><div class="rt p" style="width:100%"><small>④ 그제야 DB 변경</small><i>→</i><b>8,000원</b></div></div><div class="pnl pick g lt"><p class="ct">올바른 순서</p><div class="mid"><b class="tag p">DB 변경</b><i class="arw">→</i><b class="tag">캐시 삭제</b></div></div></section>
+<section id="sc-gap" class="clip scene" data-start="68.774" data-duration="8.511" data-track-index="1"><div class="pill in">STEP 4 · 남는 틈</div><h2 class="title in">완벽하지는 않다</h2><p class="desc in">순서를 지켜도 <b>옛날 값</b>이 보일 수 있다</p><div class="pnl c1 lt"><p class="ct">지우기 직전의 조회<small>잠깐</small></p><div class="mid"><b class="tag p">DB 변경</b><b class="tag bad">조회 10,000원</b><b class="tag">캐시 삭제</b></div></div><div class="pnl c2 lt"><p class="ct">캐시 삭제 실패<small>계속</small></p><div class="mid"><b class="tag p">DB 8,000원</b><b class="tag bad">캐시 10,000원</b></div><p class="badp v lt">지워지지 않은 옛날 값이 남는다</p></div><div class="note quiet in">늦게 끝난 조회가 옛날 값을 다시 넣는 일도 드물게 있어요</div></section>
+<section id="sc-ttl" class="clip scene" data-start="77.285" data-duration="11.967" data-track-index="1"><div class="pill in">STEP 4 · TTL</div><h2 class="title in">유효 시간 두기</h2><p class="desc in"><b>TTL</b>(Time To Live) = 값을 두는 시간</p><div class="pnl in"><p class="ct">가격을 바꿨을 때<small>시간 →</small></p><p class="barl">데이터베이스</p><div class="tbar"><b class="old" style="width:32%">10,000원</b><b class="p" style="width:68%">8,000원</b></div><div><p class="barl">캐시</p><div class="tbar"><b class="old" style="width:60%">10,000원</b><b class="a" style="width:40%"><span class="n lt">8,000원</span></b></div></div><div class="zone z lt" style="width:60%">TTL이 지나면 사라짐</div></div><div class="two "><div><div class="pnl c1 lt" style="width:100%"><p class="ct">너무 길면</p><p class="plain">옛날 값이<br/>오래 남는다</p></div></div><div><div class="pnl c2 lt" style="width:100%"><p class="ct">너무 짧으면</p><p class="plain">DB를<br/>자주 읽는다</p></div></div></div></section>
+<section id="sc-probe_store" class="clip scene" data-start="89.252" data-duration="9.543" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">맵 두 개로 흉내 내기</h2><p class="desc in">캐시에 <b>없으면</b> db에서 읽어 넣는다</p><div class="jsfile in"><div class="fn">store.mjs</div><div class="code sm"><div class="ln"><span class="kw">export</span> <span class="kw">const</span> db = <span class="kw">new</span> Map();</div><div class="ln"><span class="kw">export</span> <span class="kw">const</span> cache = <span class="kw">new</span> Map();</div><div class="ln">db.set(<span class="st">"price"</span>, <span class="nu">10000</span>);</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">export</span> <span class="kw">function</span> read() {</div><div class="ln mk">  <span class="kw">if</span> (cache.has(<span class="st">"price"</span>)) {</div><div class="ln">    <span class="kw">return</span> cache.get(<span class="st">"price"</span>);</div><div class="ln">  }</div><div class="ln">  <span class="kw">const</span> value = db.get(<span class="st">"price"</span>);</div><div class="ln mk">  cache.set(<span class="st">"price"</span>, value);</div><div class="ln">  <span class="kw">return</span> value;</div><div class="ln">}</div></div></div><div class="note quiet in">진짜 DB가 아니라 원리만 보여 주는 코드예요</div></section>
+<section id="sc-probe_stale" class="clip scene" data-start="98.795" data-duration="6.471" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">DB만 바꾸면</h2><div class="jsfile in"><div class="fn">stale.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> { db, read }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./store.mjs"</span>;</div><div class="ln">&nbsp;</div><div class="ln">console.log(<span class="st">"처음:"</span>, read());</div><div class="ln">&nbsp;</div><div class="ln mk">db.set(<span class="st">"price"</span>, <span class="nu">8000</span>);</div><div class="ln">&nbsp;</div><div class="ln">console.log(<span class="st">"DB:"</span>,</div><div class="ln">  db.get(<span class="st">"price"</span>));</div><div class="ln">console.log(<span class="st">"조회:"</span>, read());</div></div></div><div class="term one in"><div class="cmd">$ node stale.mjs</div><div class="ol o o0 lt">처음: 10000</div><div class="ol p o1 lt">DB: 8000</div><div class="ol x o2 lt">조회: 10000</div></div></section>
+<section id="sc-probe_fix" class="clip scene" data-start="105.266" data-duration="5.031" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">캐시도 지우면</h2><div class="jsfile in"><div class="fn">fix.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> { db, cache, read }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./store.mjs"</span>;</div><div class="ln">&nbsp;</div><div class="ln">console.log(<span class="st">"처음:"</span>, read());</div><div class="ln">&nbsp;</div><div class="ln">db.set(<span class="st">"price"</span>, <span class="nu">8000</span>);</div><div class="ln mk">cache.delete(<span class="st">"price"</span>);</div><div class="ln">&nbsp;</div><div class="ln">console.log(<span class="st">"DB:"</span>,</div><div class="ln">  db.get(<span class="st">"price"</span>));</div><div class="ln">console.log(<span class="st">"조회:"</span>, read());</div></div></div><div class="term one in"><div class="cmd">$ node fix.mjs</div><div class="ol o o0 lt">처음: 10000</div><div class="ol p o1 lt">DB: 8000</div><div class="ol a o2 lt">조회: 8000</div></div></section>
+<section id="sc-pay" class="clip scene" data-start="110.297" data-duration="6.327" data-track-index="1"><div class="pill in">STEP 5 · 정확해야 한다면</div><h2 class="title in">원본에서 확인</h2><p class="desc in">값의 <b>중요도</b>에 따라 읽는 곳을 고른다</p><div class="rt a in"><small>상품 목록의 가격</small><i>→</i><b>캐시</b></div><div class="rt p r2 lt"><small>결제할 금액</small><i>→</i><b>데이터베이스</b></div><div class="warn v lt">캐시 값은 <b>옛날 값일 수 있다</b></div><div class="note g lt">꼭 정확해야 하는 값은 <b>원본</b>에서 읽는다</div></section>
+<section id="sc-outro" class="clip scene" data-start="116.624" data-duration="16.006" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">캐시 정합성</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>캐시는 복사본 = 어긋날 수 있음</b></div><div class="row" id="ex2"><span class="no">2</span><b>DB를 먼저 바꾸고, 캐시를 지우기</b></div><div class="row" id="ex3"><span class="no">3</span><b>TTL로 옛날 값이 남는 시간 줄이기</b></div><div class="row" id="ex4"><span class="no">4</span><b>꼭 정확하면 DB에서 읽기</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.388" data-track-index="2"><span>씨에스, 캐시 정합성!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.638" data-duration="2.136" data-track-index="2"><span>캐시 정합성은 캐시에 둔 복사본이 원본</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.774" data-duration="2.640" data-track-index="2"><span>데이터베이스의 값과 일치하는 성질이에요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="7.414" data-duration="2.892" data-track-index="2"><span>언제 어긋나고, 어떻게 맞추는지 볼게요.</span></div>
+<div id="cap-aside-0" class="clip cap" data-start="10.681" data-duration="2.537" data-track-index="2"><span>쇼핑몰의 상품 가격을 떠올려 보세요.</span></div>
+<div id="cap-aside-1" class="clip cap" data-start="13.218" data-duration="1.082" data-track-index="2"><span>먼저 캐시를 보고,</span></div>
+<div id="cap-aside-2" class="clip cap" data-start="14.300" data-duration="1.269" data-track-index="2"><span>없으면 데이터베이스에서</span></div>
+<div id="cap-aside-3" class="clip cap" data-start="15.569" data-duration="1.838" data-track-index="2"><span>읽어 캐시에 넣어 둬요.</span></div>
+<div id="cap-aside-4" class="clip cap" data-start="17.407" data-duration="2.322" data-track-index="2"><span>이 방식을 캐시 어사이드라고 해요.</span></div>
+<div id="cap-hit-0" class="clip cap" data-start="20.104" data-duration="2.724" data-track-index="2"><span>다음 조회부터는 캐시에서 바로 꺼내요.</span></div>
+<div id="cap-hit-1" class="clip cap" data-start="22.828" data-duration="2.024" data-track-index="2"><span>데이터베이스까지 가지 않아서 빠르고,</span></div>
+<div id="cap-hit-2" class="clip cap" data-start="24.852" data-duration="2.092" data-track-index="2"><span>데이터베이스의 부하도 줄어요.</span></div>
+<div id="cap-stale-0" class="clip cap" data-start="27.319" data-duration="1.225" data-track-index="2"><span>그런데 가격을 만 원에서</span></div>
+<div id="cap-stale-1" class="clip cap" data-start="28.544" data-duration="1.760" data-track-index="2"><span>팔천 원으로 바꾸면요?</span></div>
+<div id="cap-stale-2" class="clip cap" data-start="30.304" data-duration="1.632" data-track-index="2"><span>데이터베이스는 팔천 원인데,</span></div>
+<div id="cap-stale-3" class="clip cap" data-start="31.937" data-duration="2.183" data-track-index="2"><span>캐시에는 만 원이 남아 있어요.</span></div>
+<div id="cap-stale-4" class="clip cap" data-start="34.119" data-duration="2.320" data-track-index="2"><span>손님은 계속 옛날 가격을 봐요.</span></div>
+<div id="cap-delete-0" class="clip cap" data-start="36.814" data-duration="1.841" data-track-index="2"><span>그래서 데이터베이스를 바꾼 다음,</span></div>
+<div id="cap-delete-1" class="clip cap" data-start="38.655" data-duration="1.993" data-track-index="2"><span>캐시에서 그 값을 지워요.</span></div>
+<div id="cap-delete-2" class="clip cap" data-start="40.648" data-duration="2.024" data-track-index="2"><span>이걸 캐시 무효화라고 해요.</span></div>
+<div id="cap-delete-3" class="clip cap" data-start="42.672" data-duration="1.894" data-track-index="2"><span>다음 조회는 캐시에 값이 없으니,</span></div>
+<div id="cap-delete-4" class="clip cap" data-start="44.566" data-duration="2.472" data-track-index="2"><span>데이터베이스에서 새 값을 가져와요.</span></div>
+<div id="cap-why-0" class="clip cap" data-start="47.413" data-duration="2.659" data-track-index="2"><span>캐시 값을 새 값으로 고치면 안 될까요?</span></div>
+<div id="cap-why-1" class="clip cap" data-start="50.072" data-duration="1.465" data-track-index="2"><span>두 요청이 동시에 고치면,</span></div>
+<div id="cap-why-2" class="clip cap" data-start="51.536" data-duration="1.315" data-track-index="2"><span>캐시에는 순서가 뒤바뀌어</span></div>
+<div id="cap-why-3" class="clip cap" data-start="52.851" data-duration="2.034" data-track-index="2"><span>옛날 값이 남을 수 있어요.</span></div>
+<div id="cap-why-4" class="clip cap" data-start="54.885" data-duration="0.979" data-track-index="2"><span>삭제는 여러 번 해도</span></div>
+<div id="cap-why-5" class="clip cap" data-start="55.864" data-duration="2.157" data-track-index="2"><span>결과가 같아서 더 안전해요.</span></div>
+<div id="cap-order-0" class="clip cap" data-start="58.396" data-duration="1.726" data-track-index="2"><span>순서도 중요해요.</span></div>
+<div id="cap-order-1" class="clip cap" data-start="60.122" data-duration="1.222" data-track-index="2"><span>캐시를 먼저 지우면,</span></div>
+<div id="cap-order-2" class="clip cap" data-start="61.344" data-duration="2.248" data-track-index="2"><span>데이터베이스가 바뀌기 전에 다른 조회가 끼어들어</span></div>
+<div id="cap-order-3" class="clip cap" data-start="63.592" data-duration="2.677" data-track-index="2"><span>옛날 값을 다시 캐시에 넣을 수 있어요.</span></div>
+<div id="cap-order-4" class="clip cap" data-start="66.269" data-duration="2.255" data-track-index="2"><span>그래서 데이터베이스가 먼저예요.</span></div>
+<div id="cap-gap-0" class="clip cap" data-start="68.899" data-duration="2.015" data-track-index="2"><span>그래도 완벽하지는 않아요.</span></div>
+<div id="cap-gap-1" class="clip cap" data-start="70.914" data-duration="1.483" data-track-index="2"><span>캐시를 지우기 직전에는 옛날</span></div>
+<div id="cap-gap-2" class="clip cap" data-start="72.397" data-duration="1.465" data-track-index="2"><span>값이 잠깐 보일 수 있고,</span></div>
+<div id="cap-gap-3" class="clip cap" data-start="73.862" data-duration="1.213" data-track-index="2"><span>캐시 삭제가 실패하면</span></div>
+<div id="cap-gap-4" class="clip cap" data-start="75.074" data-duration="1.961" data-track-index="2"><span>옛날 값이 계속 남아요.</span></div>
+<div id="cap-ttl-0" class="clip cap" data-start="77.410" data-duration="1.515" data-track-index="2"><span>그래서 캐시에 유효 시간,</span></div>
+<div id="cap-ttl-1" class="clip cap" data-start="78.925" data-duration="1.638" data-track-index="2"><span>티티엘을 함께 둬요.</span></div>
+<div id="cap-ttl-2" class="clip cap" data-start="80.563" data-duration="1.800" data-track-index="2"><span>시간이 지나면 값이 사라져서,</span></div>
+<div id="cap-ttl-3" class="clip cap" data-start="82.363" data-duration="2.090" data-track-index="2"><span>다음 조회 때 새로 가져와요.</span></div>
+<div id="cap-ttl-4" class="clip cap" data-start="84.453" data-duration="1.903" data-track-index="2"><span>너무 길면 옛날 값이 오래 남고,</span></div>
+<div id="cap-ttl-5" class="clip cap" data-start="86.356" data-duration="2.646" data-track-index="2"><span>너무 짧으면 데이터베이스를 자주 읽어요.</span></div>
+<div id="cap-probe_store-0" class="clip cap" data-start="89.377" data-duration="1.819" data-track-index="2"><span>직접 확인해 볼게요.</span></div>
+<div id="cap-probe_store-1" class="clip cap" data-start="91.196" data-duration="2.770" data-track-index="2"><span>맵 두 개를 데이터베이스와 캐시라고 할게요.</span></div>
+<div id="cap-probe_store-2" class="clip cap" data-start="93.967" data-duration="1.688" data-track-index="2"><span>리드 함수는 캐시를 먼저 보고,</span></div>
+<div id="cap-probe_store-3" class="clip cap" data-start="95.655" data-duration="2.890" data-track-index="2"><span>없으면 데이터베이스에서 읽어 캐시에 넣어요.</span></div>
+<div id="cap-probe_stale-0" class="clip cap" data-start="98.920" data-duration="2.425" data-track-index="2"><span>데이터베이스만 팔천 원으로 바꿔요.</span></div>
+<div id="cap-probe_stale-1" class="clip cap" data-start="101.345" data-duration="1.586" data-track-index="2"><span>데이터베이스는 팔천 원인데,</span></div>
+<div id="cap-probe_stale-2" class="clip cap" data-start="102.931" data-duration="2.085" data-track-index="2"><span>조회하면 아직 만 원이에요.</span></div>
+<div id="cap-probe_fix-0" class="clip cap" data-start="105.391" data-duration="2.500" data-track-index="2"><span>이번에는 바꾼 다음 캐시를 지워요.</span></div>
+<div id="cap-probe_fix-1" class="clip cap" data-start="107.891" data-duration="2.156" data-track-index="2"><span>다시 조회하면 팔천 원이에요.</span></div>
+<div id="cap-pay-0" class="clip cap" data-start="110.422" data-duration="2.877" data-track-index="2"><span>단, 결제 금액처럼 꼭 정확해야 하는 값은,</span></div>
+<div id="cap-pay-1" class="clip cap" data-start="113.298" data-duration="1.175" data-track-index="2"><span>캐시를 믿지 말고 원본</span></div>
+<div id="cap-pay-2" class="clip cap" data-start="114.474" data-duration="1.900" data-track-index="2"><span>데이터베이스에서 확인해요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="116.749" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="118.242" data-duration="2.929" data-track-index="2"><span>캐시는 복사본이라 원본과 어긋날 수 있어요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="121.171" data-duration="3.004" data-track-index="2"><span>데이터베이스를 먼저 바꾸고, 캐시를 지워요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="124.174" data-duration="2.668" data-track-index="2"><span>티티엘로 옛날 값이 남는 시간을 줄여요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="126.842" data-duration="2.817" data-track-index="2"><span>꼭 정확해야 하면 데이터베이스에서 읽어요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="129.659" data-duration="1.970" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="132.63" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 8 ? 0.11 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 10.056);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-aside", 10.681, 9.048);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 10.556);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 10.556);
+enter("#sc-hit", 20.104, 6.84);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 19.979);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 19.979);
+enter("#sc-stale", 27.319, 9.12);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 27.194);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 27.194);
+enter("#sc-delete", 36.814, 10.224);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 36.689);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 36.689);
+enter("#sc-why", 47.413, 10.608);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 47.288);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 47.288);
+enter("#sc-order", 58.396, 10.128);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 58.271);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 58.271);
+enter("#sc-gap", 68.899, 8.136);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 68.774);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 68.774);
+enter("#sc-ttl", 77.41, 11.592);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 77.285);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 77.285);
+enter("#sc-probe_store", 89.377, 9.168);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 89.252);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 89.252);
+enter("#sc-probe_stale", 98.92, 6.096);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 98.795);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 98.795);
+enter("#sc-probe_fix", 105.391, 4.656);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 105.266);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 105.266);
+enter("#sc-pay", 110.422, 5.952);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 110.297);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 110.297);
+enter("#sc-outro", 116.749, 14.88);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 116.624);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 118.242);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 121.171);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 121.171);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 124.174);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 124.174);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 126.842);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 126.842);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 129.659 + 0.6);
+tl.fromTo("#sc-hook .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 3.935);
+tl.fromTo("#sc-hook .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.392);
+tl.fromTo("#sc-hook .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.414);
+tl.fromTo("#sc-aside .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 13.218);
+tl.fromTo("#sc-aside .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 14.3);
+tl.fromTo("#sc-aside .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 15.84);
+tl.fromTo("#sc-aside .def_", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 17.407);
+tl.fromTo("#sc-hit .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 20.994);
+tl.fromTo("#sc-hit .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 22.828);
+tl.fromTo("#sc-hit .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 24.208);
+tl.fromTo("#sc-hit .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 25.514);
+tl.fromTo("#sc-stale .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 30.304);
+tl.fromTo("#sc-stale .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 31.937);
+tl.fromTo("#sc-stale .s", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 34.119);
+tl.fromTo("#sc-stale .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 34.539);
+tl.fromTo("#sc-delete .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.191);
+tl.fromTo("#sc-delete .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 38.655);
+tl.fromTo("#sc-delete .def_", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 40.648);
+tl.fromTo("#sc-delete .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 42.672);
+tl.fromTo("#sc-delete .r4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 44.566);
+tl.fromTo("#sc-why .q", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 50.072);
+tl.fromTo("#sc-why .b1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 50.501);
+tl.fromTo("#sc-why .b2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 51.536);
+tl.fromTo("#sc-why .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 52.851);
+tl.fromTo("#sc-why .g", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 54.885);
+tl.fromTo("#sc-order .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 60.122);
+tl.fromTo("#sc-order .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 62.566);
+tl.fromTo("#sc-order .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 63.592);
+tl.fromTo("#sc-order .g", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 66.269);
+tl.fromTo("#sc-gap .c1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 70.914);
+tl.fromTo("#sc-gap .c2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 74.114);
+tl.fromTo("#sc-gap .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 75.671);
+tl.fromTo("#sc-ttl .z", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 78.178);
+tl.fromTo("#sc-ttl .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 80.563);
+tl.fromTo("#sc-ttl .c1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 84.686);
+tl.fromTo("#sc-ttl .c2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 86.58);
+tl.fromTo("#sc-probe_stale .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 99.007);
+tl.fromTo("#sc-probe_stale .o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 101.345);
+tl.fromTo("#sc-probe_stale .o2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 103.51);
+tl.fromTo("#sc-probe_fix .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 105.478);
+tl.fromTo("#sc-probe_fix .o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 105.935);
+tl.fromTo("#sc-probe_fix .o2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 108.171);
+tl.fromTo("#sc-pay .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.05);
+tl.fromTo("#sc-pay .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 113.298);
+tl.fromTo("#sc-pay .g", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 114.175);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 132.63, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

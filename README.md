@@ -87,6 +87,7 @@
 | 2026-12-28 | CS: 분산 트랜잭션 (구매 한 번에 생기는 주문·결제 기록 · DB가 하나일 때와 둘일 때 · 2단계 커밋 · 사가와 보상 트랜잭션 · 주문 상태 · 멱등 키 · Node.js 결제 서버로 주문이 확정·취소되는 것 확인) | 2:46 | [cs-distributed-transaction-shorts](cs-distributed-transaction-shorts) | [YouTube](https://www.youtube.com/watch?v=kdzf0AzCJ6U) |
 | 2026-12-28 | CS: 읽기 부하 분산 (읽기가 많은 서비스 · 프라이머리와 레플리카 · 애플리케이션 직접 분산과 프록시 · 쓰기 처리량은 그대로 · 비동기 복제와 복제 지연 · 쓰기 후 읽기 일관성 · 적용될 때까지 기다리기 · Node.js로 복제 지연을 흉내 내 옛날 값과 해결 확인) | 2:17 | [cs-read-replica-shorts](cs-read-replica-shorts) | [YouTube](https://www.youtube.com/watch?v=o5F7cZn6Eio) |
 | 2026-12-29 | CS: 캐시 정합성 (캐시 어사이드 · 데이터베이스만 바뀌면 남는 옛날 값 · 캐시 무효화 · 고치지 않고 지우는 이유 · 데이터베이스 먼저 바꾸는 순서 · 남는 틈과 TTL · 정확해야 하는 값은 원본에서 확인 · Node.js로 옛날 값과 해결 확인) | 2:13 | [cs-cache-consistency-shorts](cs-cache-consistency-shorts) | [YouTube](https://www.youtube.com/watch?v=iXnpMdvs_yo) |
+| 2026-12-30 | CS: 캐시 스탬피드 (인기 있는 값의 만료 순간 · 한꺼번에 데이터베이스로 몰리는 요청 · 요청 합치기 · Redis 락 · stale-while-revalidate · TTL 지터 · Node.js로 동시 요청 100개의 DB 조회가 100번에서 1번으로 줄어드는 것 확인) | 2:33 | [cs-cache-stampede-shorts](cs-cache-stampede-shorts) | [YouTube](https://www.youtube.com/watch?v=T8DxxDJ4quw) |
 
 ## 제작 방식
 

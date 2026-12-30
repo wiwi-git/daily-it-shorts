@@ -1,0 +1,74 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 세 파일을 같은 폴더에 두고 node stampede.mjs, node once.mjs를 실행한다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 직접 확인] store.mjs → 설명:
+//   (다른 파일이 불러와 쓴다)
+export const cache = new Map();
+export const stats = { db: 0 };
+
+const wait = (ms) => new Promise(
+  (ok) => setTimeout(ok, ms));
+
+export async function load() {
+  stats.db += 1;
+  await wait(100);
+  return 8000;
+}
+
+
+// [5. 그대로 두면] stampede.mjs (node stampede.mjs) → 실제 출력:
+//   DB 조회: 100
+import { cache, stats, load }
+  from "./store.mjs";
+
+async function read() {
+  if (cache.has("price")) {
+    return cache.get("price");
+  }
+  const value = await load();
+  cache.set("price", value);
+  return value;
+}
+
+const jobs = [];
+for (let i = 0; i < 100; i++) {
+  jobs.push(read());
+}
+await Promise.all(jobs);
+console.log("DB 조회:", stats.db);
+
+
+// [5. 요청 합치기] once.mjs (node once.mjs) → 실제 출력:
+//   DB 조회: 1
+import { cache, stats, load }
+  from "./store.mjs";
+
+let pending = null;
+
+async function fill() {
+  try {
+    const value = await load();
+    cache.set("price", value);
+    return value;
+  } finally {
+    pending = null;
+  }
+}
+
+async function read() {
+  if (cache.has("price")) {
+    return cache.get("price");
+  }
+  pending ??= fill();
+  return pending;
+}
+
+const jobs = [];
+for (let i = 0; i < 100; i++) {
+  jobs.push(read());
+}
+await Promise.all(jobs);
+console.log("DB 조회:", stats.db);
+

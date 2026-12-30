@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .big { font-size: 165px; line-height: 1.1; }
+.scene:not(.hook) { gap: 28px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 40px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 36px; color: var(--mute); }
+.note b { color: var(--orange); } .warn b { color: var(--red); }
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: 250px; height: 96px; padding: 0 26px; border-radius: 18px; font-size: 44px; font-weight: 800; color: #fff; white-space: nowrap; }
+.who.us { background: #2f86b0; } .who.px { background: #44516e; }
+.topo, .pnl { background: var(--panel); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.topo { align-items: center; gap: 14px; } .topo > .two { width: 100%; }
+.arw { font-style: normal; font-size: 48px; line-height: 1; font-weight: 800; color: var(--mute); text-align: center; white-space: nowrap; }
+.fork { width: 800px; height: 70px; display: block; margin: 0 auto; } .fork path { stroke: var(--mute); stroke-width: 6; fill: none; stroke-linecap: round; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .two > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.two small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.mid { position: relative; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.pnl.pick { box-shadow: inset 0 0 0 4px var(--orange); }
+.ct { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 50px; font-weight: 800; } .ct small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.pick .ct { color: var(--orange); } .pick .ct small { color: var(--mute); }
+.plain { font-size: 44px; font-weight: 700; word-break: keep-all; }
+.badp, .goodp { font-size: 42px; font-weight: 800; text-align: center; word-break: keep-all; } .badp { color: #ff9a9a; } .goodp { color: var(--green); }
+/* a database box */
+.dbx { width: 100%; background: #0d1525; border: 4px solid var(--green); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 146px; } .dbx.b { border-color: var(--violet); } .dbx.p { border-color: var(--orange); } .dbx.bad { border-color: var(--red); } .dbx.half { width: 50%; }
+.dbx b { font-size: 46px; font-weight: 800; color: var(--green); } .dbx.b b { color: var(--violet); } .dbx.p b { color: var(--orange); } .dbx b.no, .dbx.p b.no { color: #ff9a9a; }
+/* one stored line */
+.ln2 { background: #1d2a44; border-left: 10px solid var(--mute); border-radius: 14px; padding: 20px 28px; font-size: 44px; font-weight: 800; }
+.ln2.a { border-color: var(--green); } .ln2.b { border-color: var(--violet); } .ln2.bad { border-color: var(--red); color: #ff9a9a; } .ln2.off { color: var(--mute); text-decoration: line-through; }
+.term.one { padding: 18px 32px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+.dbx small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.full { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.full > .two { width: 100%; }
+.midl { font-size: 40px; font-weight: 800; color: var(--mute); margin-top: -10px; }
+.dots { display: flex; flex-wrap: wrap; gap: 16px; } .dots i { width: 56px; height: 56px; border-radius: 14px; background: #2f86b0; } .dots.wr i { background: var(--orange); }
+/* request → database */
+.rt { --c: var(--green); background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 28px 32px; display: flex; align-items: center; gap: 24px; font-size: 46px; font-weight: 800; white-space: nowrap; }
+.rt.p { --c: var(--orange); } .rt.b { --c: var(--violet); } .rt.new { --c: var(--mute); }
+.rt small { font-size: 44px; font-weight: 700; } .rt i { font-style: normal; margin-left: auto; color: var(--mute); } .rt b { color: var(--c); min-width: 270px; }
+.tag { font-size: 42px; font-weight: 800; padding: 14px 28px; border-radius: 14px; border: 4px solid var(--green); color: var(--green); } .tag.p { border-color: var(--orange); color: var(--orange); }
+.sub2 { font-size: 38px; font-weight: 700; color: var(--mute); }
+.fnc { font-size: 40px; font-weight: 700; color: #7cc8ec; background: #0d1525; border-radius: 12px; padding: 16px 20px; white-space: nowrap; }
+/* time chart */
+.barl { font-size: 42px; font-weight: 700; color: var(--mute); margin-bottom: 12px; }
+.tbar { display: flex; height: 100px; border-radius: 14px; overflow: hidden; } .tbar b { display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: #0b1220; white-space: nowrap; }
+.tbar .old { background: #33415f; color: var(--ink); } .tbar .p { background: var(--orange); } .tbar .a { background: var(--green); }
+.mark { font-size: 40px; font-weight: 800; color: var(--orange); }
+.zone { border-top: 6px solid var(--orange); color: var(--orange); font-size: 42px; font-weight: 800; text-align: center; padding-top: 10px; } .zone.bad { border-color: var(--red); color: #ff9a9a; }
+.ol { font-family: var(--mono, Menlo, monospace); font-size: 44px; font-weight: 800; margin-top: 12px; color: var(--green); } .ol.x { color: #ff9a9a; } .ol.p { color: var(--orange); }
+.ol.o { color: var(--ink); }
+.rt.bad { --c: #ff9a9a; border-left-color: var(--red); } .rt b { min-width: 0; }
+.tag.bad { border-color: var(--red); color: #ff9a9a; } .tag { white-space: nowrap; }
+.tbar .bad { background: var(--red); }
+.dbx.off { border-color: var(--mute); opacity: .55; } .dbx.off b { color: var(--mute); }
+.rq { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; } .rq small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.grid { display: grid; grid-template-columns: repeat(20, 26px); gap: 10px; } .grid i { width: 26px; height: 26px; border-radius: 7px; background: var(--blue); }
+.rq.one .grid i { opacity: .4; } .rq.one .grid i:first-child { opacity: 1; background: var(--orange); }
+.arw.red { color: #ff9a9a; font-size: 42px; }
+.gapq { width: 54%; margin-left: 18%; display: flex; justify-content: center; } .gapq .grid { grid-template-columns: repeat(12, 26px); }
+.tbar .none { background: transparent; }
+.three { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.dbx.us { border-color: var(--blue); } .dbx.us b { color: var(--orange); } .dbx b.mu { color: var(--mute) !important; }
+.dbx.lk { border-color: var(--violet); } .dbx.lk b { color: var(--violet); }
+.jr { display: flex; align-items: center; gap: 20px; } .jr small { font-size: 40px; font-weight: 700; color: var(--mute); white-space: nowrap; } .jr > div { flex: 1; }
+.jr b { display: flex; align-items: center; justify-content: flex-end; padding-right: 20px; height: 62px; border-radius: 12px; font-size: 40px; font-weight: 800; color: #0b1220; white-space: nowrap; } .jr .old { background: #33415f; color: var(--ink); } .jr .a { background: var(--green); }
+#sc-lock, #sc-jitter { gap: 20px; }
+#sc-probe_stampede .code, #sc-probe_once .code { line-height: 1.25; }
+#sc-probe_stampede, #sc-probe_once { gap: 18px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="152.76" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>캐시 스탬피드</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="11.348" data-track-index="1"><div class="hook"><div class="pill in">CS · 데이터베이스</div><h1 class="big in"><em>캐시</em><br/>스탬피드</h1><div class="topo in"><div class="rq "><small>요청 100개</small><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="two "><div><div class="dbx bad "><small>캐시</small><b class="no c lt">만료</b></div></div><div><div class="dbx p "><small>데이터베이스</small><b class="d lt">조회 100번</b></div></div></div><p class="badp v lt">왜 한꺼번에 몰릴까?</p></div><div class="chips in"><span>요청 합치기</span><span>락</span><span>지터</span></div></div></section>
+<section id="sc-normal" class="clip scene" data-start="11.348" data-duration="9.183" data-track-index="1"><div class="pill in">STEP 1 · 평소</div><h2 class="title in">캐시가 모두 답한다</h2><p class="desc in">인기 상품 가격이 <b>캐시에 있는 동안</b></p><div class="topo in"><div class="full q lt"><div class="rq "><small>요청 100개</small><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><i class="arw">↓</i></div><div class="full a lt"><div class="dbx a "><small>캐시 · 100번 응답</small><b>8,000원</b></div></div><div class="full b lt"><i class="arw">✕</i><div class="dbx off "><small>데이터베이스</small><b>조회 0번</b></div></div></div></section>
+<section id="sc-expire" class="clip scene" data-start="20.531" data-duration="11.127" data-track-index="1"><div class="pill in">STEP 2 · 만료</div><h2 class="title in">한꺼번에 몰린다</h2><p class="desc in"><b>TTL</b> = 캐시에 값을 두는 유효 시간</p><div class="topo in"><div class="full q lt"><div class="rq "><small>요청 100개</small><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><i class="arw">↓</i></div><div class="full z lt"><div class="dbx bad "><small>캐시 · TTL 만료</small><b class="no c lt">값 없음</b></div></div><div class="full d lt"><i class="arw red">↓ 100개 모두</i><div class="dbx p "><small>데이터베이스</small><b class="no">조회 100번</b></div></div></div><div class="note quiet m lt">캐시를 지운 직후에도 똑같이 몰릴 수 있어요</div></section>
+<section id="sc-window" class="clip scene" data-start="31.658" data-duration="10.383" data-track-index="1"><div class="pill in">STEP 2 · 왜 전부?</div><h2 class="title in">채워지기 전의 틈</h2><p class="desc in">첫 요청이 값을 넣기까지 <b>시간이 걸린다</b></p><div class="pnl in"><p class="ct">캐시가 만료된 뒤<small>시간 →</small></p><p class="barl">캐시</p><div class="tbar"><b class="a" style="width:18%">값</b><b class="bad" style="width:54%">비어 있음</b><b class="a" style="width:28%">8,000원</b></div><div class="b2 lt"><p class="barl">첫 요청</p><div class="tbar"><b class="none" style="width:18%"></b><b class="p" style="width:54%">DB에서 읽는 중</b><b class="none" style="width:28%"></b></div></div><div class="b3 lt"><p class="barl">그 사이에 온 요청들</p><div class="gapq"><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="zone bad z lt" style="width:54%;margin-left:18%">이 틈에 온 요청은 모두 DB로</div></div><div class="warn v lt">같은 값을 찾는 <b>똑같은 조회</b>가 반복된다</div></section>
+<section id="sc-collapse" class="clip scene" data-start="42.041" data-duration="8.895" data-track-index="1"><div class="pill in">STEP 2 · 악순환</div><h2 class="title in">점점 더 느려진다</h2><p class="desc in">느려질수록 <b>더 많은 요청</b>이 몰린다</p><div class="rt bad r1 lt"><small>① 조회</small><i>→</i><b>한꺼번에 몰림</b></div><div class="rt p r2 lt"><small>② 데이터베이스</small><i>→</i><b>느려짐</b></div><div class="rt a r3 lt"><small>③ 캐시</small><i>→</i><b>더 늦게 채워짐</b></div><div class="rt bad r4 lt"><small>④ 요청</small><i>→</i><b>더 쌓임 ↺ ①로</b></div><div class="warn v lt">심하면 <b>서비스 전체</b>가 멈출 수 있다</div></section>
+<section id="sc-coalesce" class="clip scene" data-start="50.936" data-duration="9.087" data-track-index="1"><div class="pill in">STEP 3 · 방법 하나</div><h2 class="title in">요청 합치기</h2><p class="desc in">같은 조회는 <b>하나만</b> 보낸다</p><div class="pnl pick def_ lt"><p class="ct">요청 합치기<small>request coalescing</small></p></div><div class="topo in"><div class="full q lt"><div class="rq one"><small>같은 가격을 찾는 요청 100개</small><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="full d lt"><i class="arw">↓ 하나만</i><div class="dbx p "><small>데이터베이스</small><b>조회 1번</b></div></div><p class="sub2 w lt">나머지 99개는 결과를 기다린다</p></div><div class="note g lt">100개가 <b>8,000원</b>을 함께 받는다</div></section>
+<section id="sc-lock" class="clip scene" data-start="60.023" data-duration="14.391" data-track-index="1"><div class="pill in">STEP 3 · 서버가 여러 대</div><h2 class="title in">락을 얻은 서버만</h2><div class="topo s lt"><div class="three"><div class="dbx us"><small>서버 1</small><b class="k1 lt">락 얻음</b></div><div class="dbx us"><small>서버 2</small><b class="mu w lt">기다림</b></div><div class="dbx us"><small>서버 3</small><b class="mu w lt">기다림</b></div></div><p class="badp e lt">합쳐도 서버마다 1번씩 = 조회 3번</p></div><div class="topo l lt"><div class="dbx lk "><small>Redis · 함께 쓰는 저장소</small><b>락 (lock)</b></div><div class="full k1 lt"><i class="arw">↓ 서버 1만</i><div class="dbx p "><small>데이터베이스</small><b>조회 1번</b></div></div></div><div class="note t lt">락에도 <b>만료 시간</b>을 둔다: 서버가 죽어도 풀린다</div><div class="note quiet m lt">락이 먼저 만료되면 조회가 한 번 더 갈 수 있어요</div></section>
+<section id="sc-swr" class="clip scene" data-start="74.414" data-duration="12.831" data-track-index="1"><div class="pill in">STEP 4 · 방법 둘</div><h2 class="title in">옛날 값을 먼저</h2><p class="desc in">요청을 <b>기다리게 하지 않는다</b></p><div class="pnl pick def_ lt"><p class="ct">stale-while-revalidate</p><p class="plain">옛날 값을 주는 동안 새 값을 확인한다</p></div><div class="rt bad r1 lt"><small>① 만료된 값</small><i>→</i><b>잠깐 더 보관</b></div><div class="rt a r2 lt"><small>② 요청</small><i>→</i><b>옛날 값으로 바로 답</b></div><div class="rt p r3 lt"><small>③ 뒤에서</small><i>→</i><b>DB에서 새 값</b></div><div class="warn v lt">잠깐 <b>옛날 값</b>이 보일 수 있다</div></section>
+<section id="sc-jitter" class="clip scene" data-start="87.245" data-duration="13.815" data-track-index="1"><div class="pill in">STEP 4 · 지터</div><h2 class="title in">만료 시간 흩어 놓기</h2><div class="pnl in"><p class="ct">TTL이 모두 같으면</p><div class="jr"><small>상품 A</small><div><b class="old" style="width:66%">60분</b></div></div><div class="jr"><small>상품 B</small><div><b class="old" style="width:66%">60분</b></div></div><div class="jr"><small>상품 C</small><div><b class="old" style="width:66%">60분</b></div></div><p class="badp v lt">같은 때 만료 → DB에 조회가 몰림</p></div><div class="pnl b lt"><p class="ct">TTL + 무작위 시간<small>차이는 과장</small></p><div class="jr"><small>상품 A</small><div><b class="a" style="width:72%">60분 + 1분</b></div></div><div class="jr"><small>상품 B</small><div><b class="a" style="width:97%">60분 + 5분</b></div></div><div class="jr"><small>상품 C</small><div><b class="a" style="width:84%">60분 + 3분</b></div></div><p class="goodp g lt">만료되는 때가 흩어짐</p></div><div class="note def_ lt"><b>지터</b>(jitter) = 일부러 더하는 무작위 차이</div><div class="warn w lt">인기 있는 <b>값 하나</b>에 몰리는 건 못 막는다</div></section>
+<section id="sc-probe_store" class="clip scene" data-start="101.060" data-duration="10.623" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">DB 조회 흉내 내기</h2><p class="desc in">부를 때마다 <b>횟수</b>를 센다</p><div class="jsfile in"><div class="fn">store.mjs</div><div class="code sm"><div class="ln"><span class="kw">export</span> <span class="kw">const</span> cache = <span class="kw">new</span> Map();</div><div class="ln"><span class="kw">export</span> <span class="kw">const</span> stats = { db: <span class="nu">0</span> };</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> wait = (ms) <span class="ar">=&gt;</span> <span class="kw">new</span> Promise(</div><div class="ln">  (ok) <span class="ar">=&gt;</span> setTimeout(ok, ms));</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> load() {</div><div class="ln mk">  stats.db += <span class="nu">1</span>;</div><div class="ln mk">  <span class="kw">await</span> wait(<span class="nu">100</span>);</div><div class="ln">  <span class="kw">return</span> <span class="nu">8000</span>;</div><div class="ln">}</div></div></div><div class="note quiet in">진짜 DB가 아니라 원리만 보여 주는 코드예요</div></section>
+<section id="sc-probe_stampede" class="clip scene" data-start="111.683" data-duration="7.431" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">그대로 두면</h2><div class="jsfile in"><div class="fn">stampede.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> { cache, stats, load }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./store.mjs"</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">async</span> <span class="kw">function</span> read() {</div><div class="ln">  <span class="kw">if</span> (cache.has(<span class="st">"price"</span>)) {</div><div class="ln">    <span class="kw">return</span> cache.get(<span class="st">"price"</span>);</div><div class="ln">  }</div><div class="ln mk">  <span class="kw">const</span> value = <span class="kw">await</span> load();</div><div class="ln">  cache.set(<span class="st">"price"</span>, value);</div><div class="ln">  <span class="kw">return</span> value;</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> jobs = [];</div><div class="ln"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt; <span class="nu">100</span>; i++) {</div><div class="ln">  jobs.push(read());</div><div class="ln">}</div><div class="ln"><span class="kw">await</span> Promise.all(jobs);</div><div class="ln">console.log(<span class="st">"DB 조회:"</span>, stats.db);</div></div></div><div class="term one in"><div class="cmd">$ node stampede.mjs</div><div class="ol x o0 lt">DB 조회: 100</div></div></section>
+<section id="sc-probe_fill" class="clip scene" data-start="119.114" data-duration="9.399" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">진행 중인 조회 기억</h2><div class="jsfile in"><div class="fn">once.mjs (앞부분)</div><div class="code sm"><div class="ln"><span class="kw">import</span> { cache, stats, load }</div><div class="ln">  <span class="kw">from</span> <span class="st">"./store.mjs"</span>;</div><div class="ln">&nbsp;</div><div class="ln mk"><span class="kw">let</span> pending = <span class="kw">null</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">async</span> <span class="kw">function</span> fill() {</div><div class="ln">  <span class="kw">try</span> {</div><div class="ln">    <span class="kw">const</span> value = <span class="kw">await</span> load();</div><div class="ln">    cache.set(<span class="st">"price"</span>, value);</div><div class="ln">    <span class="kw">return</span> value;</div><div class="ln">  } finally {</div><div class="ln mk">    pending = <span class="kw">null</span>;</div><div class="ln">  }</div><div class="ln">}</div></div></div><div class="note n1 lt"><b>pending</b> = 지금 진행 중인 조회</div><div class="note n2 lt"><b>finally</b> = 성공하든 실패하든 실행</div></section>
+<section id="sc-probe_once" class="clip scene" data-start="128.513" data-duration="9.207" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">요청을 합치면</h2><div class="jsfile in"><div class="fn">once.mjs (이어서)</div><div class="code sm"><div class="ln"><span class="kw">async</span> <span class="kw">function</span> read() {</div><div class="ln">  <span class="kw">if</span> (cache.has(<span class="st">"price"</span>)) {</div><div class="ln">    <span class="kw">return</span> cache.get(<span class="st">"price"</span>);</div><div class="ln">  }</div><div class="ln mk">  pending ??= fill();</div><div class="ln">  <span class="kw">return</span> pending;</div><div class="ln">}</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> jobs = [];</div><div class="ln"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt; <span class="nu">100</span>; i++) {</div><div class="ln">  jobs.push(read());</div><div class="ln">}</div><div class="ln"><span class="kw">await</span> Promise.all(jobs);</div><div class="ln">console.log(<span class="st">"DB 조회:"</span>, stats.db);</div></div></div><div class="term one in"><div class="cmd">$ node once.mjs</div><div class="ol a o0 lt">DB 조회: 1</div></div></section>
+<section id="sc-outro" class="clip scene" data-start="137.720" data-duration="15.04" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">캐시 스탬피드</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>만료된 순간 조회가 몰리는 현상</b></div><div class="row" id="ex2"><span class="no">2</span><b>요청을 합쳐 하나만 보내기</b></div><div class="row" id="ex3"><span class="no">3</span><b>옛날 값 먼저, 새 값은 뒤에서</b></div><div class="row" id="ex4"><span class="no">4</span><b>지터로 만료 시간 흩어 놓기</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.285" data-track-index="2"><span>씨에스, 캐시 스탬피드!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.535" data-duration="1.185" data-track-index="2"><span>캐시 스탬피드는 인기 있는</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="3.720" data-duration="1.399" data-track-index="2"><span>캐시 값이 만료된 순간,</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="5.119" data-duration="1.091" data-track-index="2"><span>많은 요청이 한꺼번에</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="6.211" data-duration="2.211" data-track-index="2"><span>데이터베이스로 몰리는 현상이에요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="8.422" data-duration="2.676" data-track-index="2"><span>왜 생기고, 어떻게 막는지 볼게요.</span></div>
+<div id="cap-normal-0" class="clip cap" data-start="11.473" data-duration="2.780" data-track-index="2"><span>쇼핑몰의 인기 상품 가격을 떠올려 보세요.</span></div>
+<div id="cap-normal-1" class="clip cap" data-start="14.253" data-duration="1.577" data-track-index="2"><span>값이 캐시에 있는 동안에는,</span></div>
+<div id="cap-normal-2" class="clip cap" data-start="15.829" data-duration="2.519" data-track-index="2"><span>요청이 백 개 와도 캐시가 모두 답해요.</span></div>
+<div id="cap-normal-3" class="clip cap" data-start="18.348" data-duration="1.933" data-track-index="2"><span>데이터베이스는 한가해요.</span></div>
+<div id="cap-expire-0" class="clip cap" data-start="20.656" data-duration="1.701" data-track-index="2"><span>그런데 캐시에는 유효 시간,</span></div>
+<div id="cap-expire-1" class="clip cap" data-start="22.357" data-duration="1.527" data-track-index="2"><span>티티엘이 있어요.</span></div>
+<div id="cap-expire-2" class="clip cap" data-start="23.884" data-duration="1.157" data-track-index="2"><span>시간이 지나 값이 사라진</span></div>
+<div id="cap-expire-3" class="clip cap" data-start="25.040" data-duration="1.381" data-track-index="2"><span>순간 요청 백 개가 오면,</span></div>
+<div id="cap-expire-4" class="clip cap" data-start="26.421" data-duration="2.276" data-track-index="2"><span>모두 캐시에서 값을 못 찾아요.</span></div>
+<div id="cap-expire-5" class="clip cap" data-start="28.697" data-duration="2.711" data-track-index="2"><span>그래서 백 개가 전부 데이터베이스로 가요.</span></div>
+<div id="cap-window-0" class="clip cap" data-start="31.783" data-duration="2.659" data-track-index="2"><span>첫 요청이 값을 가져오면 되지 않을까요?</span></div>
+<div id="cap-window-1" class="clip cap" data-start="34.442" data-duration="1.418" data-track-index="2"><span>데이터베이스에서 읽어 캐시에</span></div>
+<div id="cap-window-2" class="clip cap" data-start="35.860" data-duration="1.940" data-track-index="2"><span>넣기까지 시간이 걸려요.</span></div>
+<div id="cap-window-3" class="clip cap" data-start="37.800" data-duration="2.024" data-track-index="2"><span>그 사이에 온 요청도 빈 캐시를 보고,</span></div>
+<div id="cap-window-4" class="clip cap" data-start="39.824" data-duration="1.967" data-track-index="2"><span>똑같은 조회를 또 보내요.</span></div>
+<div id="cap-collapse-0" class="clip cap" data-start="42.166" data-duration="2.177" data-track-index="2"><span>조회가 몰리면 데이터베이스가 느려지고,</span></div>
+<div id="cap-collapse-1" class="clip cap" data-start="44.343" data-duration="2.049" data-track-index="2"><span>캐시는 더 늦게 채워져요.</span></div>
+<div id="cap-collapse-2" class="clip cap" data-start="46.392" data-duration="1.595" data-track-index="2"><span>그동안 요청은 더 쌓여서,</span></div>
+<div id="cap-collapse-3" class="clip cap" data-start="47.987" data-duration="2.699" data-track-index="2"><span>심하면 서비스 전체가 멈출 수 있어요.</span></div>
+<div id="cap-coalesce-0" class="clip cap" data-start="51.061" data-duration="2.435" data-track-index="2"><span>첫 번째 방법은 요청 합치기예요.</span></div>
+<div id="cap-coalesce-1" class="clip cap" data-start="53.496" data-duration="1.856" data-track-index="2"><span>같은 값을 찾는 요청이 여러 개면,</span></div>
+<div id="cap-coalesce-2" class="clip cap" data-start="55.352" data-duration="1.614" data-track-index="2"><span>하나만 데이터베이스로 보내고,</span></div>
+<div id="cap-coalesce-3" class="clip cap" data-start="56.966" data-duration="2.807" data-track-index="2"><span>나머지는 그 결과를 기다렸다가 함께 받아요.</span></div>
+<div id="cap-lock-0" class="clip cap" data-start="60.148" data-duration="1.356" data-track-index="2"><span>서버가 여러 대면 서버마다</span></div>
+<div id="cap-lock-1" class="clip cap" data-start="61.504" data-duration="1.788" data-track-index="2"><span>하나씩 조회를 보내요.</span></div>
+<div id="cap-lock-2" class="clip cap" data-start="63.292" data-duration="1.493" data-track-index="2"><span>그것도 줄이려면 레디스 같은</span></div>
+<div id="cap-lock-3" class="clip cap" data-start="64.784" data-duration="1.940" data-track-index="2"><span>공용 저장소에 락을 둬요.</span></div>
+<div id="cap-lock-4" class="clip cap" data-start="66.725" data-duration="1.651" data-track-index="2"><span>락을 얻은 서버만 조회하고,</span></div>
+<div id="cap-lock-5" class="clip cap" data-start="68.376" data-duration="2.481" data-track-index="2"><span>나머지는 캐시가 채워지기를 기다려요.</span></div>
+<div id="cap-lock-6" class="clip cap" data-start="70.857" data-duration="1.390" data-track-index="2"><span>락에도 만료 시간을 둬야,</span></div>
+<div id="cap-lock-7" class="clip cap" data-start="72.247" data-duration="1.917" data-track-index="2"><span>그 서버가 죽어도 풀려요.</span></div>
+<div id="cap-swr-0" class="clip cap" data-start="74.539" data-duration="3.050" data-track-index="2"><span>두 번째는 옛날 값을 먼저 주는 방법이에요.</span></div>
+<div id="cap-swr-1" class="clip cap" data-start="77.589" data-duration="2.220" data-track-index="2"><span>만료된 값을 잠깐 더 보관해 두고,</span></div>
+<div id="cap-swr-2" class="clip cap" data-start="79.810" data-duration="2.388" data-track-index="2"><span>요청에는 그 값으로 바로 답해요.</span></div>
+<div id="cap-swr-3" class="clip cap" data-start="82.198" data-duration="2.062" data-track-index="2"><span>새 값은 뒤에서 가져와요.</span></div>
+<div id="cap-swr-4" class="clip cap" data-start="84.259" data-duration="2.736" data-track-index="2"><span>대신 잠깐 옛날 값이 보일 수 있어요.</span></div>
+<div id="cap-jitter-0" class="clip cap" data-start="87.370" data-duration="1.431" data-track-index="2"><span>여러 값이 동시에 만료돼도</span></div>
+<div id="cap-jitter-1" class="clip cap" data-start="88.801" data-duration="2.217" data-track-index="2"><span>데이터베이스에 조회가 몰려요.</span></div>
+<div id="cap-jitter-2" class="clip cap" data-start="91.017" data-duration="2.388" data-track-index="2"><span>그래서 티티엘에 무작위 시간을 조금씩 더해,</span></div>
+<div id="cap-jitter-3" class="clip cap" data-start="93.405" data-duration="1.922" data-track-index="2"><span>만료되는 때를 흩어 놓아요.</span></div>
+<div id="cap-jitter-4" class="clip cap" data-start="95.327" data-duration="1.670" data-track-index="2"><span>이걸 지터라고 해요.</span></div>
+<div id="cap-jitter-5" class="clip cap" data-start="96.997" data-duration="1.744" data-track-index="2"><span>단, 인기 있는 값 하나에 몰리는</span></div>
+<div id="cap-jitter-6" class="clip cap" data-start="98.741" data-duration="2.069" data-track-index="2"><span>건 지터로 막지 못해요.</span></div>
+<div id="cap-probe_store-0" class="clip cap" data-start="101.185" data-duration="1.819" data-track-index="2"><span>직접 확인해 볼게요.</span></div>
+<div id="cap-probe_store-1" class="clip cap" data-start="103.004" data-duration="1.679" data-track-index="2"><span>캐시는 비어 있어요.</span></div>
+<div id="cap-probe_store-2" class="clip cap" data-start="104.683" data-duration="2.808" data-track-index="2"><span>로드 함수는 데이터베이스 조회를 흉내 내요.</span></div>
+<div id="cap-probe_store-3" class="clip cap" data-start="107.491" data-duration="1.409" data-track-index="2"><span>부를 때마다 횟수를 세고,</span></div>
+<div id="cap-probe_store-4" class="clip cap" data-start="108.900" data-duration="2.533" data-track-index="2"><span>영 점 일 초 뒤에 가격을 돌려줘요.</span></div>
+<div id="cap-probe_stampede-0" class="clip cap" data-start="111.808" data-duration="1.356" data-track-index="2"><span>리드 함수는 캐시에 값이</span></div>
+<div id="cap-probe_stampede-1" class="clip cap" data-start="113.164" data-duration="1.937" data-track-index="2"><span>없으면 바로 조회해요.</span></div>
+<div id="cap-probe_stampede-2" class="clip cap" data-start="115.101" data-duration="1.577" data-track-index="2"><span>요청 백 개를 동시에 보내면,</span></div>
+<div id="cap-probe_stampede-3" class="clip cap" data-start="116.677" data-duration="2.187" data-track-index="2"><span>데이터베이스 조회도 백 번이에요.</span></div>
+<div id="cap-probe_fill-0" class="clip cap" data-start="119.239" data-duration="2.024" data-track-index="2"><span>이번에는 요청을 합쳐요.</span></div>
+<div id="cap-probe_fill-1" class="clip cap" data-start="121.263" data-duration="2.351" data-track-index="2"><span>펜딩은 지금 진행 중인 조회예요.</span></div>
+<div id="cap-probe_fill-2" class="clip cap" data-start="123.614" data-duration="2.118" data-track-index="2"><span>필 함수는 값을 가져와 캐시에 넣고,</span></div>
+<div id="cap-probe_fill-3" class="clip cap" data-start="125.732" data-duration="2.531" data-track-index="2"><span>성공하든 실패하든 펜딩을 비워요.</span></div>
+<div id="cap-probe_once-0" class="clip cap" data-start="128.638" data-duration="1.449" data-track-index="2"><span>리드 함수는 진행 중인 조회가</span></div>
+<div id="cap-probe_once-1" class="clip cap" data-start="130.087" data-duration="1.493" data-track-index="2"><span>없을 때만 새로 시작하고,</span></div>
+<div id="cap-probe_once-2" class="clip cap" data-start="131.580" data-duration="2.385" data-track-index="2"><span>있으면 그 결과를 같이 기다려요.</span></div>
+<div id="cap-probe_once-3" class="clip cap" data-start="133.965" data-duration="1.325" data-track-index="2"><span>똑같이 백 개를 보내도,</span></div>
+<div id="cap-probe_once-4" class="clip cap" data-start="135.289" data-duration="2.181" data-track-index="2"><span>데이터베이스 조회는 한 번이에요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="137.845" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="139.338" data-duration="1.455" data-track-index="2"><span>캐시 스탬피드는 만료된 순간</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="140.793" data-duration="1.866" data-track-index="2"><span>조회가 몰리는 현상이에요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="142.658" data-duration="2.136" data-track-index="2"><span>요청을 합쳐서 하나만 보내요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="144.795" data-duration="2.817" data-track-index="2"><span>옛날 값을 먼저 주고 뒤에서 새로 가져와요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="147.612" data-duration="2.164" data-track-index="2"><span>지터로 만료 시간을 흩어 놓아요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="149.776" data-duration="1.989" data-track-index="2"><span>구독과 좋아요 부탁해요!</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="152.76" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 8 ? 0.11 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 10.848);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-normal", 11.473, 8.808);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 11.348);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 11.348);
+enter("#sc-expire", 20.656, 10.752);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 20.531);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 20.531);
+enter("#sc-window", 31.783, 10.008);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 31.658);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 31.658);
+enter("#sc-collapse", 42.166, 8.52);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 42.041);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 42.041);
+enter("#sc-coalesce", 51.061, 8.712);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 50.936);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 50.936);
+enter("#sc-lock", 60.148, 14.016);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 60.023);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 60.023);
+enter("#sc-swr", 74.539, 12.456);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 74.414);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 74.414);
+enter("#sc-jitter", 87.37, 13.44);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 87.245);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 87.245);
+enter("#sc-probe_store", 101.185, 10.248);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 101.06);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 101.06);
+enter("#sc-probe_stampede", 111.808, 7.056);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 111.683);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 111.683);
+enter("#sc-probe_fill", 119.239, 9.024);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 119.114);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 119.114);
+enter("#sc-probe_once", 128.638, 8.832);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 128.513);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 128.513);
+enter("#sc-outro", 137.845, 13.92);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 137.72);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 139.338);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 142.658);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 142.658);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 144.795);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 144.795);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 147.612);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 147.612);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 149.776 + 0.6);
+tl.fromTo("#sc-hook .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.233);
+tl.fromTo("#sc-hook .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 6.211);
+tl.fromTo("#sc-hook .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 8.422);
+tl.fromTo("#sc-normal .q", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 15.829);
+tl.fromTo("#sc-normal .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 16.65);
+tl.fromTo("#sc-normal .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 18.348);
+tl.fromTo("#sc-expire .z", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 21.583);
+tl.fromTo("#sc-expire .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 24.732);
+tl.fromTo("#sc-expire .q", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 25.451);
+tl.fromTo("#sc-expire .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 28.697);
+tl.fromTo("#sc-expire .m", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 29.546);
+tl.fromTo("#sc-window .b2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 34.442);
+tl.fromTo("#sc-window .z", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 36.391);
+tl.fromTo("#sc-window .b3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.8);
+tl.fromTo("#sc-window .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 39.824);
+tl.fromTo("#sc-collapse .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 42.253);
+tl.fromTo("#sc-collapse .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 42.953);
+tl.fromTo("#sc-collapse .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 44.343);
+tl.fromTo("#sc-collapse .r4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 46.746);
+tl.fromTo("#sc-collapse .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 48.388);
+tl.fromTo("#sc-coalesce .def_", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 51.988);
+tl.fromTo("#sc-coalesce .q", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 53.496);
+tl.fromTo("#sc-coalesce .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 55.352);
+tl.fromTo("#sc-coalesce .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 56.966);
+tl.fromTo("#sc-coalesce .g", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 58.477);
+tl.fromTo("#sc-lock .s", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 60.235);
+tl.fromTo("#sc-lock .e", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 61.084);
+tl.fromTo("#sc-lock .l", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 64.197);
+tl.fromTo("#sc-lock .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.376);
+tl.fromTo("#sc-lock .t", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 70.857);
+tl.fromTo("#sc-lock .m", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 72.723);
+tl.fromTo("#sc-lock .k1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 67.004);
+tl.fromTo("#sc-swr .def_", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 75.242);
+tl.fromTo("#sc-swr .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 77.589);
+tl.fromTo("#sc-swr .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 79.81);
+tl.fromTo("#sc-swr .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 82.198);
+tl.fromTo("#sc-swr .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 84.259);
+tl.fromTo("#sc-jitter .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 88.801);
+tl.fromTo("#sc-jitter .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 91.307);
+tl.fromTo("#sc-jitter .g", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 94.086);
+tl.fromTo("#sc-jitter .def_", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 95.327);
+tl.fromTo("#sc-jitter .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.997);
+tl.fromTo("#sc-probe_stampede .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 116.677);
+tl.fromTo("#sc-probe_fill .n1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 121.263);
+tl.fromTo("#sc-probe_fill .n2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 125.732);
+tl.fromTo("#sc-probe_once .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 135.289);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 152.76, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

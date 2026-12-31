@@ -88,6 +88,7 @@
 | 2026-12-28 | CS: 읽기 부하 분산 (읽기가 많은 서비스 · 프라이머리와 레플리카 · 애플리케이션 직접 분산과 프록시 · 쓰기 처리량은 그대로 · 비동기 복제와 복제 지연 · 쓰기 후 읽기 일관성 · 적용될 때까지 기다리기 · Node.js로 복제 지연을 흉내 내 옛날 값과 해결 확인) | 2:17 | [cs-read-replica-shorts](cs-read-replica-shorts) | [YouTube](https://www.youtube.com/watch?v=o5F7cZn6Eio) |
 | 2026-12-29 | CS: 캐시 정합성 (캐시 어사이드 · 데이터베이스만 바뀌면 남는 옛날 값 · 캐시 무효화 · 고치지 않고 지우는 이유 · 데이터베이스 먼저 바꾸는 순서 · 남는 틈과 TTL · 정확해야 하는 값은 원본에서 확인 · Node.js로 옛날 값과 해결 확인) | 2:13 | [cs-cache-consistency-shorts](cs-cache-consistency-shorts) | [YouTube](https://www.youtube.com/watch?v=iXnpMdvs_yo) |
 | 2026-12-30 | CS: 캐시 스탬피드 (인기 있는 값의 만료 순간 · 한꺼번에 데이터베이스로 몰리는 요청 · 요청 합치기 · Redis 락 · stale-while-revalidate · TTL 지터 · Node.js로 동시 요청 100개의 DB 조회가 100번에서 1번으로 줄어드는 것 확인) | 2:33 | [cs-cache-stampede-shorts](cs-cache-stampede-shorts) | [YouTube](https://www.youtube.com/watch?v=T8DxxDJ4quw) |
+| 2026-12-31 | CS: 토큰 탈취와 만료 (베어러 토큰 RFC 6750 · 2018년 페이스북 액세스 토큰 약 3천만 명 도난 · 토큰이 새는 길 · 24시간과 15분 만료 비교 · 취소 목록 조회 · 액세스 토큰과 리프레시 토큰 · 로테이션과 재사용 감지 RFC 9700 · DPoP · Node.js로 재사용 감지 뒤 공격자의 새 토큰도 거부되는 것 확인) | 2:51 | [cs-token-theft-shorts](cs-token-theft-shorts) | [YouTube](https://www.youtube.com/watch?v=kTYoM92OSic) |
 
 ## 제작 방식
 

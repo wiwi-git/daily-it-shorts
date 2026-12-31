@@ -1,0 +1,57 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 두 파일을 같은 폴더에 두고 node theft.mjs를 실행한다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 발급] auth.mjs → 설명:
+//   (theft.mjs가 불러와 쓴다)
+import crypto from 'node:crypto';
+
+const tokens = new Map();
+
+export function issue(login) {
+  const id = crypto.randomUUID();
+  tokens.set(id, {
+    login,
+    used: false,
+  });
+  return id;
+}
+
+export function refresh(token) {
+  const row = tokens.get(token);
+  if (!row) return '거부';
+  if (row.used) {
+    revoke(row.login);
+    return '재사용 감지';
+  }
+  row.used = true;
+  return issue(row.login);
+}
+
+function revoke(login) {
+  for (const [id, r] of tokens) {
+    if (r.login === login) {
+      tokens.delete(id);
+    }
+  }
+}
+
+
+// [5. 실행] theft.mjs (node theft.mjs) → 실제 출력:
+//   재사용 감지
+//   거부
+import { issue, refresh }
+  from './auth.mjs';
+
+const r1 = issue('민지-폰');
+
+// 공격자가 훔친 r1을 먼저 사용
+const r2 = refresh(r1);
+
+// 민지가 같은 r1을 사용
+console.log(refresh(r1));
+
+// 공격자가 새로 받은 r2를 사용
+console.log(refresh(r2));
+

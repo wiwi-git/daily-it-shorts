@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .big { font-size: 165px; line-height: 1.1; }
+.scene:not(.hook) { gap: 28px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 40px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 36px; color: var(--mute); }
+.note b { color: var(--orange); } .warn b { color: var(--red); }
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: 250px; height: 96px; padding: 0 26px; border-radius: 18px; font-size: 44px; font-weight: 800; color: #fff; white-space: nowrap; }
+.who.us { background: #2f86b0; } .who.px { background: #44516e; }
+.topo, .pnl { background: var(--panel); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.topo { align-items: center; gap: 14px; } .topo > .two { width: 100%; }
+.arw { font-style: normal; font-size: 48px; line-height: 1; font-weight: 800; color: var(--mute); text-align: center; white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .two > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.two small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.mid { position: relative; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.pnl.pick { box-shadow: inset 0 0 0 4px var(--orange); }
+.ct { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 50px; font-weight: 800; } .ct small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.pick .ct { color: var(--orange); } .pick .ct small { color: var(--mute); }
+.plain { font-size: 44px; font-weight: 700; word-break: keep-all; }
+.badp, .goodp { font-size: 42px; font-weight: 800; text-align: center; word-break: keep-all; } .badp { color: #ff9a9a; } .goodp { color: var(--green); }
+/* a database box */
+.dbx { width: 100%; background: #0d1525; border: 4px solid var(--green); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 146px; } .dbx.b { border-color: var(--violet); } .dbx.p { border-color: var(--orange); } .dbx.bad { border-color: var(--red); } .dbx.half { width: 50%; }
+.dbx b { font-size: 46px; font-weight: 800; color: var(--green); } .dbx.b b { color: var(--violet); } .dbx.p b { color: var(--orange); } .dbx b.no, .dbx.p b.no { color: #ff9a9a; }
+/* one stored line */
+.ln2 { background: #1d2a44; border-left: 10px solid var(--mute); border-radius: 14px; padding: 20px 28px; font-size: 44px; font-weight: 800; }
+.ln2.a { border-color: var(--green); } .ln2.b { border-color: var(--violet); } .ln2.bad { border-color: var(--red); color: #ff9a9a; } .ln2.off { color: var(--mute); text-decoration: line-through; }
+.term.one { padding: 18px 32px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+.dbx small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.full { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.full > .two { width: 100%; }
+.midl { font-size: 40px; font-weight: 800; color: var(--mute); margin-top: -10px; }
+.dots { display: flex; flex-wrap: wrap; gap: 16px; } .dots i { width: 56px; height: 56px; border-radius: 14px; background: #2f86b0; } .dots.wr i { background: var(--orange); }
+/* request → database */
+.rt { --c: var(--green); background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 28px 32px; display: flex; align-items: center; gap: 24px; font-size: 46px; font-weight: 800; white-space: nowrap; }
+.rt.p { --c: var(--orange); } .rt.b { --c: var(--violet); } .rt.new { --c: var(--mute); }
+.rt small { font-size: 44px; font-weight: 700; } .rt i { font-style: normal; margin-left: auto; color: var(--mute); } .rt b { color: var(--c); min-width: 270px; }
+.tag { font-size: 42px; font-weight: 800; padding: 14px 28px; border-radius: 14px; border: 4px solid var(--green); color: var(--green); } .tag.p { border-color: var(--orange); color: var(--orange); }
+.sub2 { font-size: 38px; font-weight: 700; color: var(--mute); }
+.fnc { font-size: 40px; font-weight: 700; color: #7cc8ec; background: #0d1525; border-radius: 12px; padding: 16px 20px; white-space: nowrap; }
+/* time chart */
+.barl { font-size: 42px; font-weight: 700; color: var(--mute); margin-bottom: 12px; }
+.tbar { display: flex; height: 100px; border-radius: 14px; overflow: hidden; } .tbar b { display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800; color: #0b1220; white-space: nowrap; }
+.tbar .old { background: #33415f; color: var(--ink); } .tbar .p { background: var(--orange); } .tbar .a { background: var(--green); }
+.mark { font-size: 40px; font-weight: 800; color: var(--orange); }
+.zone { border-top: 6px solid var(--orange); color: var(--orange); font-size: 42px; font-weight: 800; text-align: center; padding-top: 10px; } .zone.bad { border-color: var(--red); color: #ff9a9a; }
+.ol { font-family: var(--mono, Menlo, monospace); font-size: 44px; font-weight: 800; margin-top: 12px; color: var(--green); } .ol.x { color: #ff9a9a; } .ol.p { color: var(--orange); }
+.ol.o { color: var(--ink); }
+.rt.bad { --c: #ff9a9a; border-left-color: var(--red); } .rt b { min-width: 0; }
+.tag.bad { border-color: var(--red); color: #ff9a9a; } .tag { white-space: nowrap; }
+.tbar .bad { background: var(--red); }
+.dbx.off { border-color: var(--mute); opacity: .55; } .dbx.off b { color: var(--mute); }
+.arw.red { color: #ff9a9a; font-size: 42px; }
+.tbar .txt { background: transparent; color: #ff9a9a; justify-content: flex-start; padding-left: 20px; }
+.dbx.us { border-color: var(--blue); } .dbx.sv { border-color: #44516e; } .dbx.sv b { color: var(--ink); } .dbx.rf { border-color: var(--green); }
+.dbx b.tk { color: var(--orange); } .rt.us { --c: #7cc8ec; } .rt.us, .dbx.us { border-color: var(--blue); }
+.okb { font-size: 48px; font-weight: 800; color: var(--green); } .okb.bad { color: #ff9a9a; }
+.huge { font-size: 110px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.topo > .ct { width: 100%; }
+#sc-reuse, #sc-code_issue { gap: 22px; }
+#sc-code_theft { gap: 18px; } #sc-code_theft .code { line-height: 1.25; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="170.58" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>토큰 탈취</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="13.364" data-track-index="1"><div class="hook"><div class="pill in">CS · 웹 보안</div><h1 class="big in"><em>토큰</em> 탈취와<br/>만료</h1><div class="topo in"><div class="two "><div><div class="dbx us "><small>민지</small><b class="tk">액세스 토큰</b></div></div><div><div class="dbx bad "><small>공격자</small><b class="tk c lt">같은 토큰</b></div></div></div><p class="badp v lt">훔친 토큰은 언제까지 통할까?</p></div><div class="chips in"><span>만료</span><span>리프레시 토큰</span><span>로테이션</span></div></div></section>
+<section id="sc-bearer" class="clip scene" data-start="13.364" data-duration="11.463" data-track-index="1"><div class="pill in">STEP 1 · 토큰 탈취</div><h2 class="title in">누가 보냈는지 모른다</h2><p class="desc in"><b>베어러 토큰</b> = 가진 사람이면 쓸 수 있다</p><div class="topo in"><div class="two "><div><div class="dbx us "><small>민지</small><b class="tk">액세스 토큰</b></div><i class="arw">↓</i></div><div><div class="full a lt"><div class="dbx bad "><small>공격자</small><b class="tk">훔친 토큰</b></div><i class="arw">↓</i></div></div></div><div class="full s lt"><div class="dbx sv "><small>서버</small><b>토큰이 유효한가?</b></div></div><div class="full ok lt"><div class="two "><div><b class="okb">200 OK</b></div><div><b class="okb bad">200 OK</b></div></div></div></div><div class="warn v lt">훔쳤어도 <b>진짜 토큰</b>이라 통과된다</div></section>
+<section id="sc-case" class="clip scene" data-start="24.827" data-duration="11.967" data-track-index="1"><div class="pill in">STEP 1 · 실제 사례</div><h2 class="title in">2018년 페이스북</h2><p class="desc in"><b>‘View As’</b> 기능의 취약점에서 시작됐다</p><div class="pnl pick r2 lt"><p class="ct">도난당한 액세스 토큰</p><p class="huge">약 3,000만 명</p></div><div class="rt bad r3 lt"><small>훔친 토큰</small><i>→</i><b>비밀번호 없이 계정 탈취</b></div><div class="rt a r4 lt"><small>페이스북의 대응</small><i>→</i><b>토큰 무효화</b></div><div class="note quiet r1 lt">출처: Facebook 보안 공지 (2018년 9월 · 10월)</div></section>
+<section id="sc-routes" class="clip scene" data-start="36.794" data-duration="11.199" data-track-index="1"><div class="pill in">STEP 1 · 새는 길</div><h2 class="title in">토큰은 어디서 새나</h2><p class="desc in">막는 게 먼저지만 <b>길이 여러 개</b>다</p><div class="rt bad r1 lt"><small>끼워 넣은 스크립트</small><i>→</i><b>XSS</b></div><div class="rt bad r2 lt"><small>기록에 남은 토큰</small><i>→</i><b>주소(URL) · 로그</b></div><div class="rt bad r3 lt"><small>암호화 안 한 통신</small><i>→</i><b>HTTP</b></div><div class="note n lt">샐 수 있다고 보고 <b>피해를 줄인다</b></div></section>
+<section id="sc-expire" class="clip scene" data-start="47.993" data-duration="12.519" data-track-index="1"><div class="pill in">STEP 2 · 만료 시간</div><h2 class="title in">짧을수록 덜 당한다</h2><p class="desc in">훔친 토큰은 <b>만료될 때까지</b> 통한다</p><div class="pnl in"><p class="ct">훔친 토큰이 통하는 시간<small>시간 →</small></p><div class="a lt"><p class="barl">24시간짜리 토큰</p><div class="tbar"><b class="bad" style="width:100%">길게는 24시간</b></div></div><div class="b lt"><p class="barl">15분짜리 토큰</p><div class="tbar"><b class="bad" style="width:1.04%"></b><b class="txt" style="width:98.96%">길어야 15분</b></div></div></div><div class="note n lt">RFC 6750: <b>한 시간 이하</b>면 유출 피해가 줄어든다</div><div class="note quiet n lt">24시간과 15분은 예시 값이에요</div></section>
+<section id="sc-revoke" class="clip scene" data-start="60.512" data-duration="10.671" data-track-index="1"><div class="pill in">STEP 2 · 바로 막으려면</div><h2 class="title in">만료 전에 막기</h2><div class="pnl a lt"><p class="ct">서명만 확인<small>저장소 조회 없음</small></p><p class="badp v lt">취소된 토큰인지 서버가 모른다</p></div><div class="topo b lt"><p class="ct">취소 목록 확인<small>요청마다 조회</small></p><div class="dbx us "><small>요청</small><b class="tk">액세스 토큰</b></div><i class="arw">↓</i><div class="dbx rf "><small>취소 목록</small><b>이 토큰, 취소됐나?</b></div><p class="goodp">취소된 토큰은 바로 거부</p></div><div class="warn c lt">대신 <b>저장소 조회</b>가 늘어난다</div></section>
+<section id="sc-pair" class="clip scene" data-start="71.183" data-duration="12.135" data-track-index="1"><div class="pill in">STEP 3 · 토큰 두 개</div><h2 class="title in">짧은 것과 긴 것</h2><p class="desc in"><b>15분마다 로그인</b>하면 불편하다</p><div class="topo q lt"><div class="two "><div><div class="full a lt"><div class="dbx p "><small>액세스 토큰</small><b>짧게 · 15분</b></div></div><div class="full a2 lt"><i class="arw">↓ 매 요청</i><div class="dbx sv "><small>API 서버</small><b>데이터</b></div></div></div><div><div class="full b lt"><div class="dbx rf "><small>리프레시 토큰</small><b>길게 · 14일</b></div></div><div class="full b2 lt"><i class="arw">↓ 갱신할 때만</i><div class="dbx sv "><small>인증 서버</small><b>새 액세스 토큰</b></div></div></div></div></div><div class="note quiet in">15분과 14일은 예시 값이에요</div></section>
+<section id="sc-refresh_theft" class="clip scene" data-start="83.318" data-duration="7.839" data-track-index="1"><div class="pill in">STEP 3 · 남은 문제</div><h2 class="title in">긴 토큰을 훔치면?</h2><p class="desc in"><b>리프레시 토큰</b>도 샐 수 있다</p><div class="rt bad r1 lt"><small>① 공격자</small><i>→</i><b>리프레시 토큰 훔침</b></div><div class="rt p r2 lt"><small>② 인증 서버</small><i>→</i><b>새 액세스 토큰</b></div><div class="rt bad r3 lt"><small>③ 15분 뒤</small><i>→</i><b>또 갱신 ↺ ②로</b></div><div class="warn v lt"><b>짧은 만료</b>만으로는 부족하다</div></section>
+<section id="sc-rotation" class="clip scene" data-start="91.157" data-duration="9.735" data-track-index="1"><div class="pill in">STEP 4 · 로테이션</div><h2 class="title in">쓸 때마다 바꾼다</h2><p class="desc in">갱신하면 <b>리프레시 토큰도</b> 새로 받는다</p><div class="pnl pick def_ lt"><p class="ct">리프레시 토큰 로테이션</p><p class="plain">refresh token rotation</p></div><div class="topo r1 lt"><div class="dbx rf "><small>쓰던 토큰</small><b>R1</b><b class="no x lt">사용함 → 무효</b></div><div class="full r2 lt"><i class="arw">↓ 갱신</i><div class="dbx rf "><small>새 토큰</small><b>R2</b></div></div></div><div class="note v lt">리프레시 토큰은 <b>한 번만</b> 쓸 수 있다</div></section>
+<section id="sc-reuse" class="clip scene" data-start="100.892" data-duration="13.815" data-track-index="1"><div class="pill in">STEP 4 · 재사용 감지</div><h2 class="title in">두 번 쓰면 들킨다</h2><div class="rt bad r1 lt"><small>① 공격자가 R1 사용</small><i>→</i><b>R2 받음</b></div><div class="rt us r3 lt"><small>② 민지가 R1 사용</small><i>→</i><b>이미 쓴 토큰</b></div><div class="rt p r4 lt"><small>③ 서버</small><i>→</i><b>재사용 감지</b></div><div class="note quiet w lt">둘 중 누가 공격자인지는 알 수 없다</div><div class="rt bad r5 lt"><small>④ R1 · R2</small><i>→</i><b>모두 무효</b></div><div class="rt us r6 lt"><small>⑤ 민지</small><i>→</i><b>다시 로그인</b></div></section>
+<section id="sc-limit" class="clip scene" data-start="114.707" data-duration="12.735" data-track-index="1"><div class="pill in">STEP 4 · 한계</div><h2 class="title in">그래도 남는 틈</h2><div class="warn a lt"><b>이미 나간 액세스 토큰</b>은 만료까지 통할 수 있다</div><div class="warn b lt">민지가 <b>다시 오지 않으면</b> 감지도 안 된다</div><div class="pnl c lt"><p class="ct">미사용 만료</p><p class="plain">오래 안 쓴 리프레시 토큰도 만료시킨다</p></div><div class="pnl d lt"><p class="ct">DPoP<small>RFC 9449</small></p><p class="plain">기기의 키 없이는 훔친 토큰을 못 쓴다</p></div></section>
+<section id="sc-code_issue" class="clip scene" data-start="127.442" data-duration="7.743" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">토큰 발급</h2><div class="jsfile in"><div class="fn">auth.mjs (앞부분)</div><div class="code sm"><div class="ln"><span class="kw">import</span> crypto <span class="kw">from</span> <span class="st">'node:crypto'</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> tokens = <span class="kw">new</span> Map();</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">export</span> <span class="kw">function</span> issue(login) {</div><div class="ln mk">  <span class="kw">const</span> id = crypto.randomUUID();</div><div class="ln">  tokens.set(id, {</div><div class="ln">    login,</div><div class="ln mk">    used: <span class="kw">false</span>,</div><div class="ln">  });</div><div class="ln">  <span class="kw">return</span> id;</div><div class="ln">}</div></div></div><div class="note n1 lt"><b>login</b> = 어느 로그인에서 나왔는지</div><div class="note n2 lt"><b>used</b> = 이미 쓴 토큰인지</div><div class="note quiet in">실제로는 만료 시각도 확인하고, 해시로 저장해요</div></section>
+<section id="sc-code_refresh" class="clip scene" data-start="135.185" data-duration="7.431" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">토큰 갱신</h2><div class="jsfile in"><div class="fn">auth.mjs (이어서)</div><div class="code sm"><div class="ln"><span class="kw">export</span> <span class="kw">function</span> refresh(token) {</div><div class="ln">  <span class="kw">const</span> row = tokens.get(token);</div><div class="ln">  <span class="kw">if</span> (!row) <span class="kw">return</span> <span class="st">'거부'</span>;</div><div class="ln mk">  <span class="kw">if</span> (row.used) {</div><div class="ln">    revoke(row.login);</div><div class="ln">    <span class="kw">return</span> <span class="st">'재사용 감지'</span>;</div><div class="ln">  }</div><div class="ln mk">  row.used = <span class="kw">true</span>;</div><div class="ln">  <span class="kw">return</span> issue(row.login);</div><div class="ln">}</div></div></div><div class="note n lt">이미 쓴 토큰이면 <b>revoke</b>로 모두 무효화</div></section>
+<section id="sc-code_revoke" class="clip scene" data-start="142.616" data-duration="5.559" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">모두 무효로</h2><div class="jsfile in"><div class="fn">auth.mjs (이어서)</div><div class="code sm"><div class="ln"><span class="kw">function</span> revoke(login) {</div><div class="ln">  <span class="kw">for</span> (<span class="kw">const</span> [id, r] <span class="kw">of</span> tokens) {</div><div class="ln">    <span class="kw">if</span> (r.login === login) {</div><div class="ln mk">      tokens.delete(id);</div><div class="ln">    }</div><div class="ln">  }</div><div class="ln">}</div></div></div><div class="note n lt"><b>같은 로그인</b>에서 나온 토큰을 모두 삭제</div></section>
+<section id="sc-code_theft" class="clip scene" data-start="148.175" data-duration="7.623" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">공격자가 먼저 쓰면</h2><div class="jsfile in"><div class="fn">theft.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> { issue, refresh }</div><div class="ln">  <span class="kw">from</span> <span class="st">'./auth.mjs'</span>;</div><div class="ln">&nbsp;</div><div class="ln"><span class="kw">const</span> r1 = issue(<span class="st">'민지-폰'</span>);</div><div class="ln">&nbsp;</div><div class="ln"><span class="cm">// 공격자가 훔친 r1을 먼저 사용</span></div><div class="ln mk"><span class="kw">const</span> r2 = refresh(r1);</div><div class="ln">&nbsp;</div><div class="ln"><span class="cm">// 민지가 같은 r1을 사용</span></div><div class="ln mk">console.log(refresh(r1));</div><div class="ln">&nbsp;</div><div class="ln"><span class="cm">// 공격자가 새로 받은 r2를 사용</span></div><div class="ln mk">console.log(refresh(r2));</div></div></div><div class="term one in"><div class="cmd">$ node theft.mjs</div><div class="ol p o0 lt">재사용 감지</div><div class="ol x o1 lt">거부</div></div></section>
+<section id="sc-outro" class="clip scene" data-start="155.798" data-duration="14.782" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">토큰 탈취와 만료</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>베어러 토큰은 훔친 사람도 쓴다</b></div><div class="row" id="ex2"><span class="no">2</span><b>액세스 토큰은 짧게 만료</b></div><div class="row" id="ex3"><span class="no">3</span><b>리프레시 토큰은 쓸 때마다 교체</b></div><div class="row" id="ex4"><span class="no">4</span><b>재사용 감지하면 모두 무효</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.472" data-track-index="2"><span>씨에스, 토큰 탈취와 만료!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.722" data-duration="2.584" data-track-index="2"><span>액세스 토큰은 보통 베어러 토큰이에요.</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="5.306" data-duration="2.127" data-track-index="2"><span>아이이티에프 알에프씨 육칠오공은 이걸,</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="7.433" data-duration="1.138" data-track-index="2"><span>가진 사람이면 누구나 쓸</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="8.571" data-duration="1.978" data-track-index="2"><span>수 있는 토큰으로 정의해요.</span></div>
+<div id="cap-hook-5" class="clip cap" data-start="10.549" data-duration="2.566" data-track-index="2"><span>그럼 훔친 토큰은 언제까지 통할까요?</span></div>
+<div id="cap-bearer-0" class="clip cap" data-start="13.489" data-duration="1.580" data-track-index="2"><span>민지가 로그인하고 받은 액세스</span></div>
+<div id="cap-bearer-1" class="clip cap" data-start="15.069" data-duration="2.133" data-track-index="2"><span>토큰을 공격자가 훔쳤어요.</span></div>
+<div id="cap-bearer-2" class="clip cap" data-start="17.202" data-duration="1.306" data-track-index="2"><span>서버는 토큰만 봐서는 누가</span></div>
+<div id="cap-bearer-3" class="clip cap" data-start="18.508" data-duration="1.996" data-track-index="2"><span>보냈는지 구분하지 못해요.</span></div>
+<div id="cap-bearer-4" class="clip cap" data-start="20.504" data-duration="1.175" data-track-index="2"><span>진짜 토큰이라서,</span></div>
+<div id="cap-bearer-5" class="clip cap" data-start="21.679" data-duration="2.898" data-track-index="2"><span>공격자의 요청도 민지의 요청으로 통과돼요.</span></div>
+<div id="cap-case-0" class="clip cap" data-start="24.952" data-duration="1.356" data-track-index="2"><span>실제로 2018년,</span></div>
+<div id="cap-case-1" class="clip cap" data-start="26.308" data-duration="1.567" data-track-index="2"><span>페이스북에서 약 3천만 명의</span></div>
+<div id="cap-case-2" class="clip cap" data-start="27.875" data-duration="2.170" data-track-index="2"><span>액세스 토큰이 도난당했어요.</span></div>
+<div id="cap-case-3" class="clip cap" data-start="30.045" data-duration="1.502" data-track-index="2"><span>이 토큰이면 비밀번호 없이</span></div>
+<div id="cap-case-4" class="clip cap" data-start="31.547" data-duration="2.108" data-track-index="2"><span>계정을 가로챌 수 있었어요.</span></div>
+<div id="cap-case-5" class="clip cap" data-start="33.655" data-duration="2.889" data-track-index="2"><span>페이스북은 토큰을 무효로 만들어 막았어요.</span></div>
+<div id="cap-routes-0" class="clip cap" data-start="36.919" data-duration="1.561" data-track-index="2"><span>토큰은 끼워 넣은 스크립트,</span></div>
+<div id="cap-routes-1" class="clip cap" data-start="38.480" data-duration="1.576" data-track-index="2"><span>즉 엑스에스에스로 새거나,</span></div>
+<div id="cap-routes-2" class="clip cap" data-start="40.057" data-duration="1.259" data-track-index="2"><span>주소와 로그에 남거나,</span></div>
+<div id="cap-routes-3" class="clip cap" data-start="41.316" data-duration="2.068" data-track-index="2"><span>암호화하지 않은 통신에서 새요.</span></div>
+<div id="cap-routes-4" class="clip cap" data-start="43.384" data-duration="1.502" data-track-index="2"><span>이 길을 막는 게 먼저지만,</span></div>
+<div id="cap-routes-5" class="clip cap" data-start="44.885" data-duration="1.194" data-track-index="2"><span>그래도 샐 수 있다고 보고</span></div>
+<div id="cap-routes-6" class="clip cap" data-start="46.079" data-duration="1.664" data-track-index="2"><span>피해를 줄여야 해요.</span></div>
+<div id="cap-expire-0" class="clip cap" data-start="48.118" data-duration="1.940" data-track-index="2"><span>그래서 만료 시간을 둬요.</span></div>
+<div id="cap-expire-1" class="clip cap" data-start="50.058" data-duration="1.437" data-track-index="2"><span>24시간짜리 토큰을 훔치면</span></div>
+<div id="cap-expire-2" class="clip cap" data-start="51.495" data-duration="1.604" data-track-index="2"><span>길게는 하루 내내 쓰지만,</span></div>
+<div id="cap-expire-3" class="clip cap" data-start="53.099" data-duration="2.369" data-track-index="2"><span>15분짜리는 길어야 15분이에요.</span></div>
+<div id="cap-expire-4" class="clip cap" data-start="55.469" data-duration="2.127" data-track-index="2"><span>알에프씨 육칠오공도 한 시간 이하의 짧은</span></div>
+<div id="cap-expire-5" class="clip cap" data-start="57.596" data-duration="2.666" data-track-index="2"><span>토큰이 유출 피해를 줄인다고 설명해요.</span></div>
+<div id="cap-revoke-0" class="clip cap" data-start="60.637" data-duration="2.491" data-track-index="2"><span>만료 전에 바로 막을 수는 없을까요?</span></div>
+<div id="cap-revoke-1" class="clip cap" data-start="63.128" data-duration="1.101" data-track-index="2"><span>서명만 확인하는 토큰은</span></div>
+<div id="cap-revoke-2" class="clip cap" data-start="64.228" data-duration="2.155" data-track-index="2"><span>서버가 취소된 사실을 몰라요.</span></div>
+<div id="cap-revoke-3" class="clip cap" data-start="66.383" data-duration="1.493" data-track-index="2"><span>바로 막으려면 요청마다 취소</span></div>
+<div id="cap-revoke-4" class="clip cap" data-start="67.876" data-duration="1.222" data-track-index="2"><span>목록을 조회해야 해서,</span></div>
+<div id="cap-revoke-5" class="clip cap" data-start="69.098" data-duration="1.835" data-track-index="2"><span>저장소 조회가 늘어요.</span></div>
+<div id="cap-pair-0" class="clip cap" data-start="71.308" data-duration="2.724" data-track-index="2"><span>그런데 15분마다 로그인하면 불편하죠.</span></div>
+<div id="cap-pair-1" class="clip cap" data-start="74.032" data-duration="2.071" data-track-index="2"><span>그래서 토큰을 두 개로 나눠요.</span></div>
+<div id="cap-pair-2" class="clip cap" data-start="76.103" data-duration="1.269" data-track-index="2"><span>액세스 토큰은 짧게 두고</span></div>
+<div id="cap-pair-3" class="clip cap" data-start="77.371" data-duration="1.334" data-track-index="2"><span>에이피아이 요청에 쓰고,</span></div>
+<div id="cap-pair-4" class="clip cap" data-start="78.705" data-duration="1.875" data-track-index="2"><span>리프레시 토큰은 길게 두고 새 액세스</span></div>
+<div id="cap-pair-5" class="clip cap" data-start="80.580" data-duration="2.488" data-track-index="2"><span>토큰을 받을 때만 인증 서버로 보내요.</span></div>
+<div id="cap-refresh_theft-0" class="clip cap" data-start="83.443" data-duration="1.813" data-track-index="2"><span>하지만 리프레시 토큰을 훔치면,</span></div>
+<div id="cap-refresh_theft-1" class="clip cap" data-start="85.256" data-duration="1.353" data-track-index="2"><span>만료될 때까지 새 액세스</span></div>
+<div id="cap-refresh_theft-2" class="clip cap" data-start="86.609" data-duration="2.086" data-track-index="2"><span>토큰을 계속 받을 수 있어요.</span></div>
+<div id="cap-refresh_theft-3" class="clip cap" data-start="88.695" data-duration="2.212" data-track-index="2"><span>짧은 만료만으로는 부족해요.</span></div>
+<div id="cap-rotation-0" class="clip cap" data-start="91.282" data-duration="1.496" data-track-index="2"><span>이때 쓰는 방법이 리프레시</span></div>
+<div id="cap-rotation-1" class="clip cap" data-start="92.778" data-duration="1.685" data-track-index="2"><span>토큰 로테이션이에요.</span></div>
+<div id="cap-rotation-2" class="clip cap" data-start="94.463" data-duration="2.313" data-track-index="2"><span>갱신할 때마다 리프레시 토큰도 새로 주고,</span></div>
+<div id="cap-rotation-3" class="clip cap" data-start="96.776" data-duration="2.080" data-track-index="2"><span>쓴 토큰은 무효로 만들어요.</span></div>
+<div id="cap-rotation-4" class="clip cap" data-start="98.857" data-duration="1.785" data-track-index="2"><span>한 번 쓰면 끝이에요.</span></div>
+<div id="cap-reuse-0" class="clip cap" data-start="101.017" data-duration="1.375" data-track-index="2"><span>공격자가 훔친 알원을 먼저</span></div>
+<div id="cap-reuse-1" class="clip cap" data-start="102.392" data-duration="1.713" data-track-index="2"><span>쓰면 알투를 받아요.</span></div>
+<div id="cap-reuse-2" class="clip cap" data-start="104.105" data-duration="1.707" data-track-index="2"><span>나중에 민지가 알원을 또 쓰면,</span></div>
+<div id="cap-reuse-3" class="clip cap" data-start="105.812" data-duration="2.108" data-track-index="2"><span>서버는 재사용을 감지해요.</span></div>
+<div id="cap-reuse-4" class="clip cap" data-start="107.920" data-duration="1.828" data-track-index="2"><span>누가 공격자인지는 알 수 없으니,</span></div>
+<div id="cap-reuse-5" class="clip cap" data-start="109.748" data-duration="1.185" data-track-index="2"><span>그 로그인에서 나온 리프레시</span></div>
+<div id="cap-reuse-6" class="clip cap" data-start="110.933" data-duration="1.651" data-track-index="2"><span>토큰을 모두 무효로 만들고,</span></div>
+<div id="cap-reuse-7" class="clip cap" data-start="112.584" data-duration="1.873" data-track-index="2"><span>민지는 다시 로그인해요.</span></div>
+<div id="cap-limit-0" class="clip cap" data-start="114.832" data-duration="1.169" data-track-index="2"><span>이미 나간 액세스 토큰은</span></div>
+<div id="cap-limit-1" class="clip cap" data-start="116.001" data-duration="2.179" data-track-index="2"><span>만료될 때까지 통할 수 있어요.</span></div>
+<div id="cap-limit-2" class="clip cap" data-start="118.181" data-duration="1.259" data-track-index="2"><span>또 민지가 다시 오지 않으면</span></div>
+<div id="cap-limit-3" class="clip cap" data-start="119.440" data-duration="1.493" data-track-index="2"><span>감지도 안 돼요.</span></div>
+<div id="cap-limit-4" class="clip cap" data-start="120.933" data-duration="1.325" data-track-index="2"><span>그래서 오래 안 쓴 리프레시</span></div>
+<div id="cap-limit-5" class="clip cap" data-start="122.257" data-duration="1.744" data-track-index="2"><span>토큰도 만료시켜요.</span></div>
+<div id="cap-limit-6" class="clip cap" data-start="124.002" data-duration="1.203" data-track-index="2"><span>토큰을 기기의 키에 묶는</span></div>
+<div id="cap-limit-7" class="clip cap" data-start="125.205" data-duration="1.987" data-track-index="2"><span>디팝이라는 방법도 있어요.</span></div>
+<div id="cap-code_issue-0" class="clip cap" data-start="127.567" data-duration="2.369" data-track-index="2"><span>로테이션을 코드로 확인해 볼게요.</span></div>
+<div id="cap-code_issue-1" class="clip cap" data-start="129.936" data-duration="1.922" data-track-index="2"><span>이슈 함수는 무작위 토큰을 만들고,</span></div>
+<div id="cap-code_issue-2" class="clip cap" data-start="131.858" data-duration="1.259" data-track-index="2"><span>어느 로그인에서 나왔는지와</span></div>
+<div id="cap-code_issue-3" class="clip cap" data-start="133.117" data-duration="1.818" data-track-index="2"><span>사용 여부를 저장해요.</span></div>
+<div id="cap-code_refresh-0" class="clip cap" data-start="135.310" data-duration="1.878" data-track-index="2"><span>리프레시 함수는 처음 쓰는 토큰이면</span></div>
+<div id="cap-code_refresh-1" class="clip cap" data-start="137.188" data-duration="2.730" data-track-index="2"><span>사용됨으로 표시하고 새 토큰을 줘요.</span></div>
+<div id="cap-code_refresh-2" class="clip cap" data-start="139.918" data-duration="2.448" data-track-index="2"><span>이미 쓴 토큰이면 리보크를 불러요.</span></div>
+<div id="cap-code_revoke-0" class="clip cap" data-start="142.741" data-duration="2.597" data-track-index="2"><span>리보크 함수는 저장된 토큰을 하나씩 보면서,</span></div>
+<div id="cap-code_revoke-1" class="clip cap" data-start="145.338" data-duration="2.587" data-track-index="2"><span>같은 로그인에서 나온 토큰을 모두 지워요.</span></div>
+<div id="cap-code_theft-0" class="clip cap" data-start="148.300" data-duration="1.692" data-track-index="2"><span>공격자가 알원을 먼저 쓰고,</span></div>
+<div id="cap-code_theft-1" class="clip cap" data-start="149.992" data-duration="1.185" data-track-index="2"><span>민지가 알원을 다시 쓰면</span></div>
+<div id="cap-code_theft-2" class="clip cap" data-start="151.177" data-duration="1.788" data-track-index="2"><span>재사용 감지가 나와요.</span></div>
+<div id="cap-code_theft-3" class="clip cap" data-start="152.964" data-duration="2.584" data-track-index="2"><span>그 뒤엔 공격자의 알투도 거부돼요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="155.923" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="157.416" data-duration="2.631" data-track-index="2"><span>베어러 토큰은 훔친 사람도 쓸 수 있어요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="160.046" data-duration="2.341" data-track-index="2"><span>액세스 토큰은 짧게 만료시켜요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="162.388" data-duration="2.313" data-track-index="2"><span>리프레시 토큰은 쓸 때마다 바꿔요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="164.701" data-duration="2.761" data-track-index="2"><span>재사용을 감지하면 모두 무효로 만들어요.</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="167.462" data-duration="2.117" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="170.58" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 6 ? 0.11 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 12.864);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-bearer", 13.489, 11.088);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 13.364);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 13.364);
+enter("#sc-case", 24.952, 11.592);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 24.827);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 24.827);
+enter("#sc-routes", 36.919, 10.824);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 36.794);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 36.794);
+enter("#sc-expire", 48.118, 12.144);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 47.993);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 47.993);
+enter("#sc-revoke", 60.637, 10.296);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 60.512);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 60.512);
+enter("#sc-pair", 71.308, 11.76);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 71.183);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 71.183);
+enter("#sc-refresh_theft", 83.443, 7.464);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 83.318);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 83.318);
+enter("#sc-rotation", 91.282, 9.36);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 91.157);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 91.157);
+enter("#sc-reuse", 101.017, 13.44);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 100.892);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 100.892);
+enter("#sc-limit", 114.832, 12.36);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 114.707);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 114.707);
+enter("#sc-code_issue", 127.567, 7.368);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 127.442);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 127.442);
+enter("#sc-code_refresh", 135.31, 7.056);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 135.185);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 135.185);
+enter("#sc-code_revoke", 142.741, 5.184);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 142.616);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 142.616);
+enter("#sc-code_theft", 148.3, 7.248);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 148.175);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 148.175);
+enter("#sc-outro", 155.923, 13.656);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 155.798);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 157.416);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 160.046);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 160.046);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 162.388);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 162.388);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 164.701);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 164.701);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 167.462 + 0.6);
+tl.fromTo("#sc-hook .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 7.433);
+tl.fromTo("#sc-hook .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 10.772);
+tl.fromTo("#sc-bearer .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 15.395);
+tl.fromTo("#sc-bearer .s", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 17.202);
+tl.fromTo("#sc-bearer .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 20.504);
+tl.fromTo("#sc-bearer .ok", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 23.349);
+tl.fromTo("#sc-case .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 26.308);
+tl.fromTo("#sc-case .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 27.12);
+tl.fromTo("#sc-case .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 30.661);
+tl.fromTo("#sc-case .r4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 34.224);
+tl.fromTo("#sc-routes .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 37.37);
+tl.fromTo("#sc-routes .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 40.057);
+tl.fromTo("#sc-routes .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 41.316);
+tl.fromTo("#sc-routes .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 44.885);
+tl.fromTo("#sc-expire .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 50.058);
+tl.fromTo("#sc-expire .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 53.099);
+tl.fromTo("#sc-expire .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 55.469);
+tl.fromTo("#sc-revoke .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 63.128);
+tl.fromTo("#sc-revoke .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 65.32);
+tl.fromTo("#sc-revoke .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 67.167);
+tl.fromTo("#sc-revoke .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 69.098);
+tl.fromTo("#sc-pair .q", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 74.694);
+tl.fromTo("#sc-pair .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 76.103);
+tl.fromTo("#sc-pair .a2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 77.371);
+tl.fromTo("#sc-pair .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 78.705);
+tl.fromTo("#sc-pair .b2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 79.974);
+tl.fromTo("#sc-refresh_theft .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 84.622);
+tl.fromTo("#sc-refresh_theft .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 86.058);
+tl.fromTo("#sc-refresh_theft .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 86.954);
+tl.fromTo("#sc-refresh_theft .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 88.695);
+tl.fromTo("#sc-rotation .def_", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 93.048);
+tl.fromTo("#sc-rotation .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 94.463);
+tl.fromTo("#sc-rotation .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 96.039);
+tl.fromTo("#sc-rotation .x", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 97.336);
+tl.fromTo("#sc-rotation .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 98.857);
+tl.fromTo("#sc-reuse .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 101.104);
+tl.fromTo("#sc-reuse .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 104.45);
+tl.fromTo("#sc-reuse .r4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 106.194);
+tl.fromTo("#sc-reuse .w", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 107.92);
+tl.fromTo("#sc-reuse .r5", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 111.297);
+tl.fromTo("#sc-reuse .r6", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 112.967);
+tl.fromTo("#sc-limit .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 114.919);
+tl.fromTo("#sc-limit .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 118.181);
+tl.fromTo("#sc-limit .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 121.259);
+tl.fromTo("#sc-limit .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 124.002);
+tl.fromTo("#sc-code_issue .n1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 131.858);
+tl.fromTo("#sc-code_issue .n2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 133.117);
+tl.fromTo("#sc-code_refresh .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 139.918);
+tl.fromTo("#sc-code_revoke .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 145.338);
+tl.fromTo("#sc-code_theft .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 151.177);
+tl.fromTo("#sc-code_theft .o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 154.298);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 170.58, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

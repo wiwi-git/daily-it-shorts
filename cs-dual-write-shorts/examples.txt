@@ -1,0 +1,97 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 다섯 파일을 같은 폴더에 두고 node main.mjs를 실행한다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 주문 저장] db.mjs → 설명:
+//   (main.mjs를 실행할 때 쓰인다)
+import { DatabaseSync }
+  from "node:sqlite";
+const db =
+  new DatabaseSync(":memory:");
+db.exec(`
+CREATE TABLE orders(id INTEGER);
+CREATE TABLE outbox(
+  id INTEGER PRIMARY KEY,
+  msg TEXT,
+  sent INTEGER DEFAULT 0)`);
+export const run = (sql, ...v) =>
+  db.prepare(sql).run(...v);
+export const all = (sql) =>
+  db.prepare(sql).all();
+
+
+// [5. 주문 저장] order.mjs → 설명:
+//   (main.mjs를 실행할 때 쓰인다)
+import { run } from "./db.mjs";
+export function order(id, fail) {
+  run("BEGIN");
+  try {
+    run(`INSERT INTO orders
+      VALUES (?)`, id);
+    run(`INSERT INTO outbox(msg)
+      VALUES (?)`, `주문 ${id}`);
+    if (fail) throw Error("장애");
+    run("COMMIT");
+  } catch {
+    run("ROLLBACK");
+  }
+}
+
+
+// [5. 릴레이] relay.mjs → 설명:
+//   (main.mjs를 실행할 때 쓰인다)
+import { run, all }
+  from "./db.mjs";
+import { receive }
+  from "./point.mjs";
+export function relay(crash) {
+  const rows = all(`SELECT *
+    FROM outbox WHERE sent = 0`);
+  for (const m of rows) {
+    receive(m);
+    if (crash) return;
+    run(`UPDATE outbox
+      SET sent = 1
+      WHERE id = ?`, m.id);
+  }
+}
+
+
+// [5. 포인트 적립] point.mjs → 설명:
+//   (main.mjs를 실행할 때 쓰인다)
+const done = new Set();
+let point = 0;
+export function receive(m) {
+  if (done.has(m.id)) {
+    console.log(m.msg, "중복");
+    return;
+  }
+  done.add(m.id);
+  point += 500;
+  console.log(m.msg, "적립",
+    point);
+}
+
+
+// [5. 실행] main.mjs (node main.mjs) → 실제 출력:
+//   orders 1
+//   outbox 1
+//   주문 1 적립 500
+//   주문 1 중복
+import { all } from "./db.mjs";
+import { order }
+  from "./order.mjs";
+import { relay }
+  from "./relay.mjs";
+order(1);
+order(2, true);
+for (const t of
+  ["orders", "outbox"]) {
+  const rows = all(
+    `SELECT * FROM ${t}`);
+  console.log(t, rows.length);
+}
+relay(true);
+relay();
+

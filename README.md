@@ -89,6 +89,7 @@
 | 2026-12-29 | CS: 캐시 정합성 (캐시 어사이드 · 데이터베이스만 바뀌면 남는 옛날 값 · 캐시 무효화 · 고치지 않고 지우는 이유 · 데이터베이스 먼저 바꾸는 순서 · 남는 틈과 TTL · 정확해야 하는 값은 원본에서 확인 · Node.js로 옛날 값과 해결 확인) | 2:13 | [cs-cache-consistency-shorts](cs-cache-consistency-shorts) | [YouTube](https://www.youtube.com/watch?v=iXnpMdvs_yo) |
 | 2026-12-30 | CS: 캐시 스탬피드 (인기 있는 값의 만료 순간 · 한꺼번에 데이터베이스로 몰리는 요청 · 요청 합치기 · Redis 락 · stale-while-revalidate · TTL 지터 · Node.js로 동시 요청 100개의 DB 조회가 100번에서 1번으로 줄어드는 것 확인) | 2:33 | [cs-cache-stampede-shorts](cs-cache-stampede-shorts) | [YouTube](https://www.youtube.com/watch?v=T8DxxDJ4quw) |
 | 2026-12-31 | CS: 토큰 탈취와 만료 (베어러 토큰 RFC 6750 · 2018년 페이스북 액세스 토큰 약 3천만 명 도난 · 토큰이 새는 길 · 24시간과 15분 만료 비교 · 취소 목록 조회 · 액세스 토큰과 리프레시 토큰 · 로테이션과 재사용 감지 RFC 9700 · DPoP · Node.js로 재사용 감지 뒤 공격자의 새 토큰도 거부되는 것 확인) | 2:51 | [cs-token-theft-shorts](cs-token-theft-shorts) | [YouTube](https://www.youtube.com/watch?v=kTYoM92OSic) |
+| 2027-01-01 | CS: DB와 메시지 발행의 불일치 (이중 쓰기 · 저장하고 보내면 사라지는 메시지 · 보내고 저장하면 없는 주문에 적립 · 재시도와 2단계 커밋의 한계 · 트랜잭셔널 아웃박스 · 메시지 릴레이의 폴링과 트랜잭션 로그 읽기 · 중복 발행과 멱등 소비자 · Node.js 내장 SQLite로 주문과 메시지가 함께 취소되고 적립은 한 번뿐인 것 확인) | 2:45 | [cs-dual-write-shorts](cs-dual-write-shorts) | [YouTube](https://www.youtube.com/watch?v=QS_Dd42BBQI) |
 
 ## 제작 방식
 

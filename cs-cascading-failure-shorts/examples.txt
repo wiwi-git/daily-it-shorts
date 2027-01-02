@@ -1,0 +1,65 @@
+// 영상에 나오는 예제 프로그램 (build.py가 생성 · 직접 고치지 말 것)
+// 실행 예제: 세 파일을 같은 폴더에 두고 node main.mjs를 실행한다
+// 확인한 Node.js: v26.13.1
+// 확인한 JDK: openjdk version "25.0.4.1" 2026-08-18
+
+// [5. 느린 결제] pay.mjs → 설명:
+//   (main.mjs를 실행할 때 쓰인다)
+import { setTimeout as wait }
+  from "node:timers/promises";
+export const server =
+  { delay: 3000, calls: 0 };
+export async function pay() {
+  server.calls += 1;
+  const signal =
+    AbortSignal.timeout(100);
+  await wait(server.delay, null,
+    { signal });
+  return "결제 완료";
+}
+
+
+// [5. 서킷 브레이커] breaker.mjs → 설명:
+//   (main.mjs를 실행할 때 쓰인다)
+let fails = 0;
+let openUntil = 0;
+export async function call(fn) {
+  if (Date.now() < openUntil)
+    return "바로 실패";
+  try {
+    const result = await fn();
+    fails = 0;
+    return result;
+  } catch {
+    fails += 1;
+    if (fails >= 3)
+      openUntil =
+        Date.now() + 500;
+    return "시간 초과";
+  }
+}
+
+
+// [5. 실행] main.mjs (node main.mjs) → 실제 출력:
+//   1 시간 초과
+//   2 시간 초과
+//   3 시간 초과
+//   4 바로 실패
+//   5 바로 실패
+//   호출 3
+//   6 결제 완료
+import { setTimeout as wait }
+  from "node:timers/promises";
+import { pay, server }
+  from "./pay.mjs";
+import { call }
+  from "./breaker.mjs";
+for (let i = 1; i <= 5; i++) {
+  const r = await call(pay);
+  console.log(i, r);
+}
+console.log("호출", server.calls);
+server.delay = 10;
+await wait(600);
+console.log(6, await call(pay));
+

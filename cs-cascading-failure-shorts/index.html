@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root {
+  --ground: #0b1220; --panel: #131c2e; --ink: #f4f6fb; --mute: #9aa6bd;
+  --blue: #3fa7d6; --orange: #f29111; --red: #ff5d5d; --green: #7ee08a; --violet: #c3a6ff;
+  --font: "Pretendard", sans-serif;
+  --mono: "Menlo", "SF Mono", monospace;
+}
+@font-face { font-family: "Pretendard"; src: url("assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 100%; height: 100%; font-variant-ligatures: none; font-family: var(--font); color: var(--ink); overflow: hidden;
+  background: radial-gradient(1200px 900px at 80% -10%, #16365a 0%, transparent 60%),
+              radial-gradient(900px 900px at -10% 110%, #3a2410 0%, transparent 55%), var(--ground); }
+.clip { position: absolute; inset: 0; }
+.brand { position: absolute; top: 110px; left: 70px; right: 70px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 34px; font-weight: 700; color: var(--mute); letter-spacing: 0.02em; }
+.brand b { color: var(--blue); } .brand b em { color: var(--orange); font-style: normal; }
+.prog { display: flex; gap: 12px; }
+.prog i { display: block; width: 56px; height: 12px; border-radius: 6px; background: #26324a; }
+.scene { padding: 210px 70px 0; display: flex; flex-direction: column; gap: 26px; }
+.pill { align-self: flex-start; padding: 12px 26px; border-radius: 999px; background: #1d2a44; color: var(--blue);
+  font-size: 34px; font-weight: 700; }
+.hook { display: flex; flex-direction: column; gap: 50px; padding-top: 140px; }
+.big { font-size: 150px; line-height: 1.12; font-weight: 800; letter-spacing: -0.04em; }
+.big em { font-style: normal; color: var(--orange); }
+.sub { font-size: 64px; font-weight: 700; color: var(--mute); } .sub b { color: var(--ink); }
+.title { font-size: 80px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.desc { font-size: 46px; color: var(--mute); font-weight: 600; margin-top: -8px; } .desc b { color: var(--orange); }
+.code { background: #0a0f1a; border: 2px solid #26324a; border-radius: 26px; padding: 30px 32px; font-family: var(--mono);
+  font-size: 42px; line-height: 1.5; color: #d9e1f2; white-space: pre; box-shadow: 0 30px 60px rgba(0,0,0,.35);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.code.sm { font-size: 34px; padding: 26px 28px; }
+.code .ln { margin: 0 -14px; padding: 0 14px; border-radius: 10px; }
+.code .ln.mk { background: rgba(242,145,17,.13); }
+.kw { color: var(--blue); font-weight: 700; } .st { color: var(--green); } .nu { color: var(--orange); } .cm { color: #6f7d98; } .es { color: var(--orange); font-weight: 700; }
+.term { background: #05080f; border: 2px solid #26324a; border-radius: 22px; padding: 18px 32px 22px; font-family: var(--mono);
+  font-size: 40px; line-height: 1.4; color: var(--ink); white-space: pre; tab-size: 8; }
+.term i { display: block; font-style: normal; font-family: var(--font); font-size: 28px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.term .cmd { color: var(--blue); }
+.term.err { border-color: rgba(255,93,93,.5); color: var(--red); font-size: 34px; white-space: normal; }
+.warn small { font-size: 36px; color: var(--mute); font-weight: 600; }
+.nest > div, .nest > div div { border: 3px solid; border-radius: 22px; padding: 16px 26px 20px; display: flex; flex-direction: column; gap: 12px; }
+.nest b { font-size: 38px; font-weight: 800; font-family: var(--mono); }
+.nest .k1 { border-color: var(--orange); } .nest .k1 > b { color: var(--orange); }
+.nest .k2 { border-color: var(--green); } .nest .k2 > b { color: var(--green); }
+.nest .k3 { border-color: var(--violet); } .nest .k3 > b { color: var(--violet); }
+.chips { display: flex; flex-wrap: wrap; gap: 18px; }
+.chips span { padding: 16px 30px; background: var(--panel); border-radius: 18px; font-size: 42px; font-weight: 700; }
+.warn, .note { padding: 26px 36px; border-radius: 24px; font-size: 44px; font-weight: 700; line-height: 1.45; }
+.warn { background: rgba(255,93,93,.12); border-left: 10px solid var(--red); } .warn b { color: var(--red); }
+.note { background: rgba(63,167,214,.12); border-left: 10px solid var(--blue); } .note b { color: var(--orange); }
+.note small { font-size: 38px; color: var(--mute); font-weight: 600; font-family: var(--mono); }
+code { font-family: var(--mono); color: var(--orange); }
+.var { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; }
+.var div { background: var(--panel); border-radius: 24px; padding: 20px 30px 24px; display: flex; flex-direction: column; gap: 4px; }
+.var small { font-size: 32px; font-weight: 700; color: var(--mute); }
+.var b { font-family: var(--mono); font-size: 64px; }
+.var .v { border: 4px dashed var(--orange); } .var .v b { color: var(--orange); }
+.tbl { align-self: flex-start; }
+.tlabel { font-size: 34px; font-weight: 700; color: var(--mute); margin-bottom: 10px; }
+.tbl table { border-collapse: collapse; font-family: var(--mono); font-size: 40px; background: var(--panel); border-radius: 18px; overflow: hidden; }
+.tbl th { color: var(--blue); text-align: left; padding: 12px 32px; background: #1a2640; }
+.tbl th u { text-decoration: none; color: var(--orange); }
+.tbl td { padding: 10px 32px; border-top: 1px solid #26324a; }
+.tbl tr.k1 td { color: var(--orange); } .tbl tr.k2 td { color: var(--green); } .tbl tr.k3 td { color: var(--violet); }
+.tbl tr.out td { color: #5b6782; text-decoration: line-through; }
+.tbl td.nl { color: var(--red) !important; font-style: italic; font-weight: 700; background: rgba(255,93,93,.12); }
+.link { align-self: flex-start; font-family: var(--mono); font-size: 38px; color: var(--mute); padding: 6px 0 6px 26px;
+  border-left: 8px solid var(--orange); }
+.link b { color: var(--orange); }
+.arrow { font-family: var(--mono); font-size: 38px; color: var(--orange); font-weight: 700; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.card { background: var(--panel); border-radius: 26px; padding: 26px 32px; display: flex; flex-direction: column; gap: 6px; }
+.card b { font-family: var(--mono); font-size: 52px; color: var(--blue); }
+.vs .card span { font-size: 44px; font-weight: 800; } .vs .card .ok { color: var(--green); } .vs .card .ng { color: var(--red); }
+.res { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: -6px; }
+.res i { font-style: normal; font-size: 34px; color: var(--mute); font-weight: 700; }
+.res span { padding: 8px 22px; border-radius: 14px; background: var(--panel); font-size: 40px; font-weight: 700; }
+.res span.k1 { color: var(--orange); } .res span.k2 { color: var(--green); } .res span.k3 { color: var(--violet); }
+.res span.bad { color: var(--red); background: rgba(255,93,93,.14); box-shadow: inset 0 0 0 3px var(--red); } .vs .card em { font-style: normal; color: var(--orange); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 22px; padding: 14px 36px; font-size: 48px;
+  transform-origin: left center; }
+.row .no { font-size: 52px; font-weight: 900; color: var(--orange); width: 50px; }
+.row b { font-family: var(--mono); color: var(--blue); white-space: pre-line; }
+.cta { margin-top: 20px; font-size: 54px; font-weight: 800; text-align: center; }
+.arr { display: flex; align-items: flex-start; gap: 14px; }
+.arr .nm { font-family: var(--mono); font-size: 38px; font-weight: 700; color: var(--mute); padding-top: 34px; margin-right: 6px; }
+.arr .nm.tn { margin-left: 30px; color: var(--blue); }
+.cw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cw small { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); height: 40px; }
+.box { position: relative; width: 150px; height: 110px; background: var(--panel); border: 3px solid #26324a; border-radius: 18px; }
+.box b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 56px; font-weight: 800; }
+.box.ghost { border: 3px dashed var(--red); background: rgba(255,93,93,.08); } .box.ghost b { color: var(--red); }
+.k1 { color: var(--orange); } .k2 { color: var(--green); } .k3 { color: var(--violet); } .z { color: var(--mute); }
+#sc-swap .arr .cw:last-child .box { border-style: dashed; border-color: var(--blue); }
+.gridw { display: flex; flex-direction: column; gap: 22px; }
+.grid { display: grid; gap: 12px; align-items: center; }
+.grid i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.grid b { height: 96px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 52px; font-weight: 800; }
+.grid b.k1 { box-shadow: inset 0 0 0 4px var(--orange); }
+.dims { display: flex; flex-wrap: wrap; gap: 16px; }
+.dims span { padding: 12px 26px; background: var(--panel); border-radius: 16px; font-size: 40px; font-weight: 700; }
+.dims em { font-style: normal; color: var(--orange); }
+.share { display: flex; gap: 12px; }
+.pp { width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp .cd { width: 140px; height: 190px; background: var(--panel); border: 3px solid var(--orange); border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; line-height: 1.15; }
+.pp.left .cd { border: 3px dashed var(--green); background: rgba(126,224,138,.08); }
+.pp small { font-size: 30px; font-weight: 700; color: var(--mute); } .pp.left small { color: var(--green); }
+.chips .gt { background: none; padding: 16px 0; color: var(--mute); }
+.cap { top: auto; bottom: 260px; height: auto; display: flex; justify-content: center; padding: 0 60px; }
+.cap span { background: rgba(0,0,0,.78); color: #fff; font-size: 48px; font-weight: 700; line-height: 1.4; padding: 16px 30px;
+  border-radius: 18px; text-align: center; word-break: keep-all; }
+.bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 1080px; background: var(--orange); transform-origin: left center; }
+
+.chips em { font-style: normal; color: var(--orange); }
+.chips .k1 { color: var(--orange); font-family: var(--mono); } .chips .k2 { color: var(--green); font-family: var(--mono); }
+.chips .r { color: var(--red); }
+.vs .card small { font-size: 32px; color: var(--mute); font-weight: 700; }
+.vs .card span { font-family: var(--mono); font-size: 44px; color: var(--blue); font-weight: 800; }
+.vs .card.on b, .vs .card.on span { color: var(--orange); }
+.flow { display: flex; flex-direction: column; gap: 14px; }
+.flow div { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
+.flow code { background: var(--panel); padding: 8px 20px; border-radius: 14px; }
+.flow em { font-style: normal; color: var(--mute); }
+.ig { display: grid; gap: 10px; align-items: center; }
+.ig i { font-style: normal; font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--mute); text-align: center; }
+.ig b { height: 92px; background: var(--panel); border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; }
+.ig b.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.ig b.z { background: none; border: 3px dashed #26324a; }
+.k0 { color: var(--ink); }
+.tbl tr.hi td { color: var(--orange); }
+.code .ar, code.ar { color: var(--orange); font-weight: 800; }
+.code.hero { font-size: 84px; align-self: flex-start; padding: 30px 50px; }
+.res span.out { color: #5b6782; text-decoration: line-through; box-shadow: inset 0 0 0 3px var(--red); }
+.parts { display: flex; gap: 18px; align-items: flex-start; }
+.parts div { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.parts code { font-size: 44px; font-weight: 800; background: var(--panel); padding: 22px 22px; border-radius: 18px; white-space: pre; }
+.parts small { font-size: 34px; font-weight: 700; color: var(--mute); }
+.warn small, .note small { white-space: pre-wrap; }
+
+.jsfile { display: flex; flex-direction: column; gap: 0; }
+.jsfile .fn { align-self: flex-start; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue);
+  background: var(--panel); padding: 6px 20px; border-radius: 14px 14px 0 0; }
+.jsfile .code { border-top-left-radius: 0; }
+
+.hook { gap: 40px; }
+.hook .big { font-size: 190px; line-height: 1.14; white-space: nowrap; }
+.scene:not(.hook) { gap: 28px; }
+.lt { opacity: 0; }
+.warn, .note { font-size: 40px; padding: 18px 28px; word-break: keep-all; }
+.note.quiet { font-size: 36px; color: var(--mute); }
+.note b { color: var(--orange); } .warn b { color: var(--red); }
+.topo, .pnl { background: var(--panel); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+.topo { align-items: center; gap: 14px; } .topo > .two { width: 100%; }
+.arw { font-style: normal; font-size: 48px; line-height: 1; font-weight: 800; color: var(--mute); text-align: center; white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .two > div { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.two small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.pnl.pick { box-shadow: inset 0 0 0 4px var(--orange); }
+.ct { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 50px; font-weight: 800; } .ct small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.pick .ct { color: var(--orange); } .pick .ct small { color: var(--mute); }
+.plain { font-size: 44px; font-weight: 700; word-break: keep-all; }
+.badp, .goodp { font-size: 42px; font-weight: 800; text-align: center; word-break: keep-all; } .badp { color: #ff9a9a; } .goodp { color: var(--green); }
+/* a database box */
+.dbx { width: 100%; background: #0d1525; border: 4px solid var(--green); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 146px; } .dbx.b { border-color: var(--violet); } .dbx.p { border-color: var(--orange); } .dbx.bad { border-color: var(--red); } .dbx.half { width: 50%; }
+.dbx b { font-size: 46px; font-weight: 800; color: var(--green); } .dbx.b b { color: var(--violet); } .dbx.p b { color: var(--orange); } .dbx b.no, .dbx.p b.no { color: #ff9a9a; }
+.term.one { padding: 18px 32px; }
+#sc-outro .row b { font-family: var(--font); font-weight: 800; }
+#sc-outro .row { font-size: 46px; padding: 22px 36px; }
+.dbx small { font-size: 40px; font-weight: 700; color: var(--mute); }
+.full { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.full > .two { width: 100%; }
+.rt { --c: var(--green); background: var(--panel); border-left: 12px solid var(--c); border-radius: 18px; padding: 28px 32px; display: flex; align-items: center; gap: 24px; font-size: 46px; font-weight: 800; white-space: nowrap; }
+.rt.p { --c: var(--orange); } .rt.b { --c: var(--violet); } .rt.new { --c: var(--mute); }
+.rt small { font-size: 44px; font-weight: 700; } .rt i { font-style: normal; margin-left: auto; color: var(--mute); } .rt b { color: var(--c); min-width: 270px; }
+.sub2 { font-size: 38px; font-weight: 700; color: var(--mute); }
+.ol { font-family: var(--mono, Menlo, monospace); font-size: 44px; font-weight: 800; margin-top: 12px; color: var(--green); } .ol.x { color: #ff9a9a; } .ol.p { color: var(--orange); }
+.ol.o { color: var(--ink); }
+.rt.bad { --c: #ff9a9a; border-left-color: var(--red); } .rt b { min-width: 0; }
+.dbx.off { border-color: var(--mute); opacity: .55; } .dbx.off b { color: var(--mute); }
+.arw.red { color: #ff9a9a; font-size: 42px; }
+.okb { font-size: 48px; font-weight: 800; color: var(--green); } .okb.bad { color: #ff9a9a; }
+.topo > .ct { width: 100%; }
+.dbx.sv { border-color: #44516e; } .dbx.sv b { color: var(--ink); }
+.okb { font-size: 48px; font-weight: 800; } .okb.vi { color: var(--violet); } .okb.mu { color: var(--mute); }
+.or { color: var(--orange); }
+/* what one transaction covers */
+.txb { width: 100%; border: 4px dashed var(--green); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.txb > .two { width: 100%; } .txl { font-size: 40px; font-weight: 800; color: var(--green); text-align: center; }
+.txb.out { border-color: transparent; } .txb.out .txl { color: #ff9a9a; }
+/* 안 보냄 → 보냄 in the same place */
+.st { display: inline-grid; } .st > span { grid-area: 1 / 1; } .st1 { background: #0d1525; color: var(--green); }
+.ol.v { color: var(--violet); } .ol { white-space: nowrap; }
+#sc-code_run { gap: 20px; } #sc-code_run .code { line-height: 1.3; } #sc-code_run .ol { margin-top: 6px; }
+/* one thing replaced by another in the same place */
+.flip { width: 100%; display: grid; } .flip > div { grid-area: 1 / 1; min-width: 0; } .flip .dbx, .flip .slot { height: 100%; }
+.topo .full > .arw { font-size: 42px; }
+.room { min-width: 0; } .room .flip, .room .slot { width: 100%; }
+.slots { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.slot { background: #0d1525; border: 4px dashed #44516e; border-radius: 16px; min-height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; color: var(--mute); white-space: nowrap; }
+.slot.p { border: 4px solid var(--orange); color: var(--orange); } .slot.o { border: 4px solid var(--green); color: var(--green); }
+.gauge { position: relative; width: 100%; height: 84px; border-radius: 16px; background: #0d1525; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.gauge i { position: absolute; left: 0; top: 0; bottom: 0; background: #6b430f; } .gauge.full2 i { background: #7a2b35; }
+.gauge b { position: relative; font-size: 42px; font-weight: 800; white-space: nowrap; }
+.cut { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; } .gauge.free { border: 4px dashed var(--green); } .gauge.free b { color: var(--green); }
+.src { font-size: 34px; color: var(--mute); font-weight: 600; }
+.tri p { display: flex; justify-content: space-between; align-items: baseline; } .tri small { font-size: 44px; font-weight: 700; } .tri b { font-size: 52px; font-weight: 800; color: var(--orange); } .tri b.no { color: #ff9a9a; }
+.dots { display: grid; grid-template-columns: repeat(32, 1fr); gap: 8px 6px; margin-top: 10px; } .dots i { height: 20px; border-radius: 5px; background: var(--orange); } .r3 .dots i { background: var(--red); }
+.svc { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr 1.4fr; gap: 14px; } .svc span { background: #0d1525; border: 4px solid var(--red); border-radius: 16px; padding: 16px 0; text-align: center; font-size: 42px; font-weight: 800; color: #ff9a9a; }
+.hull { background: var(--panel); border: 6px solid #44516e; border-top-width: 14px; border-radius: 24px 24px 190px 190px; padding: 36px 60px 90px; display: grid; grid-template-columns: 1fr 14px 1fr; gap: 28px; }
+.wall { background: var(--violet); border-radius: 8px; } .room { display: flex; flex-direction: column; gap: 18px; } .room p { font-size: 46px; font-weight: 800; text-align: center; } .room.rpay p { color: var(--orange); } .room.ritem p { color: var(--green); } .room .slot { min-height: 130px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 30px; }
+#sc-github, #sc-aws { gap: 20px; } #sc-github .topo, #sc-aws .topo { padding: 22px 28px; gap: 10px; } #sc-github .dbx, #sc-aws .dbx { min-height: 0; padding: 12px; } #sc-github .pnl { padding: 20px 28px; gap: 8px; } #sc-github .rt { padding: 20px 32px; }
+#sc-outro .row { font-size: 42px; white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="158.7" data-width="1080" data-height="1920">
+  <div class="brand"><b><em>장애 전파</em> 정리</b><div class="prog"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <section id="sc-hook" class="clip scene" data-start="0.000" data-duration="10.196" data-track-index="1"><div class="hook"><div class="pill in">CS · 시스템 설계</div><h1 class="big in"><em>장애</em> 전파</h1><div class="topo in"><div class="two "><div><div class="full a lt"><div class="dbx p "><small>결제 서버</small><b>느려짐</b></div></div></div><div><div class="full b lt"><div class="dbx bad "><small>상품 목록</small><b class="no">안 열림</b></div></div></div></div></div><div class="chips in"><span>타임아웃</span><span>서킷 브레이커</span><span>벌크헤드</span></div></div></section>
+<section id="sc-define" class="clip scene" data-start="10.196" data-duration="6.519" data-track-index="1"><div class="pill in">STEP 1 · 장애 전파</div><h2 class="title in">장애가 번진다</h2><p class="desc in"><b>한 부분의 장애</b>가 다른 부분으로</p><div class="topo in"><div class="flip"><div class="x1-was"><div class="dbx sv "><small>결제 서버</small><b>정상</b></div></div><div class="x1 lt"><div class="dbx bad "><small>결제 서버</small><b class="no">장애</b></div></div></div><i class="arw">↓</i><div class="flip"><div class="x2-was"><div class="dbx sv "><small>쇼핑몰 서버</small><b>정상</b></div></div><div class="x2 lt"><div class="dbx bad "><small>쇼핑몰 서버</small><b class="no">장애</b></div></div></div><i class="arw">↓</i><div class="flip"><div class="x3-was"><div class="dbx sv "><small>상품 목록</small><b>정상</b></div></div><div class="x3 lt"><div class="dbx bad "><small>상품 목록</small><b class="no">장애</b></div></div></div></div><div class="pnl pick n lt"><p class="ct">장애 전파 · 연쇄 장애</p><p class="plain">cascading failure</p></div></section>
+<section id="sc-wait" class="clip scene" data-start="16.715" data-duration="11.967" data-track-index="1"><div class="pill in">STEP 1 · 기다리다 막힘</div><h2 class="title in">자리가 다 찬다</h2><p class="desc in">자리 = <b>스레드 · 커넥션</b></p><div class="topo in"><p class="ct">쇼핑몰 서버</p><div class="slots n4"><div class="flip"><div class="s0-was"><div class="slot">빈자리</div></div><div class="s0 lt"><div class="slot p">결제 대기</div></div></div><div class="flip"><div class="s1-was"><div class="slot">빈자리</div></div><div class="s1 lt"><div class="slot p">결제 대기</div></div></div><div class="flip"><div class="s2-was"><div class="slot">빈자리</div></div><div class="s2 lt"><div class="slot p">결제 대기</div></div></div><div class="flip"><div class="s3-was"><div class="slot">빈자리</div></div><div class="s3 lt"><div class="slot p">결제 대기</div></div></div></div><div class="full p lt"><i class="arw">↓</i><div class="dbx p "><small>결제 서버</small><b>응답이 <span class="d lt">느려짐</span></b></div></div></div><div class="rt bad x lt"><small>상품 목록 요청</small><i>→</i><b>들어갈 자리 없음</b></div><div class="warn v lt">결제와 <b>상관없는 기능</b>도 멈춘다</div></section>
+<section id="sc-aws" class="clip scene" data-start="28.682" data-duration="11.679" data-track-index="1"><div class="pill in">STEP 1 · 실제 사례</div><h2 class="title in">AWS, 2020년 11월</h2><div class="topo in"><div class="full c lt"><div class="flip"><div class="f-was"><div class="dbx sv "><small>코그니토 · 로그인 서비스</small><b>정상</b></div></div><div class="f lt"><div class="dbx bad "><small>코그니토 · 로그인 서비스</small><b class="no">웹 서버가 막힘</b></div></div></div></div><div class="full r lt"><i class="arw">↓ 사용 기록</i><div class="flip"><div class="q-was"><div class="gauge"><i style="width:12%"></i><b>못 보낸 기록</b></div></div><div class="q lt"><div class="gauge full2"><i style="width:100%"></i><b>못 보낸 기록이 쌓임</b></div></div></div></div><i class="arw">↓</i><div class="flip"><div class="k-was"><div class="dbx sv "><small>키네시스 · 데이터 스트리밍</small><b>정상</b></div></div><div class="k lt"><div class="dbx bad "><small>키네시스 · 데이터 스트리밍</small><b class="no">장애</b></div></div></div></div><div class="warn l lt">로그인이 <b>실패</b>했다</div><div class="note quiet in">기록을 쌓아 두는 코드의 숨은 버그가 드러났어요</div><p class="src in">출처: AWS 장애 보고서 (2020-11-25)</p></section>
+<section id="sc-retry" class="clip scene" data-start="40.361" data-duration="10.287" data-track-index="1"><div class="pill in">STEP 2 · 재시도 증폭</div><h2 class="title in">재시도가 곱해진다</h2><p class="desc in">세 계층이 <b>저마다 3번씩</b> 재시도하면?</p><div class="note n lt">첫 시도 1번 + 재시도 3번 = <b>4번</b></div><div class="pnl in"><div class="tri r1 lt"><p><small>화면 → 서버</small><b class="">4번</b></p><div class="dots"><i></i><i></i><i></i><i></i></div></div><div class="tri r2 lt"><p><small>서버 → 안쪽 서버</small><b class="">16번</b></p><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="tri r3 lt"><p><small>안쪽 서버 → DB</small><b class="no">64번</b></p><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="warn v lt">요청 하나가 DB에는 <b>최대 64번</b></div></section>
+<section id="sc-github" class="clip scene" data-start="50.648" data-duration="14.463" data-track-index="1"><div class="pill in">STEP 2 · 실제 사례</div><h2 class="title in">GitHub, 2026년 8월</h2><div class="topo in"><div class="full a lt"><div class="dbx bad "><small>로드밸런서</small><b class="no">한계에 닿음</b></div></div><div class="full b lt"><i class="arw">↓</i><div class="dbx bad "><small>인증</small><b class="no">느려짐</b></div></div><div class="full c lt"><i class="arw">↓</i><div class="svc"><span>이슈</span><span>PR</span><span>API</span><span>Copilot</span></div></div></div><div class="rt p r lt"><small>재시도 버그</small><i>→</i><b>트래픽 증가</b></div><div class="pnl pick s lt"><p class="ct">최고 56.07%</p><p class="plain">해당 서비스 요청이 실패하거나 느려짐</p></div><p class="src in">출처: GitHub 가용성 보고서 (2026년 8월)</p></section>
+<section id="sc-timeout" class="clip scene" data-start="65.111" data-duration="8.055" data-track-index="1"><div class="pill in">STEP 3 · 타임아웃</div><h2 class="title in">기다릴 시간을 정한다</h2><p class="desc in"><b>timeout</b> = 기다림의 한도</p><div class="pnl in"><p class="ct">타임아웃 없음</p><div class="gauge full2"><i style="width:100%"></i><b>계속 기다림 · 자리 차지</b></div></div><div class="pnl a lt"><p class="ct">타임아웃 있음</p><div class="cut"><div class="gauge"><i style="width:100%"></i><b>기다림</b></div><div class="gauge free b lt"><b>포기 → 빈자리</b></div></div></div><div class="note v lt">붙잡은 <b>스레드 · 커넥션</b>을 돌려준다</div></section>
+<section id="sc-backoff" class="clip scene" data-start="73.166" data-duration="9.615" data-track-index="1"><div class="pill in">STEP 3 · 백오프와 지터</div><h2 class="title in">재시도는 천천히</h2><div class="note l lt"><b>횟수 제한</b> · 되도록 <b>한 계층</b>에서만</div><div class="pnl a lt"><p class="ct">지수 백오프<small>exponential backoff</small></p><svg viewBox="0 0 880 210" width="880" height="210"><line x1="20" y1="150" x2="850" y2="150" stroke="#44516e" stroke-width="5"/><circle cx="40" cy="30" r="16" fill="#f29111"/><circle cx="40" cy="72" r="16" fill="#f29111"/><circle cx="40" cy="114" r="16" fill="#f29111"/><circle cx="152" cy="30" r="16" fill="#f29111"/><circle cx="152" cy="72" r="16" fill="#f29111"/><circle cx="152" cy="114" r="16" fill="#f29111"/><circle cx="376" cy="30" r="16" fill="#f29111"/><circle cx="376" cy="72" r="16" fill="#f29111"/><circle cx="376" cy="114" r="16" fill="#f29111"/><circle cx="824" cy="30" r="16" fill="#f29111"/><circle cx="824" cy="72" r="16" fill="#f29111"/><circle cx="824" cy="114" r="16" fill="#f29111"/><text x="96.0" y="198" fill="#9aa6bd" font-size="40" font-weight="700" text-anchor="middle">1초</text><text x="264.0" y="198" fill="#9aa6bd" font-size="40" font-weight="700" text-anchor="middle">2초</text><text x="600.0" y="198" fill="#9aa6bd" font-size="40" font-weight="700" text-anchor="middle">4초</text></svg></div><div class="pnl b lt"><p class="ct">+ 지터<small>jitter</small></p><svg viewBox="0 0 880 210" width="880" height="210"><line x1="20" y1="150" x2="850" y2="150" stroke="#44516e" stroke-width="5"/><circle cx="40" cy="30" r="16" fill="#7ee08a"/><circle cx="40" cy="72" r="16" fill="#7ee08a"/><circle cx="40" cy="114" r="16" fill="#7ee08a"/><circle cx="126" cy="30" r="16" fill="#7ee08a"/><circle cx="158" cy="72" r="16" fill="#7ee08a"/><circle cx="186" cy="114" r="16" fill="#7ee08a"/><circle cx="328" cy="30" r="16" fill="#7ee08a"/><circle cx="386" cy="72" r="16" fill="#7ee08a"/><circle cx="420" cy="114" r="16" fill="#7ee08a"/><circle cx="740" cy="30" r="16" fill="#7ee08a"/><circle cx="786" cy="72" r="16" fill="#7ee08a"/><circle cx="824" cy="114" r="16" fill="#7ee08a"/><text x="96.0" y="198" fill="#9aa6bd" font-size="40" font-weight="700" text-anchor="middle">1초</text><text x="264.0" y="198" fill="#9aa6bd" font-size="40" font-weight="700" text-anchor="middle">2초</text><text x="600.0" y="198" fill="#9aa6bd" font-size="40" font-weight="700" text-anchor="middle">4초</text></svg></div><div class="note v lt">요청이 <b>흩어져서</b> 몰리지 않는다</div></section>
+<section id="sc-idem" class="clip scene" data-start="82.781" data-duration="7.671" data-track-index="1"><div class="pill in">STEP 3 · 재시도의 조건</div><h2 class="title in">이미 됐을 수도 있다</h2><p class="desc in"><b>시간 초과</b>가 실패라는 뜻은 아니다</p><div class="rt bad r1 lt"><small>응답</small><i>→</i><b>시간 초과</b></div><div class="rt p r2 lt"><small>결제 서버</small><i>→</i><b>결제됨 ✓</b></div><div class="rt o r3 lt"><small>같은 번호로 재시도</small><i>→</i><b>결제는 한 번</b></div><div class="pnl pick n lt"><p class="ct">멱등<small>idempotent</small></p><p class="plain">여러 번 보내도 결과가 같다</p></div></section>
+<section id="sc-breaker" class="clip scene" data-start="90.452" data-duration="10.911" data-track-index="1"><div class="pill in">STEP 4 · 서킷 브레이커</div><h2 class="title in">호출을 잠시 끊는다</h2><p class="desc in"><b>계속 실패하는 서버</b>는 부르지 않는다</p><div class="pnl pick n lt"><p class="ct">서킷 브레이커<small>circuit breaker</small></p></div><div class="topo in"><div class="full a lt"><div class="dbx o "><small>닫힘 · closed</small><b>요청을 보냄</b></div></div><div class="full m lt"><i class="arw red">↓ 실패가 기준을 넘음</i></div><div class="full b lt"><div class="dbx bad "><small>열림 · open</small><b class="no">호출하지 않음</b></div></div></div><div class="note v lt">기다리지 않고 <b>바로 실패</b></div></section>
+<section id="sc-half" class="clip scene" data-start="101.363" data-duration="7.047" data-track-index="1"><div class="pill in">STEP 4 · 반열림</div><h2 class="title in">조금만 보내 본다</h2><p class="desc in"><b>다 나았는지</b> 확인하는 상태</p><div class="topo in"><div class="dbx bad "><small>열림 · open</small><b class="no">바로 실패</b></div><div class="full a lt"><i class="arw">↓ 정해 둔 시간이 지남</i></div><div class="full b lt"><div class="dbx b "><small>반열림 · half-open</small><b>요청 몇 개만 보냄</b></div></div><div class="two "><div><div class="full c lt"><i class="arw">↓ 성공</i><div class="dbx o "><small>닫힘</small><b>다시 보냄</b></div></div></div><div><div class="full d lt"><i class="arw red">↓ 실패</i><div class="dbx bad "><small>열림</small><b class="no">다시 끊음</b></div></div></div></div></div><div class="note quiet in">동시 요청이 많으면 반열림 요청 수도 제한해요</div></section>
+<section id="sc-bulkhead" class="clip scene" data-start="108.410" data-duration="8.703" data-track-index="1"><div class="pill in">STEP 4 · 벌크헤드</div><h2 class="title in">자리를 나눈다</h2><p class="desc in"><b>bulkhead</b> = 배의 격벽</p><div class="hull h lt"><div class="room rpay"><p>결제용</p><div class="flip"><div class="s0-was"><div class="slot">빈자리</div></div><div class="s0 lt"><div class="slot p">결제 대기</div></div></div><div class="flip"><div class="s1-was"><div class="slot">빈자리</div></div><div class="s1 lt"><div class="slot p">결제 대기</div></div></div></div><div class="wall"></div><div class="room ritem"><p>상품용</p><div class="flip"><div class="s2-was"><div class="slot">빈자리</div></div><div class="s2 lt"><div class="slot o">목록 ✓</div></div></div><div class="slot">빈자리</div></div></div><div class="note ok lt">결제가 꽉 차도 <b>상품 목록은 열린다</b></div></section>
+<section id="sc-code_pay" class="clip scene" data-start="117.113" data-duration="8.343" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">느린 결제</h2><div class="jsfile in"><div class="fn">pay.mjs</div><div class="code sm"><div class="ln"><span class="kw">import</span> { setTimeout as wait }</div><div class="ln">  <span class="kw">from</span> <span class="st">"node:timers/promises"</span>;</div><div class="ln"><span class="kw">export</span> <span class="kw">const</span> server =</div><div class="ln mk">  { delay: <span class="nu">3000</span>, calls: <span class="nu">0</span> };</div><div class="ln"><span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> pay() {</div><div class="ln">  server.calls += <span class="nu">1</span>;</div><div class="ln">  <span class="kw">const</span> signal =</div><div class="ln mk">    AbortSignal.timeout(<span class="nu">100</span>);</div><div class="ln">  <span class="kw">await</span> wait(server.delay, <span class="kw">null</span>,</div><div class="ln">    { signal });</div><div class="ln">  <span class="kw">return</span> <span class="st">"결제 완료"</span>;</div><div class="ln">}</div></div></div><div class="note n lt"><b>delay</b> = 결제에 걸리는 시간 3초</div><div class="note m lt"><b>100밀리초</b>가 지나면 기다림을 멈춤</div><div class="warn x lt">시간이 넘으면 <b>오류</b>를 던진다</div></section>
+<section id="sc-code_breaker" class="clip scene" data-start="125.456" data-duration="7.407" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">서킷 브레이커</h2><div class="jsfile in"><div class="fn">breaker.mjs</div><div class="code sm"><div class="ln"><span class="kw">let</span> fails = <span class="nu">0</span>;</div><div class="ln"><span class="kw">let</span> openUntil = <span class="nu">0</span>;</div><div class="ln"><span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> call(fn) {</div><div class="ln mk">  <span class="kw">if</span> (Date.now() &lt; openUntil)</div><div class="ln mk">    <span class="kw">return</span> <span class="st">"바로 실패"</span>;</div><div class="ln">  <span class="kw">try</span> {</div><div class="ln">    <span class="kw">const</span> result = <span class="kw">await</span> fn();</div><div class="ln">    fails = <span class="nu">0</span>;</div><div class="ln">    <span class="kw">return</span> result;</div><div class="ln">  } <span class="kw">catch</span> {</div><div class="ln">    fails += <span class="nu">1</span>;</div><div class="ln mk">    <span class="kw">if</span> (fails &gt;= <span class="nu">3</span>)</div><div class="ln mk">      openUntil =</div><div class="ln mk">        Date.now() + <span class="nu">500</span>;</div><div class="ln">    <span class="kw">return</span> <span class="st">"시간 초과"</span>;</div><div class="ln">  }</div><div class="ln">}</div></div></div><div class="note n lt"><b>열려 있으면</b> fn을 부르지 않는다</div></section>
+<section id="sc-code_run" class="clip scene" data-start="132.863" data-duration="10.143" data-track-index="1"><div class="pill in">STEP 5 · 직접 확인</div><h2 class="title in">다섯 번 주문하면</h2><div class="jsfile in"><div class="fn">main.mjs (import 아래)</div><div class="code sm"><div class="ln"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">1</span>; i &lt;= <span class="nu">5</span>; i++) {</div><div class="ln mk">  <span class="kw">const</span> r = <span class="kw">await</span> call(pay);</div><div class="ln">  console.log(i, r);</div><div class="ln">}</div><div class="ln">console.log(<span class="st">"호출"</span>, server.calls);</div><div class="ln mk">server.delay = <span class="nu">10</span>;</div><div class="ln"><span class="kw">await</span> wait(<span class="nu">600</span>);</div><div class="ln">console.log(<span class="nu">6</span>, <span class="kw">await</span> call(pay));</div></div></div><div class="term one in"><div class="cmd">$ node main.mjs</div><div class="cols"><div class="ol p o0 lt">1 시간 초과</div><div class="ol p o1 lt">2 시간 초과</div><div class="ol p o2 lt">3 시간 초과</div><div class="ol x o3 lt">4 바로 실패</div><div class="ol x o4 lt">5 바로 실패</div><div class="ol v o5 lt">호출 3</div><div class="ol  o6 lt">6 결제 완료</div></div></div></section>
+<section id="sc-outro" class="clip scene" data-start="143.006" data-duration="15.694" data-track-index="1"><div class="pill in">정리</div><h2 class="title in">장애 전파</h2><div class="list in"><div class="row" id="ex1"><span class="no">1</span><b>장애는 기다림과 재시도를 타고 번진다</b></div><div class="row" id="ex2"><span class="no">2</span><b>타임아웃으로 기다림을 끊는다</b></div><div class="row" id="ex3"><span class="no">3</span><b>재시도는 제한하고 간격을 벌린다</b></div><div class="row" id="ex4"><span class="no">4</span><b>서킷 브레이커로 멈추고 벌크헤드로 나눈다</b></div></div><div class="cta in">👍 구독 · 좋아요</div></section>
+  <div id="cap-hook-0" class="clip cap" data-start="0.250" data-duration="2.201" data-track-index="2"><span>씨에스, 장애 전파!</span></div>
+<div id="cap-hook-1" class="clip cap" data-start="2.451" data-duration="1.623" data-track-index="2"><span>결제 서버 하나가 느려졌는데,</span></div>
+<div id="cap-hook-2" class="clip cap" data-start="4.075" data-duration="2.052" data-track-index="2"><span>상품 목록까지 안 열려요.</span></div>
+<div id="cap-hook-3" class="clip cap" data-start="6.127" data-duration="1.147" data-track-index="2"><span>장애가 왜 번지고,</span></div>
+<div id="cap-hook-4" class="clip cap" data-start="7.274" data-duration="2.672" data-track-index="2"><span>어떻게 막는지 실제 사례와 함께 볼게요.</span></div>
+<div id="cap-define-0" class="clip cap" data-start="10.321" data-duration="1.720" data-track-index="2"><span>한 부분의 장애가 다른 부분의 장애로</span></div>
+<div id="cap-define-1" class="clip cap" data-start="12.041" data-duration="2.491" data-track-index="2"><span>이어지며 점점 커지는 현상을 장애 전파,</span></div>
+<div id="cap-define-2" class="clip cap" data-start="14.531" data-duration="1.934" data-track-index="2"><span>또는 연쇄 장애라고 해요.</span></div>
+<div id="cap-wait-0" class="clip cap" data-start="16.840" data-duration="1.515" data-track-index="2"><span>쇼핑몰 서버는 주문이 오면</span></div>
+<div id="cap-wait-1" class="clip cap" data-start="18.355" data-duration="2.189" data-track-index="2"><span>결제 서버의 응답을 기다려요.</span></div>
+<div id="cap-wait-2" class="clip cap" data-start="20.543" data-duration="1.763" data-track-index="2"><span>결제가 느려지면 기다리는 요청이</span></div>
+<div id="cap-wait-3" class="clip cap" data-start="22.306" data-duration="2.192" data-track-index="2"><span>스레드와 커넥션을 붙잡아요.</span></div>
+<div id="cap-wait-4" class="clip cap" data-start="24.499" data-duration="1.119" data-track-index="2"><span>자리가 다 차면,</span></div>
+<div id="cap-wait-5" class="clip cap" data-start="25.618" data-duration="2.814" data-track-index="2"><span>결제와 상관없는 상품 목록도 못 열어요.</span></div>
+<div id="cap-aws-0" class="clip cap" data-start="28.807" data-duration="2.121" data-track-index="2"><span>실제로 2020년 에이더블유에스에서</span></div>
+<div id="cap-aws-1" class="clip cap" data-start="30.928" data-duration="2.189" data-track-index="2"><span>키네시스에 장애가 났어요.</span></div>
+<div id="cap-aws-2" class="clip cap" data-start="33.117" data-duration="1.828" data-track-index="2"><span>로그인 서비스 코그니토는 키네시스로</span></div>
+<div id="cap-aws-3" class="clip cap" data-start="34.945" data-duration="1.549" data-track-index="2"><span>사용 기록을 보내고 있었는데,</span></div>
+<div id="cap-aws-4" class="clip cap" data-start="36.494" data-duration="1.623" data-track-index="2"><span>못 보낸 기록이 쌓이자 웹 서버까지</span></div>
+<div id="cap-aws-5" class="clip cap" data-start="38.117" data-duration="1.994" data-track-index="2"><span>막혀 로그인이 실패했어요.</span></div>
+<div id="cap-retry-0" class="clip cap" data-start="40.486" data-duration="2.220" data-track-index="2"><span>실패하면 다시 보내면 될까요?</span></div>
+<div id="cap-retry-1" class="clip cap" data-start="42.706" data-duration="2.034" data-track-index="2"><span>세 계층이 저마다 세 번씩 재시도하면,</span></div>
+<div id="cap-retry-2" class="clip cap" data-start="44.740" data-duration="2.146" data-track-index="2"><span>계층마다 네 번까지 시도해요.</span></div>
+<div id="cap-retry-3" class="clip cap" data-start="46.885" data-duration="1.399" data-track-index="2"><span>요청 하나가 데이터베이스에는</span></div>
+<div id="cap-retry-4" class="clip cap" data-start="48.284" data-duration="2.114" data-track-index="2"><span>최대 64번으로 불어나요.</span></div>
+<div id="cap-github-0" class="clip cap" data-start="50.773" data-duration="2.363" data-track-index="2"><span>2026년 8월 깃허브에서는 로드밸런서가</span></div>
+<div id="cap-github-1" class="clip cap" data-start="53.136" data-duration="1.688" data-track-index="2"><span>한계에 닿아 인증이 느려졌고,</span></div>
+<div id="cap-github-2" class="clip cap" data-start="54.825" data-duration="2.282" data-track-index="2"><span>장애가 여러 서비스로 번졌어요.</span></div>
+<div id="cap-github-3" class="clip cap" data-start="57.107" data-duration="1.287" data-track-index="2"><span>재시도 버그는 트래픽을 더</span></div>
+<div id="cap-github-4" class="clip cap" data-start="58.394" data-duration="2.146" data-track-index="2"><span>키워 일부 복구를 늦췄어요.</span></div>
+<div id="cap-github-5" class="clip cap" data-start="60.540" data-duration="1.763" data-track-index="2"><span>가장 심할 때는 해당 서비스 요청의</span></div>
+<div id="cap-github-6" class="clip cap" data-start="62.303" data-duration="2.558" data-track-index="2"><span>절반 이상이 실패하거나 느려졌어요.</span></div>
+<div id="cap-timeout-0" class="clip cap" data-start="65.236" data-duration="1.875" data-track-index="2"><span>막는 방법을 볼게요.</span></div>
+<div id="cap-timeout-1" class="clip cap" data-start="67.111" data-duration="1.763" data-track-index="2"><span>먼저 타임아웃이에요.</span></div>
+<div id="cap-timeout-2" class="clip cap" data-start="68.874" data-duration="1.241" data-track-index="2"><span>기다릴 시간을 정하고,</span></div>
+<div id="cap-timeout-3" class="clip cap" data-start="70.115" data-duration="2.801" data-track-index="2"><span>넘으면 포기해서 붙잡은 자원을 돌려줘요.</span></div>
+<div id="cap-backoff-0" class="clip cap" data-start="73.291" data-duration="1.589" data-track-index="2"><span>재시도는 횟수를 제한하고,</span></div>
+<div id="cap-backoff-1" class="clip cap" data-start="74.880" data-duration="1.890" data-track-index="2"><span>되도록 한 계층에서만 해요.</span></div>
+<div id="cap-backoff-2" class="clip cap" data-start="76.770" data-duration="1.996" data-track-index="2"><span>간격을 점점 늘리는 지수 백오프에,</span></div>
+<div id="cap-backoff-3" class="clip cap" data-start="78.767" data-duration="1.577" data-track-index="2"><span>무작위 시간을 섞는 지터를 더하면</span></div>
+<div id="cap-backoff-4" class="clip cap" data-start="80.343" data-duration="2.188" data-track-index="2"><span>요청이 한꺼번에 몰리지 않아요.</span></div>
+<div id="cap-idem-0" class="clip cap" data-start="82.906" data-duration="3.321" data-track-index="2"><span>단, 시간이 초과돼도 결제는 됐을 수 있어요.</span></div>
+<div id="cap-idem-1" class="clip cap" data-start="86.227" data-duration="1.959" data-track-index="2"><span>그래서 여러 번 보내도 결과가 같은,</span></div>
+<div id="cap-idem-2" class="clip cap" data-start="88.186" data-duration="2.016" data-track-index="2"><span>멱등한 요청만 재시도해요.</span></div>
+<div id="cap-breaker-0" class="clip cap" data-start="90.577" data-duration="2.575" data-track-index="2"><span>계속 실패하면 호출을 잠시 끊어요.</span></div>
+<div id="cap-breaker-1" class="clip cap" data-start="93.152" data-duration="1.866" data-track-index="2"><span>이게 서킷 브레이커예요.</span></div>
+<div id="cap-breaker-2" class="clip cap" data-start="95.017" data-duration="2.090" data-track-index="2"><span>평소에는 닫힌 상태로 요청을 보내고,</span></div>
+<div id="cap-breaker-3" class="clip cap" data-start="97.107" data-duration="1.707" data-track-index="2"><span>실패가 기준을 넘으면 열린 상태가</span></div>
+<div id="cap-breaker-4" class="clip cap" data-start="98.814" data-duration="2.299" data-track-index="2"><span>되어 바로 실패를 돌려줘요.</span></div>
+<div id="cap-half-0" class="clip cap" data-start="101.488" data-duration="1.813" data-track-index="2"><span>시간이 지나면 반열림 상태에서</span></div>
+<div id="cap-half-1" class="clip cap" data-start="103.301" data-duration="1.862" data-track-index="2"><span>요청을 조금만 보내 봐요.</span></div>
+<div id="cap-half-2" class="clip cap" data-start="105.163" data-duration="2.997" data-track-index="2"><span>성공하면 닫고, 실패하면 다시 열어요.</span></div>
+<div id="cap-bulkhead-0" class="clip cap" data-start="108.535" data-duration="1.682" data-track-index="2"><span>벌크헤드는 배의 격벽처럼</span></div>
+<div id="cap-bulkhead-1" class="clip cap" data-start="110.217" data-duration="1.946" data-track-index="2"><span>자원을 나누는 패턴이에요.</span></div>
+<div id="cap-bulkhead-2" class="clip cap" data-start="112.164" data-duration="1.931" data-track-index="2"><span>결제용과 상품용 자리를 따로 두면,</span></div>
+<div id="cap-bulkhead-3" class="clip cap" data-start="114.095" data-duration="2.768" data-track-index="2"><span>결제 쪽이 꽉 차도 상품 목록은 열려요.</span></div>
+<div id="cap-code_pay-0" class="clip cap" data-start="117.238" data-duration="1.828" data-track-index="2"><span>코드로 확인해 볼게요.</span></div>
+<div id="cap-code_pay-1" class="clip cap" data-start="119.066" data-duration="2.360" data-track-index="2"><span>결제는 3초가 걸리게 했어요.</span></div>
+<div id="cap-code_pay-2" class="clip cap" data-start="121.426" data-duration="1.539" data-track-index="2"><span>100밀리초 안에 답이 없으면,</span></div>
+<div id="cap-code_pay-3" class="clip cap" data-start="122.966" data-duration="2.240" data-track-index="2"><span>기다리기를 멈추고 오류를 내요.</span></div>
+<div id="cap-code_breaker-0" class="clip cap" data-start="125.581" data-duration="3.265" data-track-index="2"><span>세 번 연속 실패하면 0.5초 동안 열어요.</span></div>
+<div id="cap-code_breaker-1" class="clip cap" data-start="128.846" data-duration="1.744" data-track-index="2"><span>열려 있으면 결제를 호출하지 않고</span></div>
+<div id="cap-code_breaker-2" class="clip cap" data-start="130.590" data-duration="2.023" data-track-index="2"><span>바로 실패를 돌려줘요.</span></div>
+<div id="cap-code_run-0" class="clip cap" data-start="132.988" data-duration="2.177" data-track-index="2"><span>다섯 번 주문하면 세 번은 시간 초과,</span></div>
+<div id="cap-code_run-1" class="clip cap" data-start="135.165" data-duration="1.900" data-track-index="2"><span>두 번은 바로 실패예요.</span></div>
+<div id="cap-code_run-2" class="clip cap" data-start="137.065" data-duration="2.239" data-track-index="2"><span>실제 호출은 세 번뿐이에요.</span></div>
+<div id="cap-code_run-3" class="clip cap" data-start="139.303" data-duration="1.810" data-track-index="2"><span>결제가 빨라진 뒤 다시 부르면,</span></div>
+<div id="cap-code_run-4" class="clip cap" data-start="141.113" data-duration="1.643" data-track-index="2"><span>결제가 완료돼요.</span></div>
+<div id="cap-outro-0" class="clip cap" data-start="143.131" data-duration="1.493" data-track-index="2"><span>정리할게요.</span></div>
+<div id="cap-outro-1" class="clip cap" data-start="144.624" data-duration="2.696" data-track-index="2"><span>장애는 기다림과 재시도를 타고 번져요.</span></div>
+<div id="cap-outro-2" class="clip cap" data-start="147.319" data-duration="2.090" data-track-index="2"><span>타임아웃으로 기다림을 끊어요.</span></div>
+<div id="cap-outro-3" class="clip cap" data-start="149.409" data-duration="2.444" data-track-index="2"><span>재시도는 제한하고 간격을 벌려요.</span></div>
+<div id="cap-outro-4" class="clip cap" data-start="151.853" data-duration="1.744" data-track-index="2"><span>서킷 브레이커로 호출을 멈추고,</span></div>
+<div id="cap-outro-5" class="clip cap" data-start="153.597" data-duration="1.968" data-track-index="2"><span>벌크헤드로 자원을 나눠요.</span></div>
+<div id="cap-outro-6" class="clip cap" data-start="155.566" data-duration="2.133" data-track-index="2"><span>구독과 좋아요 부탁해요.</span></div>
+  <div class="bar"></div>
+  <audio id="vo" src="assets/narration.mp3" data-start="0" data-duration="158.7" data-track-index="0"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const SP = 1.2;
+function enter(sel, t, dur) {
+  const items = document.querySelectorAll(sel + " .in");
+  const step = Math.min(0.9 / SP, (dur * 0.5) / Math.max(1, items.length));
+  items.forEach((el, i) => {
+    const at = Math.max(0, t - 0.1 / SP) + i * step;
+    tl.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5 / SP, ease: "power3.out" }, at);
+    el.querySelectorAll(".ln").forEach((ln, j) => {
+      tl.fromTo(ln, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35 / SP, ease: "power2.out" }, at + (0.15 + j * (el.querySelectorAll(".ln").length > 6 ? 0.11 : 0.3)) / SP);
+    });
+  });
+}
+enter("#sc-hook", 0.25, 9.696);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 0);
+enter("#sc-define", 10.321, 6.144);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 10.196);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 10.196);
+enter("#sc-wait", 16.84, 11.592);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 16.715);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 16.715);
+enter("#sc-aws", 28.807, 11.304);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 28.682);
+tl.set(".prog i:nth-child(1)", {backgroundColor: "#f29111"}, 28.682);
+enter("#sc-retry", 40.486, 9.912);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 40.361);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 40.361);
+enter("#sc-github", 50.773, 14.088);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 50.648);
+tl.set(".prog i:nth-child(2)", {backgroundColor: "#f29111"}, 50.648);
+enter("#sc-timeout", 65.236, 7.68);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 65.111);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 65.111);
+enter("#sc-backoff", 73.291, 9.24);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 73.166);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 73.166);
+enter("#sc-idem", 82.906, 7.296);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 82.781);
+tl.set(".prog i:nth-child(3)", {backgroundColor: "#f29111"}, 82.781);
+enter("#sc-breaker", 90.577, 10.536);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 90.452);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 90.452);
+enter("#sc-half", 101.488, 6.672);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 101.363);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 101.363);
+enter("#sc-bulkhead", 108.535, 8.328);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 108.41);
+tl.set(".prog i:nth-child(4)", {backgroundColor: "#f29111"}, 108.41);
+enter("#sc-code_pay", 117.238, 7.968);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 117.113);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 117.113);
+enter("#sc-code_breaker", 125.581, 7.032);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 125.456);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 125.456);
+enter("#sc-code_run", 132.988, 9.768);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 132.863);
+tl.set(".prog i:nth-child(5)", {backgroundColor: "#f29111"}, 132.863);
+enter("#sc-outro", 143.131, 14.568);
+tl.set(".prog i", {backgroundColor: "#26324a"}, 143.006);
+tl.to("#ex1", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 144.624);
+tl.to("#ex1", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 147.319);
+tl.to("#ex2", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 147.319);
+tl.to("#ex2", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 149.409);
+tl.to("#ex3", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 149.409);
+tl.to("#ex3", {backgroundColor: "#131c2e", scale: 1, duration: 0.2}, 151.853);
+tl.to("#ex4", {backgroundColor: "#3a2a12", scale: 1.04, duration: 0.2}, 151.853);
+tl.to("#ex4", {backgroundColor: "#131c2e", scale: 1, duration: 0.3}, 155.566 + 0.6);
+tl.fromTo("#sc-hook .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 2.451);
+tl.fromTo("#sc-hook .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 4.075);
+tl.fromTo("#sc-define .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 13.655);
+tl.to("#sc-define .x1-was", {opacity: 0, duration: 0.1}, 10.576);
+tl.fromTo("#sc-define .x1", {opacity: 0}, {opacity: 1, duration: 0.2}, 10.676);
+tl.to("#sc-define .x2-was", {opacity: 0, duration: 0.1}, 11.201);
+tl.fromTo("#sc-define .x2", {opacity: 0}, {opacity: 1, duration: 0.2}, 11.301);
+tl.to("#sc-define .x3-was", {opacity: 0, duration: 0.1}, 12.461);
+tl.fromTo("#sc-define .x3", {opacity: 0}, {opacity: 1, duration: 0.2}, 12.561);
+tl.fromTo("#sc-wait .p", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 18.355);
+tl.fromTo("#sc-wait .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 20.543);
+tl.fromTo("#sc-wait .x", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 25.618);
+tl.fromTo("#sc-wait .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 26.504);
+tl.to("#sc-wait .s0-was", {opacity: 0, duration: 0.1}, 20.935);
+tl.fromTo("#sc-wait .s0", {opacity: 0}, {opacity: 1, duration: 0.2}, 21.035);
+tl.to("#sc-wait .s1-was", {opacity: 0, duration: 0.1}, 21.42);
+tl.fromTo("#sc-wait .s1", {opacity: 0}, {opacity: 1, duration: 0.2}, 21.52);
+tl.to("#sc-wait .s2-was", {opacity: 0, duration: 0.1}, 22.306);
+tl.fromTo("#sc-wait .s2", {opacity: 0}, {opacity: 1, duration: 0.2}, 22.406);
+tl.to("#sc-wait .s3-was", {opacity: 0, duration: 0.1}, 24.499);
+tl.fromTo("#sc-wait .s3", {opacity: 0}, {opacity: 1, duration: 0.2}, 24.599);
+tl.fromTo("#sc-aws .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 33.788);
+tl.fromTo("#sc-aws .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 34.945);
+tl.fromTo("#sc-aws .l", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 38.359);
+tl.to("#sc-aws .f-was", {opacity: 0, duration: 0.1}, 37.594);
+tl.fromTo("#sc-aws .f", {opacity: 0}, {opacity: 1, duration: 0.2}, 37.694);
+tl.to("#sc-aws .q-was", {opacity: 0, duration: 0.1}, 36.494);
+tl.fromTo("#sc-aws .q", {opacity: 0}, {opacity: 1, duration: 0.2}, 36.594);
+tl.to("#sc-aws .k-was", {opacity: 0, duration: 0.1}, 31.665);
+tl.fromTo("#sc-aws .k", {opacity: 0}, {opacity: 1, duration: 0.2}, 31.765);
+tl.fromTo("#sc-retry .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 44.74);
+tl.fromTo("#sc-retry .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 45.691);
+tl.fromTo("#sc-retry .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 46.885);
+tl.fromTo("#sc-retry .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 47.454);
+tl.fromTo("#sc-retry .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 48.284);
+tl.fromTo("#sc-github .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 52.455);
+tl.fromTo("#sc-github .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 53.733);
+tl.fromTo("#sc-github .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 55.198);
+tl.fromTo("#sc-github .r", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 57.107);
+tl.fromTo("#sc-github .s", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 62.303);
+tl.fromTo("#sc-timeout .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 68.874);
+tl.fromTo("#sc-timeout .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 70.115);
+tl.fromTo("#sc-timeout .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 70.908);
+tl.fromTo("#sc-backoff .l", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 73.835);
+tl.fromTo("#sc-backoff .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 76.77);
+tl.fromTo("#sc-backoff .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 78.767);
+tl.fromTo("#sc-backoff .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 80.716);
+tl.fromTo("#sc-idem .r1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 83.544);
+tl.fromTo("#sc-idem .r2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 84.299);
+tl.fromTo("#sc-idem .r3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 86.553);
+tl.fromTo("#sc-idem .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 88.186);
+tl.fromTo("#sc-breaker .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 93.385);
+tl.fromTo("#sc-breaker .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 95.54);
+tl.fromTo("#sc-breaker .m", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 97.508);
+tl.fromTo("#sc-breaker .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 98.226);
+tl.fromTo("#sc-breaker .v", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 99.056);
+tl.fromTo("#sc-half .a", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 101.575);
+tl.fromTo("#sc-half .b", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 102.322);
+tl.fromTo("#sc-half .c", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 105.163);
+tl.fromTo("#sc-half .d", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 106.227);
+tl.fromTo("#sc-bulkhead .h", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 109.257);
+tl.fromTo("#sc-bulkhead .ok", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 115.046);
+tl.to("#sc-bulkhead .s0-was", {opacity: 0, duration: 0.1}, 114.393);
+tl.fromTo("#sc-bulkhead .s0", {opacity: 0}, {opacity: 1, duration: 0.2}, 114.493);
+tl.to("#sc-bulkhead .s1-was", {opacity: 0, duration: 0.1}, 114.617);
+tl.fromTo("#sc-bulkhead .s1", {opacity: 0}, {opacity: 1, duration: 0.2}, 114.717);
+tl.to("#sc-bulkhead .s2-was", {opacity: 0, duration: 0.1}, 115.046);
+tl.fromTo("#sc-bulkhead .s2", {opacity: 0}, {opacity: 1, duration: 0.2}, 115.146);
+tl.fromTo("#sc-code_pay .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 119.514);
+tl.fromTo("#sc-code_pay .m", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 121.426);
+tl.fromTo("#sc-code_pay .x", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 123.889);
+tl.fromTo("#sc-code_breaker .n", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 128.846);
+tl.fromTo("#sc-code_run .o0", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 133.943);
+tl.fromTo("#sc-code_run .o1", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 134.143);
+tl.fromTo("#sc-code_run .o2", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 134.343);
+tl.fromTo("#sc-code_run .o3", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 135.165);
+tl.fromTo("#sc-code_run .o4", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 135.365);
+tl.fromTo("#sc-code_run .o5", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 137.428);
+tl.fromTo("#sc-code_run .o6", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.35, ease: "power3.out"}, 141.514);
+tl.fromTo(".bar", { scaleX: 0 }, { scaleX: 1, duration: 158.7, ease: "none" }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
